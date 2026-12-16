@@ -4,9 +4,10 @@ Pesquisa e arquitetura para criar relatórios HTML e dashboards interativos em R
 
 ## Entregáveis principais
 
-- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, integração OAuth/OBO + Genie e exportação HTML interativa. A conexão real ainda depende das credenciais e da validação em um workspace.
+- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, integração OAuth/OBO + Genie, autorização por usuário no Databricks Apps e exportação HTML interativa. O deploy e a consulta real ainda dependem de validação no workspace do usuário.
 - A [especificação de reconstrução](docs/ESPECIFICACAO-RECONSTRUCAO.md) reúne arquitetura, contratos, endpoints, fluxos OAuth/Genie, segurança, configuração, testes, limitações e referências para análise por outra LLM ou reimplementação.
-- A [configuração assistida](docs/CONFIGURACAO-ASSISTIDA.md) permite que VS Code, Copilot ou um agente de CLI preparem o ambiente com login pelo navegador. O assistente cria/seleciona Genie Agent e OAuth App com confirmação, grava segredos apenas no `.env` local e inclui instruções em `AGENTS.md` e `.github/copilot-instructions.md`.
+- A [configuração assistida](docs/CONFIGURACAO-ASSISTIDA.md) oferece um assistente guiado (`npm run setup`) que consulta Apps, Genie e warehouses somente para leitura e recomenda um modo sem bloquear a escolha: Apps, React+BFF ou HTML permanecem disponíveis. Comandos diretos: `setup:apps`, `setup:local` e `setup:html`. O [roteiro do Free Edition](docs/SIMULACAO-FREE-EDITION.md) orienta login, Genie, deploy e primeira consulta. As instruções para agentes estão em `AGENTS.md` e `.github/copilot-instructions.md`.
+- O [guia de entrega e Teams](docs/ENTREGA-E-TEAMS.md) compara React local/externo, Apps, HTML, Adaptive Card, Teams Tab e iframe. A fase implementada do Teams recebe texto no bot externo e devolve cartão + link autenticado para revisar/gerar; não executa HTML/React na mensagem nem gera dados reais sem a interface.
 - O [playbook do usuário](docs/PLAYBOOK-USUARIO.md) explica, sem jargões, como perguntar, escolher um modelo, conferir resultados, exportar HTML e compartilhar dados com segurança.
 - O [relatório completo](relatorio-dashboards-html-databricks.md) analisa 204 repositórios públicos das organizações `databrickslabs` e `databricks-solutions`, compara as alternativas e propõe arquiteturas com front-end separado e governança.
 - O [catálogo funcional dos 204 repositórios](catalogo-funcional-repositorios-databricks.md) resume, projeto por projeto, situação, última atualização pública, capacidades documentadas, problema resolvido, impacto potencial e aderência ao texto-to-dashboard. Os impactos são hipóteses de valor, não resultados medidos.
@@ -23,9 +24,9 @@ cp .env.example .env
 npm run dev
 ```
 
-Abra `http://localhost:7100` e selecione **Explorar demonstração**. Para habilitar a conexão real, preencha o `.env` com um OAuth App e um Genie Space; o [guia do aplicativo](app/README.md) documenta arquitetura, permissões, execução, segurança e limitações. Tokens e client secret permanecem no BFF.
+Abra `http://localhost:7100` e selecione **Explorar demonstração**. Se a porta estiver ocupada, o servidor escolhe outra em uma faixa limitada e mostra a URL real; no modo Apps, a porta da plataforma é preservada. Para habilitar a conexão real, preencha o `.env` com um OAuth App e um Genie Space; o [guia do aplicativo](app/README.md) documenta arquitetura, permissões, execução, segurança e limitações. Tokens e client secret permanecem no BFF.
 
-A integração OAuth/OBO + Genie está implementada, mas **não foi validada em um workspace real** por ausência de credenciais. O fluxo demo, os contratos e os testes mockados já foram verificados.
+A integração OAuth/OBO + Genie e o modo Databricks Apps estão implementados, mas **não foram validados com deploy e consulta real**. O manifesto do Apps foi aceito pelo validador do CLI; o fluxo demo, os contratos e os testes mockados já foram verificados.
 
 ## Galeria de modelos
 
@@ -80,4 +81,4 @@ Os READMEs baixados não são versionados. A coleta original foi realizada em 15
 
 ## Escopo
 
-Este repositório contém **pesquisa, catálogo funcional, dados de triagem, arquitetura, galeria visual e um MVP React + BFF**. O MVP inclui demonstração local e integração OAuth/OBO + Genie, mas ainda não foi validado em um workspace nem implantado em Databricks Apps. A análise dos 204 projetos foi documental e de código-fonte, com inspeção aprofundada dos candidatos mais aderentes, não uma auditoria linha a linha de todos os repositórios.
+Este repositório contém **pesquisa, catálogo funcional, dados de triagem, arquitetura, galeria visual e um MVP React + BFF**. O MVP inclui demonstração local, integração OAuth/OBO + Genie e modo Databricks Apps com autorização do usuário. O manifesto foi validado pelo CLI, mas o deploy e a consulta real continuam pendentes. A análise dos 204 projetos foi documental e de código-fonte, com inspeção aprofundada dos candidatos mais aderentes, não uma auditoria linha a linha de todos os repositórios.

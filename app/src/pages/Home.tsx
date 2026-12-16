@@ -7,10 +7,16 @@ import { DashboardView } from '../components/DashboardView'
 const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false }
 type RecommendedModel = DashboardModel & { recommended: boolean }
 
+function initialQuestion() {
+  const fromUrl = new URLSearchParams(window.location.search).get('question')
+  if (fromUrl) return fromUrl.slice(0, 4_000)
+  try { return sessionStorage.getItem('dtd.pendingQuestion') || '' } catch { return '' }
+}
+
 export default function Home() {
   const [session, setSession] = useState<SessionResponse>(initialSession)
   const [loadingSession, setLoadingSession] = useState(true)
-  const [question, setQuestion] = useState('')
+  const [question, setQuestion] = useState(initialQuestion)
   const [models, setModels] = useState<RecommendedModel[]>([])
   const [selectedModel, setSelectedModel] = useState<ModelId | null>(null)
   const [dashboard, setDashboard] = useState<DashboardSpec | null>(null)
@@ -23,6 +29,18 @@ export default function Home() {
     }
     api<SessionResponse>('/api/auth/session').then(setSession).catch((reason: Error) => setError(reason.message)).finally(() => setLoadingSession(false))
   }, [])
+
+  useEffect(() => {
+    if (!session.authenticated) return
+    try { sessionStorage.removeItem('dtd.pendingQuestion') } catch { /* armazenamento opcional */ }
+  }, [session.authenticated])
+
+  const enterDatabricks = () => {
+    try {
+      if (question) sessionStorage.setItem('dtd.pendingQuestion', question)
+    } catch { /* a autenticação continua mesmo sem armazenamento local */ }
+    window.location.assign('/api/auth/login')
+  }
 
   const enterDemo = async () => {
     setBusy('demo'); setError('')
@@ -85,10 +103,11 @@ export default function Home() {
         <div className="login-form">
           <p className="overline">BEM-VINDO</p><h2>Entre no seu workspace</h2><p>Use sua identidade Databricks ou valide a experiência com dados sintéticos.</p>
           {error && <div className="error-banner" role="alert">{error}</div>}
-          <button className="button primary full" type="button" disabled={!session.databricksConfigured} onClick={() => window.location.assign('/api/auth/login')}>
-            <Database size={18} /> Entrar com Databricks <ArrowRight size={17} />
+          <button className="button primary full" type="button" disabled={!session.databricksConfigured || session.appsMode} onClick={enterDatabricks}>
+            <Database size={18} /> {session.appsMode ? 'Autorização gerenciada pelo Databricks Apps' : 'Entrar com Databricks'} {!session.appsMode && <ArrowRight size={17} />}
           </button>
-          {!session.databricksConfigured && <p className="config-note">Conexão real pendente: configure <code>DATABRICKS_HOST</code>, o OAuth e o Genie Space no arquivo <code>.env</code>.</p>}
+          {session.appsMode && <p className="config-note">O Databricks Apps gerencia seu login. Se esta tela permanecer, configure o escopo <code>genie</code> na autorização do usuário e reabra o app.</p>}
+          {!session.appsMode && !session.databricksConfigured && <p className="config-note">Conexão real pendente: configure <code>DATABRICKS_HOST</code>, o OAuth e o Genie Space no arquivo <code>.env</code>.</p>}
           {session.demoAvailable && <><div className="separator"><span>ou</span></div><button className="button secondary full" type="button" onClick={enterDemo} disabled={busy !== null}>
             {busy === 'demo' ? <LoaderCircle className="spin" size={18} /> : <BarChart3 size={18} />} Explorar demonstração
           </button><p className="demo-note">A demonstração não consulta contas, tabelas ou workspaces.</p></>}
@@ -108,7 +127,7 @@ export default function Home() {
       <main className="workspace-main">
         <header className="workspace-header">
           <div><span className={`environment-dot ${session.mode}`} />{session.mode === 'databricks' ? session.workspaceHost : 'Ambiente de demonstração'}</div>
-          <div className="user-menu"><span><strong>{session.user?.name}</strong><small>{session.user?.email}</small></span><button className="icon-button" type="button" aria-label="Sair da conta" title="Sair da conta" onClick={logout}><LogOut size={18} /></button></div>
+          <div className="user-menu"><span><strong>{session.user?.name}</strong><small>{session.user?.email}</small></span>{!session.appsMode && <button className="icon-button" type="button" aria-label="Sair da conta" title="Sair da conta" onClick={logout}><LogOut size={18} /></button>}</div>
         </header>
 
         <div className="workspace-content">

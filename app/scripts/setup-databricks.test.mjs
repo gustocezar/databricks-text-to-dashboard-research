@@ -4,10 +4,13 @@ import {
   buildAgentDefinition,
   extractAgentId,
   normalizeAppBaseUrl,
+  normalizeAppName,
   normalizeDatabricksHost,
   parseCliJson,
   parseEnvContent,
   parseTableIdentifiers,
+  recommendedSetupMode,
+  resolveModeChoice,
   upsertEnvContent,
 } from './setup-databricks.mjs'
 
@@ -23,6 +26,38 @@ test('URL do aplicativo permite HTTP somente em loopback', () => {
   assert.equal(normalizeAppBaseUrl('https://dashboards.example.com'), 'https://dashboards.example.com')
   assert.throws(() => normalizeAppBaseUrl('http://dashboards.example.com'), /HTTPS/)
   assert.throws(() => normalizeAppBaseUrl('http://localhost:7100/app'), /não pode incluir caminho/)
+})
+
+test('valida nomes aceitos pelo Databricks Apps', () => {
+  assert.equal(normalizeAppName('text-to-dashboard'), 'text-to-dashboard')
+  assert.throws(() => normalizeAppName('Texto para Dashboard'), /nome de app/)
+  assert.throws(() => normalizeAppName('-dashboard'), /nome de app/)
+  assert.throws(() => normalizeAppName('a'), /nome de app/)
+})
+
+test('recomenda Apps, React+BFF ou HTML conforme as capacidades confirmadas', () => {
+  assert.equal(resolveModeChoice('', true), 'apps')
+  assert.equal(resolveModeChoice('', false), 'local')
+  assert.equal(recommendedSetupMode({ appsDetected: true, genieCount: 0, warehouseCount: 0 }), 'apps')
+  assert.equal(recommendedSetupMode({ appsDetected: false, genieCount: 1, warehouseCount: 0 }), 'local')
+  assert.equal(recommendedSetupMode({ appsDetected: false, genieCount: 0, warehouseCount: 2 }), 'local')
+  assert.equal(recommendedSetupMode({ appsDetected: false, genieCount: 0, warehouseCount: 0 }), 'html')
+  assert.equal(resolveModeChoice('', false, 'html'), 'html')
+})
+
+test('usuário pode escolher qualquer modalidade independentemente da detecção', () => {
+  for (const detected of [true, false]) {
+    assert.equal(resolveModeChoice('1', detected), 'apps')
+    assert.equal(resolveModeChoice('2', detected), 'local')
+    assert.equal(resolveModeChoice('3', detected), 'html')
+    assert.equal(resolveModeChoice('apps', detected), 'apps')
+    assert.equal(resolveModeChoice('local', detected), 'local')
+    assert.equal(resolveModeChoice('html', detected), 'html')
+  }
+  assert.equal(resolveModeChoice('1', false, 'html'), 'apps')
+  assert.equal(resolveModeChoice('2', true, 'apps'), 'local')
+  assert.equal(resolveModeChoice('3', true, 'apps'), 'html')
+  assert.throws(() => resolveModeChoice('4', true), /Escolha 1/)
 })
 
 test('valida, ordena e remove tabelas duplicadas', () => {

@@ -82,5 +82,6 @@ export interface SessionResponse {
   mode?: 'demo' | 'databricks'
   demoAvailable: boolean
   databricksConfigured: boolean
+  appsMode?: boolean
   workspaceHost?: string
 }

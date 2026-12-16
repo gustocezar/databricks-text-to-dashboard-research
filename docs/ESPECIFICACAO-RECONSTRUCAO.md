@@ -1,6 +1,6 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.0  
+**Versão do documento:** 1.2
 **Data de referência:** 16 de dezembro de 2026  
 **Aplicativo:** `app/`, versão `0.1.0`  
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
@@ -51,21 +51,29 @@ Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL d
 - KPIs, narrativa, tabela, SQL e perguntas sugeridas.
 - Continuação de conversa Genie vinculada à sessão.
 - Demonstração local com dados sintéticos para todos os modelos.
-- OAuth Authorization Code + PKCE, `state`, `nonce` e refresh token no BFF.
+- OAuth Authorization Code + PKCE, `state`, `nonce` e refresh token no BFF para o modo local.
+- Autorização de usuário no Databricks Apps com `x-forwarded-access-token` por requisição e escopo `genie`.
+- Manifesto `app.yaml` e bundle `databricks.yml`, além de assistente `npm run setup:apps` com confirmação antes do deploy.
 - Integração com Genie Conversation API e normalização dos resultados.
 - Exportação de HTML autônomo com ECharts incorporado, filtro por gráfico e pesquisa na tabela.
 - Sessão HttpOnly, proteção de origem, Helmet, rate limit, validação Zod e allowlists.
 - Testes de unidade/integração, lint, build e scripts de validação visual.
+- Seleção automática de porta local em faixa limitada, incluindo prevenção de conflito HMR e ajuste da origem loopback; a porta do Apps é preservada.
+- Teams fase 1 com Teams SDK oficial no BFF externo, `POST /api/messages`, Adaptive Card e deep link com pergunta preservada no login.
+- Manifesto e ícones do Teams, assistente `teams:setup` e empacotamento local `teams:package` sem segredos.
 
 ### Implementado, mas não validado em workspace real
 
-- Login OAuth em um workspace Databricks.
+- Login OAuth em um workspace Databricks no modo local.
+- Deploy no Databricks Apps e autorização real do usuário com escopo `genie`.
 - Renovação real de token.
 - Chamadas reais ao Genie e obtenção de resultados SQL.
 - Aplicação efetiva das permissões de duas identidades diferentes.
 - Tratamento de todos os formatos e erros que um workspace possa devolver.
+- Registro do agente no tenant Microsoft, instalação no Teams e envio de mensagem real.
+- Compatibilidade de Databricks Apps/AI/BI incorporados em Teams ou iframes de terceiros.
 
-A validação real está pendente porque não foram fornecidos host, OAuth App e Genie Space ID. Testes mockados e contratos não substituem esse teste.
+A validação real está pendente porque ainda não houve um deploy controlado seguido de login, pergunta e conferência de dados no workspace do usuário. O manifesto foi validado pelo Databricks CLI; testes mockados e contratos não substituem o aceite real.
 
 ### Fora do escopo atual
 
@@ -73,9 +81,12 @@ A validação real está pendente porque não foram fornecidos host, OAuth App e
 - Escolha dinâmica de qualquer Genie Space pela interface.
 - Execução de SQL arbitrário digitado pelo usuário.
 - PDF, histórico persistente, compartilhamento com permissões e agendamento.
-- Deploy automatizado em Databricks Apps.
+- Operação distribuída em múltiplas réplicas do Databricks Apps com sessão compartilhada.
 - Armazenamento distribuído de sessões.
 - Atualização de dados dentro do HTML exportado.
+- Geração direta de dados reais pelo bot do Teams, vínculo Teams↔Databricks e anexo HTML pelo bot.
+- Teams Tab/dialog React e distribuição com políticas reais de privacidade/termos.
+- Instalação automática do CLI Teams; ele é externo ao projeto e requer revisão de segurança da versão vigente.
 
 ## 3. Inventário dos artefatos gerados
 
@@ -95,7 +106,9 @@ A validação real está pendente porque não foram fornecidos host, OAuth App e
 | MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
-| Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup via CLI/agentes, login no navegador, Genie e OAuth App com confirmação e `.env` protegido. |
+| Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup local ou Apps via CLI/agentes, login no navegador, Genie e confirmação de recursos. |
+| Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/app.yaml`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
+| Entrega e Teams | `docs/ENTREGA-E-TEAMS.md`, `app/teams/` | Modalidades de acesso, porta livre, bot externo, Adaptive Card, deep link, manifesto, ícones e limites da fase 1. |
 | Instruções de agentes | `AGENTS.md`, `.github/copilot-instructions.md` | Execução por Copilot/CLI com limites de segurança e validação. |
 | Esta especificação | `docs/ESPECIFICACAO-RECONSTRUCAO.md` | Referência para análise e reconstrução. |
 
@@ -148,6 +161,43 @@ flowchart LR
 - Executa no warehouse configurado pelo administrador do Space/Agent.
 - Aplica as permissões de dados configuradas no Unity Catalog, sujeitas à validação real do fluxo.
 
+### Variante Databricks Apps
+
+```text
+Usuário → proxy do Databricks Apps → React + BFF
+                                  ↓
+             x-forwarded-access-token somente na requisição
+                                  ↓
+                         Genie → warehouse → UC
+```
+
+- A plataforma fornece `DATABRICKS_HOST`, `DATABRICKS_APP_URL`, `DATABRICKS_APP_PORT`, nome do app e credenciais do runtime.
+- `DATABRICKS_APPS_MODE=true` no `app.yaml` ativa explicitamente o comportamento; host e URL do app também permitem detecção pelo ambiente.
+- O BFF lê o token e a identidade dos headers encaminhados. Sem token ou identidade, a requisição é anônima, mesmo com cookie.
+- O token não entra em `req.session.auth`, não é persistido e não é retornado ao React.
+- O recurso declara `user_api_scopes: ['genie']` e vincula o Genie Space com `CAN_RUN`; `app.yaml` injeta seu ID por `valueFrom`.
+- O perfil `dtd-workspace`, criado pelo login do assistente, define o workspace do deploy. Não interpolar `workspace.host` no bundle: o CLI usado rejeita variáveis nesse campo de autenticação.
+- O Free Edition não oferece account console/APIs de conta; esse caminho não executa `account custom-app-integration create`.
+
+### Variante Microsoft Teams — fase 1
+
+```text
+Usuário no Teams → Azure Bot → BFF externo /api/messages
+                                  ↓ Teams SDK + JWT
+                         Adaptive Card + deep link
+                                  ↓
+              React+BFF externo OU Databricks Apps
+                                  ↓
+               Login → modelos → dashboard → HTML
+```
+
+- O Teams SDK usa `ExpressAdapter` no mesmo servidor BFF e autentica a atividade antes do handler.
+- O endpoint só é montado quando client ID, client secret e tenant estão completos; credenciais podem vir de `.env.teams` gerado pelo CLI oficial.
+- O bot não recebe `x-forwarded-access-token` nem herda a identidade Databricks. Por isso o webhook não é hospedado atrás do proxy do Apps.
+- `TEAMS_DASHBOARD_URL` escolhe o destino do link. O cartão diz “Revisar e gerar”, não “dashboard gerado”.
+- A pergunta viaja codificada na URL e, se for preciso OAuth local, é temporariamente mantida em `sessionStorage` no navegador.
+- Teams Tab, geração direta e arquivos não pertencem a esta fase. A CSP de produção continua negando framing.
+
 ## 5. Sequência funcional
 
 ```mermaid
@@ -185,7 +235,8 @@ Uma sugestão de follow-up preenche uma nova pergunta e reutiliza `conversationI
 
 - Node.js 22.12 ou superior.
 - npm compatível com o lockfile incluído.
-- Para conexão real: workspace Databricks, Genie Space/Agent, warehouse configurado e OAuth App confidencial.
+- Para conexão local: workspace Databricks, Genie Space/Agent, warehouse configurado e OAuth App confidencial.
+- Para Databricks Apps/Free Edition: workspace com Apps e Genie, identidade com permissões adequadas e Databricks CLI. Não exige OAuth App confidencial nem account console.
 
 ### Tecnologias centrais
 
@@ -194,8 +245,10 @@ Uma sugestão de follow-up preenche uma nova pergunta e reutiliza `conversationI
 - Apache ECharts 6 e `echarts-for-react`.
 - `openid-client` para OAuth/OIDC.
 - `express-session`, Helmet, `express-rate-limit` e Zod.
+- `@microsoft/teams.apps` 2.3 e `@microsoft/teams.cards` 2.3 para o bot/cartão; `fflate` para o ZIP do manifesto.
 - Testes nativos do Node.js com Supertest.
 - ESLint e auditoria npm.
+- TypeScript, Vite, `tsx`, tipos e pacotes de CSS necessários ao build/start ficam em `dependencies`; o Databricks Apps pode omitir `devDependencies` quando `NODE_ENV=production`.
 
 ### Comandos
 
@@ -207,6 +260,8 @@ npm run dev
 ```
 
 Abrir `http://localhost:7100`. Em desenvolvimento, `DEMO_MODE` fica disponível por padrão, salvo `DEMO_MODE=false`.
+
+`server/port.ts` testa a porta solicitada antes do Vite/listen. Fora do Apps, tenta até 20 portas e, em desenvolvimento, exige também `porta + 10000` livre para HMR. Se a URL base for loopback e usar a porta original, `localBaseUrlForPort` atualiza a origem para o `sameOriginGuard`. Uma corrida `EADDRINUSE` produz orientação para reiniciar. O Apps não executa a busca e preserva sua porta. Mudança de porta exige atualização manual do redirect OAuth real.
 
 Verificações:
 
@@ -228,6 +283,33 @@ npm start
 
 O build não é um site estático: exige o servidor Express. Não publicar apenas `dist/`.
 
+Escolha guiada da modalidade:
+
+```bash
+npm run setup
+```
+
+Após autenticar o workspace, o assistente executa `databricks apps list`, `GET /api/2.0/genie/spaces?page_size=100` e `GET /api/2.0/sql/warehouses` com `Promise.allSettled`, para uma falha não impedir as demais leituras. `recommendedSetupMode` recomenda Apps quando sua listagem responde; sem Apps, recomenda local quando há Genie ou warehouse; sem esses recursos, recomenda HTML. A função `resolveModeChoice` aceita `1`/`apps`, `2`/`local` e `3`/`html` independentemente da detecção e recebe a recomendação como terceiro argumento opcional. Assim, o usuário pode escolher React+BFF mesmo com Apps disponível ou tentar Apps quando a detecção não for conclusiva. Listar não comprova criação; erros aparecem como “não confirmado”.
+
+Os comandos `npm run setup:apps`, `npm run setup:local` e `npm run setup:html` ignoram o menu. O modo HTML direto não faz login nem deploy e não cria recursos; prepara a demonstração para exportar snapshots. HTML com dados reais sempre depende de uma consulta prévia por Apps ou React+BFF.
+
+Teams fase 1:
+
+```bash
+npm run teams:setup
+npm run teams:package
+```
+
+`teams:setup` requer BFF HTTPS público e CLI oficial `teams` instalado separadamente. Abre `teams login`, mostra endpoint/destino, exige `CRIAR` e chama `teams app create --endpoint <origem>/api/messages --name text-to-dashboard --env .env.teams`. Lê as credenciais sem imprimi-las, aplica `0600`, grava somente `TEAMS_APP_ID`/URLs em `.env` e empacota o app. O CLI não é dependência porque as versões avaliadas neste incremento introduziram alertas no audit; revisar a versão vigente antes de instalar. `teams:package` usa `fflate`, manifesto e dois PNGs, e gera `teams/dist/text-to-dashboard.zip` sem segredos.
+
+Deploy assistido no Databricks Apps:
+
+```bash
+npm run setup:apps
+```
+
+O assistente autentica o perfil `dtd-workspace`, seleciona/cria o Genie, apresenta o resumo e executa `databricks apps deploy --profile dtd-workspace --var app_name=<nome> --var genie_space_id=<id> --auto-approve` somente após o usuário digitar `CRIAR`. O `--auto-approve` não substitui essa confirmação humana. Não executar o deploy em uma reconstrução ou revisão sem autorização explícita.
+
 ## 7. Árvore e responsabilidades do MVP
 
 ```text
@@ -237,12 +319,18 @@ app/
 │   ├── index.ts                     Entrada HTTP, Vite dev ou dist em produção
 │   ├── app.ts                       Rotas, sessão, segurança e orquestração
 │   ├── config.ts                    Variáveis de ambiente e limites
-│   ├── oauth.ts                     Discovery, PKCE, callback e refresh
+│   ├── port.ts                      Busca de porta HTTP/HMR livre e origem loopback
+│   ├── teams.ts                     Teams SDK, endpoint /api/messages e Adaptive Card
+│   ├── oauth.ts                     Discovery, PKCE, callback e refresh locais
+│   ├── apps-auth.ts                 Identidade e token encaminhados pelo Databricks Apps
 │   ├── genie.ts                     Conversation API e normalização
 │   ├── demo.ts                      Dashboards sintéticos dos seis modelos
 │   ├── export-runtime.ts            Leitura e cache do runtime/licença offline
 │   ├── types.ts                     Tipos da sessão autenticada
-│   ├── app.test.ts                  Fluxo, segurança, modelos e sessões
+│   ├── app.test.ts                  Fluxo local, segurança, modelos e sessões
+│   ├── apps-auth.test.ts            Autorização Apps, ausência de persistência e Genie mockado
+│   ├── port.test.ts                 Porta ocupada real, HMR, Apps e origem local
+│   ├── teams.test.ts                Deep link e cartão; teams-integration.test.ts exige JWT
 │   └── offline-html.test.ts         Escape, CSP, licença e nome do arquivo
 ├── src/
 │   ├── pages/Home.tsx               Login, pergunta, guia e escolha de modelos
@@ -255,8 +343,14 @@ app/
 │   ├── lib/api.ts                   Cliente HTTP e tratamento de erros
 │   └── index.css                    Design responsivo da aplicação
 ├── scripts/build-offline-runtime.mjs Build IIFE autocontido do exportador
-├── scripts/setup-databricks.mjs      Assistente OAuth/Genie com login no navegador
-├── scripts/setup-databricks.test.mjs Testes locais do assistente, sem chamadas reais
+├── scripts/setup-databricks.mjs      Assistente guiado e modos Apps, OAuth local e HTML
+├── scripts/setup-databricks.test.mjs Testes locais dos assistentes, sem chamadas reais
+├── scripts/setup-teams.mjs         Assistente do bot via CLI oficial externo e confirmação CRIAR
+├── scripts/build-teams-app.mjs     Renderiza manifesto e gera ZIP sem credenciais
+├── teams/manifest.template.json    Manifesto Teams fase 1, sem Tab nem suporte a arquivos
+├── teams/color.png / outline.png   Ícones do pacote Teams
+├── app.yaml                         Runtime e variáveis do Databricks Apps
+├── databricks.yml                   Recurso de app, escopo genie e Genie Space
 ├── offline-runtime/                 Saída gerada; não editar manualmente
 ├── public/                          Recursos estáticos
 ├── .env.example                     Configuração sem segredos
@@ -317,6 +411,7 @@ export interface SessionResponse {
   mode?: 'demo' | 'databricks'
   demoAvailable: boolean
   databricksConfigured: boolean
+  appsMode?: boolean
   workspaceHost?: string
 }
 ```
@@ -377,13 +472,14 @@ A recomendação organiza a apresentação; ela não interpreta os dados nem ger
 
 ## 11. API do BFF
 
-Todas as rotas ficam sob a mesma origem do aplicativo. Mutações passam pela proteção de origem. Exceto health, sessão e autenticação, as operações exigem sessão.
+Todas as rotas ficam sob a mesma origem do aplicativo. Mutações da API própria passam pela proteção de origem. O webhook do Teams é registrado antes desse guard e usa autenticação JWT do Teams SDK, não cookie nem `Origin`. Exceto health, sessão, autenticação e webhook, as operações exigem sessão.
 
 | Método e rota | Autenticação | Função |
 |---|---|---|
 | `GET /api/health` | Não | Retorna `{ "status": "ok" }`. |
+| `POST /api/messages` | JWT do Teams SDK; somente com Teams configurado | Recebe texto, responde Adaptive Card com link para revisar/gerar; sem chamada Genie nesta fase. |
 | `GET /api/auth/session` | Não | Retorna `SessionResponse`, sem segredos ou tokens. |
-| `GET /api/auth/login` | Não; exige configuração | Redireciona para autorização Databricks. |
+| `GET /api/auth/login` | Não; exige configuração local | Redireciona para autorização Databricks; no Apps retorna `409 APPS_MANAGED_AUTH`. |
 | `GET /api/auth/callback` | Fluxo OAuth | Valida retorno, regenera sessão e redireciona para `/`. |
 | `POST /api/auth/demo` | Não; demo habilitada | Cria sessão sintética independente. |
 | `POST /api/auth/logout` | Sessão | Destrói a sessão e limpa o cookie. |
@@ -443,7 +539,24 @@ Redirect local esperado:
 http://localhost:7100/api/auth/callback
 ```
 
-O cadastro pela interface Databricks usa **Account console → Settings → App connections**. O client secret é exibido apenas uma vez; habilitar um aplicativo personalizado pode levar até 30 minutos, segundo a documentação oficial.
+O cadastro pela interface Databricks usa **Account console → Settings → App connections**. O client secret é exibido apenas uma vez; habilitar um aplicativo personalizado pode levar até 30 minutos, segundo a documentação oficial. Esse fluxo não se aplica ao Free Edition, que não oferece account console/APIs de conta.
+
+### Autorização de usuário no Databricks Apps
+
+Implementação: `server/apps-auth.ts`, `app.yaml` e `databricks.yml`.
+
+1. O proxy do Apps gerencia autenticação e consentimento do usuário.
+2. O app declara somente `user_api_scopes: ['genie']` e um recurso Genie Space com `CAN_RUN`.
+3. A cada requisição, o BFF lê `x-forwarded-access-token` e exige um identificador em `x-forwarded-user`, `x-forwarded-preferred-username` ou `x-forwarded-email`.
+4. O nome usa preferred username/e-mail; nenhum desses valores é tratado como token ou segredo de sessão.
+5. `requestAuth` usa exclusivamente os headers quando `appsMode=true`; não aceita uma sessão OAuth/demo como fallback nesse modo.
+6. A geração chama `askGenie` com o token encaminhado, sem refresh local. A plataforma controla a validade e renovação da autorização.
+7. O token existe apenas na requisição e em memória. Não é gravado na sessão, `.env`, HTML ou logs.
+8. Sem headers, `authenticated=false`; com headers válidos, `mode='databricks'` e `appsMode=true`, sem `accessToken` no JSON.
+9. O login local retorna `409 APPS_MANAGED_AUTH`. O React oculta o logout local, pois destruir o cookie não encerra a identidade gerenciada pela plataforma.
+10. O cookie e os IDs de conversa continuam sendo usados apenas para contexto funcional; não comprovam autenticação no Apps.
+
+O runtime fornece automaticamente host, URL/porta/nome do app e credenciais do serviço. O código não usa o client secret do runtime para impersonar o usuário: as consultas ao Genie dependem do token encaminhado.
 
 ## 13. Sequência Genie
 
@@ -589,7 +702,9 @@ O HTML é um snapshot copiável com dados incorporados. Não autentica quem abre
 - Cookie `dtd.sid`: HttpOnly, SameSite=Lax, duração de oito horas e rolling.
 - Em produção, cookie `Secure`; HTTPS é obrigatório.
 - Sessão regenerada no login demo e no callback OAuth.
-- Logout destrói a sessão.
+- Logout destrói a sessão no modo local; no Apps, a interface não apresenta logout local porque a identidade é gerenciada pela plataforma.
+- No Apps, `trust proxy=1` é ativado para o proxy da plataforma e a autenticação depende exclusivamente dos headers encaminhados, nunca apenas do cookie.
+- O token `x-forwarded-access-token` não é persistido, registrado nem incluído em respostas; o modo Apps não pode ser usado como substituto de um proxy confiável em execução local.
 - Proteção de origem em métodos diferentes de GET/HEAD/OPTIONS: valida `Origin` e `Sec-Fetch-Site`.
 - JSON limitado a 16 KB.
 - Rate limit geral: 150 requisições por IP a cada cinco minutos.
@@ -607,20 +722,28 @@ Esses controles não substituem revisão de segurança, gestão de segredos, log
 
 | Variável | Padrão/obrigação | Uso |
 |---|---|---|
-| `APP_BASE_URL` | `http://localhost:7100` | Origem pública/local e redirect OAuth. |
-| `PORT` | `7100` | Porta HTTP; argumento `--port` tem precedência na entrada. |
-| `SESSION_SECRET` | Aleatório em dev; obrigatório em produção | Assinatura da sessão. |
-| `DEMO_MODE` | Habilitada fora de produção | `false` desativa; produção sempre desativa. |
-| `DATABRICKS_HOST` | Necessário para conexão | HTTPS, sem caminho adicional; uma barra final é removida. |
-| `DATABRICKS_CLIENT_ID` | Necessário para conexão | OAuth App confidencial. |
-| `DATABRICKS_CLIENT_SECRET` | Necessário para conexão | Segredo somente no BFF. |
-| `DATABRICKS_GENIE_SPACE_ID` | Necessário para conexão | Space/Agent consultado. |
-| `DATABRICKS_OAUTH_SCOPES` | `genie offline_access openid email profile` | Escopos OAuth. |
+| `APP_BASE_URL` | `http://localhost:7100`; no Apps usa `DATABRICKS_APP_URL` | Origem pública/local e redirect OAuth local. |
+| `PORT` | `7100`; no Apps usa `DATABRICKS_APP_PORT` | Porta preferida; `--port` tem precedência. Fora do Apps, busca até 20 livres e evita HMR. |
+| `SESSION_SECRET` | Aleatório em dev/Apps; obrigatório em produção fora do Apps | Assinatura da sessão. |
+| `DEMO_MODE` | Habilitada fora de produção e fora do Apps | `false` desativa; produção e Apps sempre desativam. |
+| `DATABRICKS_APPS_MODE` | `false`; definida como `true` pelo `app.yaml` | Ativa autenticação exclusiva por headers do Apps. Não ativar em execução local sem proxy confiável. |
+| `DATABRICKS_APP_NAME` + `DATABRICKS_APP_URL` | Fornecidas pelo runtime | Presença conjunta também identifica o modo Apps. |
+| `DATABRICKS_HOST` | Necessário para conexão; fornecido pelo runtime Apps | HTTPS, sem caminho adicional; uma barra final é removida. |
+| `DATABRICKS_CLIENT_ID` | Necessário somente no OAuth local | OAuth App confidencial; o runtime Apps também fornece credenciais de serviço, mas elas não substituem o token do usuário. |
+| `DATABRICKS_CLIENT_SECRET` | Necessário somente no OAuth local | Segredo somente no BFF. |
+| `DATABRICKS_GENIE_SPACE_ID` | Necessário para conexão | Space/Agent consultado; no Apps injetado por `valueFrom: genie-space`. |
+| `DATABRICKS_OAUTH_SCOPES` | `genie offline_access openid email profile` | Escopos do OAuth local; o Apps declara somente `genie`. |
 | `GENIE_TIMEOUT_MS` | `90000`, teto `180000` | Espera total do Genie. |
 | `MAX_RESULT_ROWS` | `200`, teto `1000` | Linhas inline por query. |
-| `TRUST_PROXY` | `false` | Confiança em um proxy reverso. |
+| `TRUST_PROXY` | `false` | Confiança em proxy reverso local; o modo Apps ativa um nível para seu proxy. |
+| `TEAMS_CLIENT_ID` / `CLIENT_ID` | Opcional; as três credenciais são obrigatórias juntas | ID do registro Microsoft; variante sem prefixo vem de `.env.teams`. |
+| `TEAMS_CLIENT_SECRET` / `CLIENT_SECRET` | Opcional; somente BFF externo | Segredo do bot; nunca entra no manifesto/ZIP ou no Apps. |
+| `TEAMS_TENANT_ID` / `TENANT_ID` | Opcional | Tenant Microsoft do bot. |
+| `TEAMS_APP_ID` | Gerado pelo `teams:setup` | UUID do manifesto; não precisa ser igual ao bot ID. |
+| `TEAMS_DASHBOARD_URL` | `APP_BASE_URL` | Destino HTTPS do cartão: BFF externo ou Databricks Apps. |
+| `TEAMS_ENV_FILE` | `.env.teams` | Arquivo opcional com credenciais criadas pelo CLI; ignorado pelo Git. |
 
-O botão de login só é habilitado quando host, client ID, client secret e Space ID estão presentes. Reiniciar após alterar `.env`. Não versionar `.env` nem credenciais.
+No modo local, o botão de login só é habilitado quando host, client ID, client secret e Space ID estão presentes. No Apps, bastam host e Space ID, e a plataforma gerencia a autorização. Reiniciar após alterar `.env` ou `.env.teams`. Não versionar esses arquivos nem credenciais. Se qualquer credencial Teams estiver presente, todas são exigidas; no modo Apps, sua presença é rejeitada porque o bot deve ficar no BFF externo.
 
 ## 18. Testes e critérios de aceite
 
@@ -636,6 +759,17 @@ O botão de login só é habilitado quando host, client ID, client secret e Spac
 - HTML impede fechamento malicioso de script, bloqueia rede e inclui licença.
 - Nome de arquivo é legível, seguro e limitado.
 - Normalização Genie é coberta pelos testes existentes do módulo.
+- Modo Apps sem headers permanece anônimo; com headers autentica sem expor token.
+- Runtime de exportação aceita a identidade encaminhada sem devolver o token.
+- Login OAuth local retorna `409 APPS_MANAGED_AUTH` no Apps.
+- Genie mockado recebe `Bearer apps-user-token`; depois da geração com cookie, uma requisição sem header volta a ser anônima, demonstrando que o token não foi persistido.
+- O manifesto do Apps foi validado com `databricks bundle validate`; nenhum deploy foi executado por essa validação.
+- O assistente recomenda Apps quando detectado, React+BFF quando há Genie/warehouse sem Apps e HTML quando nenhum desses recursos é confirmado.
+- A seleção explícita de Apps, React+BFF ou HTML é aceita inclusive quando diverge da recomendação; entradas inválidas são rejeitadas.
+- Um servidor TCP real ocupa a porta preferida e a seguinte é selecionada; conflito HMR é simulado, Apps não consulta portas e origem externa não é reescrita.
+- O cartão Teams codifica a pergunta, remove menção, rejeita HTTP externo e não declara geração concluída.
+- O manifesto usa GUIDs e HTTPS público, omite segredos e gera ZIP com somente manifesto/ícones.
+- `POST /api/messages` sem `Authorization` retorna 401 pelo Teams SDK enquanto `/api/health` continua 200.
 
 ### Aceite funcional mínimo
 
@@ -652,8 +786,8 @@ O botão de login só é habilitado quando host, client ID, client secret e Spac
 
 ### Aceite adicional para conexão real
 
-- Login e logout reais.
-- Redirect URI e escopos aprovados.
+- Para o modo local: login e logout reais, redirect URI e escopos aprovados.
+- Para o Apps: deploy concluído, consentimento `genie`, headers presentes e ausência de botão de logout local.
 - Pergunta simples concluída pelo Genie.
 - Follow-up mantém a conversa correta.
 - SQL e números conferidos com uma consulta de referência.
@@ -673,7 +807,12 @@ O botão de login só é habilitado quando host, client ID, client secret e Spac
 | Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
-| Sem PDF/histórico/deploy | Fluxo ainda é MVP local | Planejar incrementos separados. |
+| Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
+| Deploy Apps não executado | Autorização real e build remoto ainda podem revelar diferenças | Executar `setup:apps` e aceite no Free Edition com dados controlados. |
+| Teams não validado no tenant | Manifesto/registro/clientes podem exigir ajustes | Executar `teams:setup` em tenant de teste e checklist de mensagem real. |
+| Bot sem vínculo Databricks | Não pode gerar dados reais por conta própria | Manter cartão + link; fase 2 exige OAuth e store persistentes. |
+| Porta local alternada | Redirect OAuth cadastrado pode não corresponder | Cadastrar nova URL ou liberar porta original. |
+| CLI Teams externo | Versões podem introduzir advisories | Revisar segurança antes da instalação separada; não ocultar com overrides. |
 | Pesquisa datada | Repositórios podem mudar | Atualizar metadados antes de novas decisões. |
 
 ## 20. Plano de reconstrução por marcos
@@ -698,7 +837,8 @@ O botão de login só é habilitado quando host, client ID, client secret e Spac
 
 ### Marco 4 — Identidade e Genie
 
-- Adicionar OAuth/PKCE, refresh, OBO e controle de conversas.
+- Adicionar OAuth/PKCE local ou autorização de usuário no Databricks Apps, OBO e controle de conversas.
+- Para o Apps, preservar headers por requisição, escopo `genie`, manifesto e proibição de persistir token.
 - Implementar polling, query results, normalização e limites.
 - **Verificação:** mocks + teste real com dois usuários.
 
@@ -713,6 +853,14 @@ O botão de login só é habilitado quando host, client ID, client secret e Spac
 - Completar testes visuais, produção e permissões.
 - **Verificação:** todos os critérios das seções 18 e 19 têm evidência e responsável.
 
+### Marco 7 — Entrega externa e Teams fase 1
+
+- Implementar busca limitada de porta/HMR e atualização somente de origem loopback correspondente.
+- Integrar Teams SDK com ExpressAdapter e JWT no BFF externo; não usar cookie nem token do Apps no webhook.
+- Criar Adaptive Card + deep link, preservação da pergunta no login e escolha de destino BFF/Apps.
+- Gerar manifesto e ZIP sem segredos; assistente com login, resumo e `CRIAR`.
+- **Verificação:** testes de porta/cartão/manifesto/401, pacote inspecionado e, separadamente, mensagem real no tenant.
+
 ## 21. Referências oficiais
 
 Consultar a versão vigente antes de mudar a integração:
@@ -723,6 +871,23 @@ Consultar a versão vigente antes de mudar a integração:
 - OAuth user-to-machine e PKCE: https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m
 - Custom OAuth App Integration API: https://docs.databricks.com/api/o-auth/v1/custom-app-integration
 - Habilitação por UI e App connections: https://docs.databricks.com/aws/en/integrations/enable-disable-oauth
+- Free Edition: https://docs.databricks.com/aws/en/getting-started/free-edition
+- Limitações do Free Edition: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+- Autorização em Databricks Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth
+- Headers encaminhados pelo Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/http-headers
+- Variáveis automáticas do runtime Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env
+- Recursos de Apps em bundles: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+- Dependências Node.js no Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/dependencies
+- Processo de deploy do Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/deploy
+- Teams SDK quickstart: https://learn.microsoft.com/en-us/microsoftteams/platform/teams-sdk/get-started/quickstart-build
+- Teams SDK com Express próprio: https://learn.microsoft.com/en-us/microsoftteams/platform/agents-in-teams/host-agent-server
+- Adaptive Cards com Teams SDK: https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/build-with-teams-sdk
+- Ações em Adaptive Cards: https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/cards-actions
+- Formatação de cartões e ausência de HTML arbitrário: https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/cards-format
+- Tabs e dialogs: https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/what-are-task-modules
+- Arquivos em bots: https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/bots-filesv4
+- Embedding de Databricks Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/embed
+- AI/BI embedding: https://docs.databricks.com/aws/en/dashboards/share/embedding/
 - Apache ECharts: https://echarts.apache.org/
 - Licença ECharts: https://github.com/apache/echarts/blob/master/LICENSE
 
@@ -751,6 +916,8 @@ Este incremento está completo quando:
 - O guia rápido aparece na interface.
 - O fluxo genérico tem teste automatizado.
 - A exportação HTML funciona offline e com controles de segurança.
+- A seleção de porta local tem testes reais de ocupação e preserva a porta do Apps.
+- O Teams fase 1 tem cartão, deep link, manifesto, pacote e endpoint JWT testados; o aceite no tenant permanece explícito como pendente.
 - Testes, lint, build, auditoria e validações visuais/produção passam.
 - O estado da conexão real continua descrito como pendente até existir evidência.
 

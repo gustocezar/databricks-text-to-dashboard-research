@@ -10,6 +10,7 @@ const appRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const envPath = path.join(appRoot, '.env')
 const workspaceProfile = 'dtd-workspace'
 const accountProfile = 'dtd-account'
+const explicitMode = process.argv.includes('--apps') ? 'apps' : process.argv.includes('--local') ? 'local' : process.argv.includes('--html') ? 'html' : undefined
 const scopes = ['genie', 'offline_access', 'openid', 'email', 'profile']
 
 export function normalizeDatabricksHost(value) {
@@ -33,6 +34,28 @@ export function normalizeAppBaseUrl(value) {
     throw new Error('APP_BASE_URL não pode incluir caminho, query ou fragmento.')
   }
   return url.origin
+}
+
+export function normalizeAppName(value) {
+  const name = value.trim()
+  if (!/^[a-z0-9][a-z0-9-]{1,29}$/.test(name)) {
+    throw new Error('Use um nome de app com 2 a 30 caracteres: letras minúsculas, números e hífens, começando por letra ou número.')
+  }
+  return name
+}
+
+export function recommendedSetupMode(capabilities) {
+  if (capabilities.appsDetected) return 'apps'
+  if (capabilities.genieCount > 0 || capabilities.warehouseCount > 0) return 'local'
+  return 'html'
+}
+
+export function resolveModeChoice(answer, appsDetected, recommended = appsDetected ? 'apps' : 'local') {
+  const choice = answer.trim().toLowerCase()
+  if (!choice) return recommended
+  const modes = { '1': 'apps', apps: 'apps', '2': 'local', local: 'local', '3': 'html', html: 'html' }
+  if (!modes[choice]) throw new Error('Escolha 1 para Apps, 2 para React+BFF ou 3 para HTML.')
+  return modes[choice]
 }
 
 export function parseTableIdentifiers(value) {
@@ -117,6 +140,7 @@ async function saveEnv(content, updates) {
 function databricks(args, { inherit = false } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn('databricks', args, {
+      cwd: appRoot,
       stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, PAGER: 'cat' },
     })
@@ -230,6 +254,115 @@ async function selectAgent(rl, host, token, currentId) {
   return extractAgentId(selected)
 }
 
+async function detectApps() {
+  try {
+    await databricks(['apps', 'list', '--profile', workspaceProfile, '--output', 'json'])
+    return true
+  } catch {
+    return false
+  }
+}
+
+function resourceCount(payload, keys) {
+  if (Array.isArray(payload)) return payload.length
+  for (const key of keys) {
+    if (Array.isArray(payload?.[key])) return payload[key].length
+  }
+  return 0
+}
+
+async function detectCapabilities(host, token) {
+  const [apps, genie, warehouses] = await Promise.allSettled([
+    detectApps(),
+    workspaceApi(host, token, '/api/2.0/genie/spaces?page_size=100'),
+    workspaceApi(host, token, '/api/2.0/sql/warehouses'),
+  ])
+  return {
+    appsDetected: apps.status === 'fulfilled' && apps.value,
+    genieReadable: genie.status === 'fulfilled',
+    genieCount: genie.status === 'fulfilled' ? resourceCount(genie.value, ['spaces', 'agents']) : 0,
+    warehousesReadable: warehouses.status === 'fulfilled',
+    warehouseCount: warehouses.status === 'fulfilled' ? resourceCount(warehouses.value, ['warehouses']) : 0,
+  }
+}
+
+function resourceStatus(readable, count, singular, plural) {
+  if (!readable) return 'não confirmado para esta identidade'
+  if (!count) return `consulta permitida; nenhum ${singular} encontrado`
+  return `${count} ${count === 1 ? singular : plural} acessível${count === 1 ? '' : 'eis'}`
+}
+
+async function chooseSetupMode(rl, host, token) {
+  console.log('\nConsultando capacidades em modo somente leitura. Isso pode levar alguns segundos...')
+  const capabilities = await detectCapabilities(host, token)
+  const recommended = recommendedSetupMode(capabilities)
+  console.log('\nDetecção (não comprova permissão de criação):')
+  console.log(`  Databricks Apps: ${capabilities.appsDetected ? 'acesso de leitura confirmado' : 'não confirmado neste workspace'}`)
+  console.log(`  Genie Spaces/Agents: ${resourceStatus(capabilities.genieReadable, capabilities.genieCount, 'espaço', 'espaços')}`)
+  console.log(`  SQL warehouses: ${resourceStatus(capabilities.warehousesReadable, capabilities.warehouseCount, 'warehouse', 'warehouses')}`)
+  console.log('  OAuth/account admin: verificado somente se você escolher React+BFF e precisar criar o OAuth App.')
+  console.log('Listar recursos não garante autorização para criar ou atualizar recursos; o resumo CRIAR continuará obrigatório.')
+  console.log('\nA recomendação não bloqueia sua escolha. Todas as modalidades continuam disponíveis:')
+  console.log(`  1. Databricks Apps + React ${recommended === 'apps' ? '(RECOMENDADO)' : ''}`)
+  console.log('     Login e identidade gerenciados pela plataforma; deploy no workspace.')
+  console.log(`  2. React + BFF local/externo ${recommended === 'local' ? '(RECOMENDADO)' : ''}`)
+  console.log('     OAuth personalizado; exige account console/administrador para criar o app OAuth.')
+  console.log(`  3. HTML interativo/demonstração ${recommended === 'html' ? '(RECOMENDADO)' : ''}`)
+  console.log('     Sem deploy; gere e exporte snapshots. Dados reais exigem uma das opções anteriores.')
+  const defaults = { apps: '1', local: '2', html: '3' }
+  while (true) {
+    const answer = await rl.question(`Escolha 1, 2 ou 3 [${defaults[recommended]}]: `)
+    try { return resolveModeChoice(answer, capabilities.appsDetected, recommended) } catch (error) { console.log(error.message) }
+  }
+}
+
+async function htmlSetup(rl) {
+  console.log('\nModo HTML/demonstração selecionado. Nenhum recurso Databricks será criado ou atualizado.')
+  await installDependencies(rl)
+  console.log('\nPara gerar e baixar HTML com dados sintéticos, execute:')
+  console.log('  cd app && npm run dev -- --host 127.0.0.1 --port 7100')
+  console.log('Abra http://localhost:7100, selecione “Explorar demonstração”, gere um dashboard e escolha “Baixar HTML interativo”.')
+  console.log('Para HTML com dados reais, configure Apps ou React+BFF e use a mesma exportação depois da consulta.')
+}
+
+async function installDependencies(rl) {
+  const install = (await rl.question('Instalar/validar dependências com npm ci agora? [S/n]: ')).trim().toLowerCase()
+  if (install && !['s', 'sim', 'y', 'yes'].includes(install)) return
+  await new Promise((resolve, reject) => {
+    const child = spawn('npm', ['ci'], { cwd: appRoot, stdio: 'inherit' })
+    child.on('error', reject)
+    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`npm ci terminou com código ${code}.`)))
+  })
+}
+
+async function deployApps(rl, host, spaceId) {
+  const nameInput = (await rl.question('Nome do Databricks App [text-to-dashboard]: ')).trim()
+  const appName = normalizeAppName(nameInput || 'text-to-dashboard')
+  await confirmCreation(rl, [
+    'Será criado ou atualizado um Databricks App com:',
+    `  Workspace: ${host}`,
+    `  App: ${appName}`,
+    `  Genie Space: ${spaceId}`,
+    '  Autorização do usuário: genie',
+    '  Nenhum OAuth App personalizado, account console ou client secret próprio será usado.',
+  ].join('\n'))
+  await installDependencies(rl)
+  await databricks([
+    'apps', 'deploy',
+    '--profile', workspaceProfile,
+    '--var', `app_name=${appName}`,
+    '--var', `genie_space_id=${spaceId}`,
+    '--auto-approve',
+  ], { inherit: true })
+  const output = await databricks(['apps', 'get', appName, '--profile', workspaceProfile, '--output', 'json'])
+  const app = parseCliJson(output)
+  const url = app.url || app.app_url
+  if (!url) throw new Error('O app foi implantado, mas o CLI não retornou sua URL. Consulte o recurso no workspace.')
+  console.log('\nDatabricks App implantado. Abra esta URL e autorize o escopo genie:')
+  console.log(url)
+  console.log('O login e as permissões continuarão sendo gerenciados pelo Databricks.')
+}
+
 async function createOAuthApp(rl, appBaseUrl) {
   const accountConsole = normalizeDatabricksHost((await rl.question('Account console [https://accounts.cloud.databricks.com]: ')).trim() || 'https://accounts.cloud.databricks.com')
   const accountId = (await rl.question('Databricks account ID: ')).trim()
@@ -253,7 +386,11 @@ async function createOAuthApp(rl, appBaseUrl) {
 
 async function main() {
   if (process.argv.includes('--help')) {
-    console.log('Uso: npm run setup\nAssistente interativo; abre o navegador para login e grava segredos somente em app/.env.')
+    console.log('Uso: npm run setup        Assistente guiado; detecta e recomenda, mas permite escolher qualquer modo.')
+    console.log('     npm run setup:apps   Vai direto ao Databricks Apps, incluindo Free Edition.')
+    console.log('     npm run setup:local  Vai direto ao React+BFF local/externo com OAuth personalizado.')
+    console.log('     npm run setup:html   Prepara somente a demonstração e a exportação HTML, sem login ou deploy.')
+    console.log('O assistente abre o navegador para login nos modos conectados. Segredos locais são gravados somente em app/.env; o modo Apps não grava tokens.')
     return
   }
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
@@ -263,16 +400,30 @@ async function main() {
     const version = await databricks(['--version'])
     console.log(`CLI detectado: ${version.trim().split('\n')[0]}`)
     let env = await readEnv()
+    if (explicitMode === 'html') {
+      await htmlSetup(rl)
+      return
+    }
     const hostInput = (await rl.question(`URL do workspace${env.values.DATABRICKS_HOST ? ` [${env.values.DATABRICKS_HOST}]` : ''}: `)).trim()
     const host = normalizeDatabricksHost(hostInput || env.values.DATABRICKS_HOST || '')
-    const appBaseInput = (await rl.question(`URL do aplicativo [${env.values.APP_BASE_URL || 'http://localhost:7100'}]: `)).trim()
-    const appBaseUrl = normalizeAppBaseUrl(appBaseInput || env.values.APP_BASE_URL || 'http://localhost:7100')
 
     console.log('\nO navegador será aberto para entrar no workspace com sua identidade.')
     await databricks(['auth', 'login', '--host', host, '--profile', workspaceProfile], { inherit: true })
     const token = await workspaceToken()
+    const setupMode = explicitMode || await chooseSetupMode(rl, host, token)
+    if (setupMode === 'html') {
+      await htmlSetup(rl)
+      return
+    }
     const spaceId = await selectAgent(rl, host, token, env.values.DATABRICKS_GENIE_SPACE_ID)
 
+    if (setupMode === 'apps') {
+      await deployApps(rl, host, spaceId)
+      return
+    }
+
+    const appBaseInput = (await rl.question(`URL do aplicativo [${env.values.APP_BASE_URL || 'http://localhost:7100'}]: `)).trim()
+    const appBaseUrl = normalizeAppBaseUrl(appBaseInput || env.values.APP_BASE_URL || 'http://localhost:7100')
     let clientId = env.values.DATABRICKS_CLIENT_ID
     let clientSecret = env.values.DATABRICKS_CLIENT_SECRET
     if (clientId && clientSecret) {
@@ -305,14 +456,7 @@ async function main() {
     env.content = await saveEnv(env.content, updates)
     console.log('\nConfiguração gravada em app/.env com permissão 0600. O arquivo continua fora do Git.')
 
-    const install = (await rl.question('Instalar/validar dependências com npm ci agora? [S/n]: ')).trim().toLowerCase()
-    if (!install || ['s', 'sim', 'y', 'yes'].includes(install)) {
-      await new Promise((resolve, reject) => {
-        const child = spawn('npm', ['ci'], { cwd: appRoot, stdio: 'inherit' })
-        child.on('error', reject)
-        child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`npm ci terminou com código ${code}.`)))
-      })
-    }
+    await installDependencies(rl)
     console.log('\nConfiguração concluída. O agente pode agora executar:')
     console.log('  cd app && npm run dev -- --host 127.0.0.1 --port 7100')
     console.log(`Abra ${appBaseUrl} e selecione “Entrar com Databricks”.`)

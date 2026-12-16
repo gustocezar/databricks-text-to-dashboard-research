@@ -2,9 +2,12 @@
 
 Leia também `AGENTS.md` e `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
 
-- Para configurar o Databricks, siga `docs/CONFIGURACAO-ASSISTIDA.md` e execute `cd app && npm run setup` quando o usuário solicitar.
+- Para comparar modalidades, execute `cd app && npm run setup`: consulte Apps, Genie e warehouses por leitura e recomende, mas deixe todas as opções selecionáveis. Listar não comprova permissão de criação; falha significa “não confirmado”. Use `setup:apps`, `setup:local` ou `setup:html` para ir direto ao modo escolhido. Siga `docs/CONFIGURACAO-ASSISTIDA.md` e `docs/SIMULACAO-FREE-EDITION.md`.
+- No Free Edition, não tente account console, APIs de conta nem criação de OAuth App personalizado; use a autorização de usuário do Databricks Apps com escopo `genie`.
 - O usuário fará login e consentimento no navegador. Não peça tokens ou client secret no chat.
-- Nunca mostre `.env` ou segredos em prompts, respostas, logs ou commits.
+- Nunca mostre `.env`, `.env.teams` ou segredos em prompts, respostas, logs ou commits; o pacote Teams contém somente manifesto e ícones.
+- Se a porta local estiver ocupada, informe a URL escolhida automaticamente; para OAuth real, cadastre o redirect da nova porta. Não troque a porta fornecida pelo Databricks Apps.
+- Para Teams, leia `docs/ENTREGA-E-TEAMS.md`. A fase atual é bot externo + Adaptive Card + link autenticado. Use `npm run teams:setup` somente com HTTPS público e CLI oficial separado previamente verificado; obtenha `CRIAR` antes do registro. Não prometa geração direta, Teams Tab, iframe ou anexo HTML sem implementação e aceite específicos.
 - Antes de criar qualquer recurso Databricks, apresente o resumo e obtenha a confirmação explícita `CRIAR` no assistente.
 - Preserve OAuth/OBO, BFF e permissões por identidade; não substitua por PAT ou service principal compartilhado.
 - Execute `npm test`, `npm run lint` e `npm run build` após alterações no aplicativo.

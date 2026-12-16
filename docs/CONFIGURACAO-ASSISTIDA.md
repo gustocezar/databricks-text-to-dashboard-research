@@ -1,11 +1,20 @@
 # Configuração assistida com VS Code, Copilot ou agente de CLI
 
-Este guia reduz a configuração a algumas informações e autorizações no navegador. O agente cuida dos comandos, da validação e do arquivo local de configuração.
+Este guia reduz a configuração a algumas informações e autorizações no navegador. O agente cuida dos comandos e da validação.
+
+## Escolha o caminho
+
+- **Assistente guiado:** use `npm run setup`. Após o login, consulta Apps, Genie Spaces/Agents e SQL warehouses somente para leitura e marca uma recomendação. Todas as opções continuam disponíveis: você pode escolher outra modalidade mesmo quando Apps estiver disponível.
+- **Free Edition ou Databricks Apps:** use `npm run setup:apps` para ir direto a esse modo. Não exige account console, account ID, OAuth App personalizado nem client secret próprio. O login e o token por requisição são gerenciados pela plataforma. Siga também [Simulação no Free Edition](SIMULACAO-FREE-EDITION.md).
+- **React + BFF local/externo com OAuth personalizado:** use `npm run setup:local`. Exige account console e administrador da conta quando for necessário criar o OAuth App. O segredo fica somente em `app/.env`.
+- **HTML interativo/demonstração:** use `npm run setup:html`. Não faz login nem deploy e não cria recursos. Para HTML com dados reais, primeiro consulte por Apps ou React+BFF; o HTML continua sendo um snapshot offline.
+
+Os caminhos conectados permitem escolher ou criar um Genie Agent e exigem a confirmação `CRIAR` antes da criação ou atualização de recursos. A detecção do modo guiado usa `databricks apps list`, `/api/2.0/genie/spaces?page_size=100` e `/api/2.0/sql/warehouses`, sem criar recursos. Apps confirmado leva à recomendação Apps; sem Apps, mas com Genie/warehouse, a recomendação é React+BFF; sem esses recursos, HTML/demonstração. Falha de detecção significa “não confirmado”, não que o recurso seja impossível. Listar também não comprova permissão de criação.
 
 ## O que você precisa fornecer
 
 1. **URL do workspace Databricks**, por exemplo `https://dbc-xxxx.cloud.databricks.com`.
-2. **Account ID e account console**, somente se for necessário criar um novo OAuth App.
+2. **Account ID e account console**, somente no modo local se for necessário criar um novo OAuth App. Não são usados no modo Apps/Free Edition.
 3. **Genie Agent existente** ou autorização para criar um novo.
 4. Para criar um Genie Agent: **SQL warehouse** e tabelas no formato `catalogo.esquema.tabela`.
 5. **Login e consentimento no navegador**, quando solicitados.
@@ -17,16 +26,16 @@ Você não precisa copiar access token, refresh token ou client secret para o ch
 
 A automação não contorna permissões do Databricks:
 
-- Criar um OAuth App personalizado exige uma identidade com permissão de **administrador da conta**.
+- Criar um OAuth App personalizado para o modo local exige uma identidade com permissão de **administrador da conta**. O modo Apps não usa essa etapa.
 - Criar um Genie Agent exige Databricks SQL access, `CAN USE` em warehouse pro/serverless e `SELECT` nas tabelas usadas.
 - Para reutilizar um Genie Agent, você precisa de acesso a ele.
 - A habilitação de um OAuth App recém-criado pode levar até 30 minutos.
 
 Se você não tiver essas permissões, o agente deve parar e indicar qual administrador precisa agir. Não use credenciais de outra pessoa.
 
-## Caminho mais simples no VS Code
+## Caminho mais simples no VS Code — modo local
 
-Abra a pasta do repositório no VS Code e envie este pedido ao Copilot Chat, em um modo que permita executar comandos:
+Abra a pasta do repositório no VS Code e envie este pedido ao Copilot Chat, em um modo que permita executar comandos. Para receber o menu com todas as modalidades, use `npm run setup`; para Free Edition, use `npm run setup:apps` e consulte o roteiro específico acima.
 
 ```text
 Leia AGENTS.md e docs/CONFIGURACAO-ASSISTIDA.md.
@@ -35,7 +44,7 @@ Configure este projeto no meu Databricks usando o assistente existente.
 Verifique Node.js e Databricks CLI e instale apenas o que estiver faltando,
 usando as fontes oficiais e pedindo minha confirmação antes da instalação.
 
-Depois execute `cd app && npm run setup` e acompanhe o assistente.
+Depois execute `cd app && npm run setup:local` e acompanhe o assistente.
 Quando o navegador abrir, deixe que eu faça o login e o consentimento.
 Não mostre tokens, client secret nem o conteúdo do .env no chat.
 Não crie recursos na nuvem sem me mostrar o resumo e obter minha confirmação.
@@ -50,24 +59,24 @@ Durante o assistente:
 4. O OAuth App será criado depois da confirmação `CRIAR`.
 5. O assistente gravará `app/.env` localmente, com permissão `0600`, e executará `npm ci` se você aceitar.
 
-## Execução direta pelo terminal
+## Execução direta pelo terminal — modo local
 
 Se preferir executar sem o Copilot:
 
 ```bash
 cd app
-npm run setup
+npm run setup:local
 ```
 
 Para ver apenas a ajuda:
 
 ```bash
-npm run setup -- --help
+npm run setup:local -- --help
 ```
 
 O script não é silencioso nem invisível: ele apresenta escolhas e pede confirmação antes de criar recursos. Isso evita duplicações e alterações acidentais na conta.
 
-## O que o assistente automatiza
+## O que o assistente local automatiza
 
 - Verifica a presença do Databricks CLI.
 - Cria os perfis locais `dtd-workspace` e `dtd-account`.
@@ -80,6 +89,17 @@ O script não é silencioso nem invisível: ele apresenta escolhas e pede confir
 - Gera um `SESSION_SECRET` aleatório, caso ainda não exista.
 - Preserva outras configurações do `.env` e impede que o arquivo seja versionado.
 - Instala dependências com `npm ci`, mediante confirmação.
+
+## O que o assistente do Databricks Apps automatiza
+
+- Usa somente o perfil `dtd-workspace`; não cria perfil de conta.
+- Faz login no workspace pelo navegador e mantém o token do CLI em memória.
+- Seleciona ou cria o Genie Agent, com as mesmas confirmações do modo local.
+- Valida o nome do app e mostra workspace, Genie Space e escopo `genie`.
+- Usa `app.yaml` e `databricks.yml` para implantar com `databricks apps deploy` após `CRIAR`.
+- Consulta o recurso e apresenta a URL final, sem gravar token ou `DATABRICKS_APPS_MODE` no `.env`.
+
+No app publicado, `DATABRICKS_HOST`, porta, URL e credenciais do runtime são fornecidos pela plataforma. O BFF lê `x-forwarded-access-token` em cada requisição; sem esse header, o usuário permanece anônimo mesmo se houver cookie de sessão.
 
 ## Depois da configuração
 
@@ -98,7 +118,15 @@ cd app
 npm run dev -- --host 127.0.0.1 --port 7100
 ```
 
-Abra `http://localhost:7100` e selecione **Entrar com Databricks**.
+Abra o endereço exibido no terminal e selecione **Entrar com Databricks**. Se `7100` estiver ocupada, o app procura até 20 portas e evita também o conflito HMR. Uma `APP_BASE_URL` loopback correspondente à porta original é ajustada para manter a proteção de origem; no Apps, a porta da plataforma é preservada.
+
+Se a porta mudar e você usar OAuth real, cadastre `http://localhost:<nova-porta>/api/auth/callback` no OAuth App ou libere a porta original. A seleção automática não altera o registro no Databricks.
+
+## Microsoft Teams
+
+Para solicitar por texto no Teams e receber um Adaptive Card com link para revisar/gerar no React+BFF ou Apps, use `npm run teams:setup`. Essa configuração exige BFF externo com HTTPS, CLI oficial `teams` instalado separadamente e confirmação `CRIAR`. O bot não deve ser hospedado atrás do proxy autenticado do Apps.
+
+O pacote é gerado por `npm run teams:package`, sem segredos. Consulte [Entrega e Teams](ENTREGA-E-TEAMS.md) antes do registro real. Geração direta pelo bot, Teams Tab e anexo HTML não fazem parte desta fase.
 
 ## Validação mínima com dados reais
 
@@ -148,13 +176,14 @@ Se `APP_BASE_URL` tiver sido alterado, o redirect cadastrado precisa corresponde
 
 ### Precisa refazer a configuração
 
-Execute `npm run setup` novamente. O assistente mostra os valores não sensíveis existentes e pergunta se deve reutilizá-los. Ele não exibe o segredo atual.
+Execute `npm run setup:local` novamente. O assistente mostra os valores não sensíveis existentes e pergunta se deve reutilizá-los. Ele não exibe o segredo atual.
 
 ## Segurança
 
-- `app/.env` é ignorado pelo Git e recebe permissão local `0600`.
+- `app/.env` e `app/.env.teams` são ignorados pelo Git e recebem permissão local `0600` pelos assistentes.
 - Não envie o `.env` para Copilot Chat, issues, commits ou capturas de tela.
 - Não execute `databricks auth token` manualmente no chat; o assistente usa a saída somente em memória.
+- No Apps, o token encaminhado pela plataforma também é somente em memória e nunca deve ser persistido ou registrado em logs.
 - Não troque OAuth/OBO por service principal compartilhado apenas para simplificar o setup.
 - Não apague OAuth Apps, Genie Agents ou outros recursos por meio do agente sem uma solicitação separada e explícita.
 - O HTML exportado continua sendo uma cópia dos dados; compartilhe somente com pessoas autorizadas.
@@ -168,3 +197,8 @@ Execute `npm run setup` novamente. O assistente mostra os valores não sensívei
 - Genie Agents API: https://docs.databricks.com/aws/en/genie-agents/manage-using-api
 - Genie Conversation API: https://docs.databricks.com/api/genie/v1/conversation
 - Requisitos do Genie Agent: https://docs.databricks.com/aws/en/genie-agents/set-up
+- Free Edition e limitações: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+- Autorização de usuários em Databricks Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth
+- Headers encaminhados pelo Apps: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/http-headers
+- Variáveis automáticas do runtime: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/system-env
+- Recursos de Apps em bundles: https://docs.databricks.com/aws/en/dev-tools/bundles/resources

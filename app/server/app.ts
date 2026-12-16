@@ -1,4 +1,4 @@
-import express, { type NextFunction, type Request, type Response } from 'express'
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from 'express'
 import session from 'express-session'
 import helmet from 'helmet'
 import { rateLimit } from 'express-rate-limit'
@@ -9,6 +9,7 @@ import { completeAuthorization, createAuthorizationRedirect, validAccessToken } 
 import { askGenie, GenieError } from './genie'
 import { loadExportRuntime } from './export-runtime'
 import { createDemoDashboard } from './demo'
+import { requestAuth } from './apps-auth'
 
 const questionSchema = z.object({
   question: z.string().trim().min(3).max(4_000),
@@ -17,18 +18,20 @@ const questionSchema = z.object({
 })
 
 function publicSession(req: Request): SessionResponse {
+  const auth = requestAuth(req)
   return {
-    authenticated: Boolean(req.session.auth),
-    user: req.session.auth?.user,
-    mode: req.session.auth?.mode,
+    authenticated: Boolean(auth),
+    user: auth?.user,
+    mode: auth?.mode,
     demoAvailable: config.demoAvailable,
     databricksConfigured,
+    appsMode: config.appsMode,
     workspaceHost: config.databricksHost ? new URL(config.databricksHost).hostname : undefined,
   }
 }
 
 function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!req.session.auth) return res.status(401).json({ error: 'Entre com sua conta para continuar.', code: 'AUTH_REQUIRED' })
+  if (!requestAuth(req)) return res.status(401).json({ error: 'Entre com sua conta para continuar.', code: 'AUTH_REQUIRED' })
   next()
 }
 
@@ -42,10 +45,11 @@ function sameOriginGuard(req: Request, res: Response, next: NextFunction) {
   next()
 }
 
-export function createApp() {
+export function createApp(teamsRouter?: RequestHandler) {
   const app = express()
   app.disable('x-powered-by')
-  if (config.trustProxy) app.set('trust proxy', 1)
+  if (teamsRouter) app.use(teamsRouter)
+  if (config.trustProxy || config.appsMode) app.set('trust proxy', 1)
   app.use(helmet({
     contentSecurityPolicy: config.production ? {
       directives: {
@@ -66,6 +70,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
   app.get('/api/auth/session', (req, res) => res.json(publicSession(req)))
   app.get('/api/auth/login', async (req, res, next) => {
+    if (config.appsMode) return res.status(409).json({ error: 'A autenticação é gerenciada pelo Databricks Apps. Configure o escopo genie na autorização do usuário.', code: 'APPS_MANAGED_AUTH' })
     if (!databricksConfigured) return res.status(503).json({ error: 'Configure o OAuth Databricks no servidor.', code: 'OAUTH_NOT_CONFIGURED' })
     try { res.redirect((await createAuthorizationRedirect(req)).href) } catch (error) { next(error) }
   })
@@ -125,7 +130,7 @@ export function createApp() {
     if (!parsed.success || !isModelId(parsed.data.modelId)) {
       return res.status(400).json({ error: 'Informe uma pergunta válida e escolha um dos modelos permitidos.', code: 'INVALID_DASHBOARD_REQUEST' })
     }
-    const auth = req.session.auth!
+    const auth = requestAuth(req)!
     const { question, modelId, conversationId } = parsed.data
     try {
       if (conversationId && !(req.session.conversationIds || []).includes(conversationId)) {
@@ -133,7 +138,7 @@ export function createApp() {
       }
       if (auth.mode === 'demo') return res.json(createDemoDashboard(question, modelId))
       if (!databricksConfigured) return res.status(503).json({ error: 'A conexão Databricks não está configurada.', code: 'CONFIGURATION_MISSING' })
-      const token = await validAccessToken(auth)
+      const token = config.appsMode ? auth.accessToken : await validAccessToken(auth)
       const dashboard = await askGenie(question, modelId, token, conversationId)
       req.session.conversationIds = [...new Set([...(req.session.conversationIds || []), dashboard.conversationId!])].slice(-20)
       res.json(dashboard)

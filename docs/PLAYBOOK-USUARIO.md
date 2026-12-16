@@ -41,6 +41,8 @@ Use para consultar os dados permitidos à sua conta.
 
 Se o botão de entrada estiver desativado ou a conexão ainda não tiver sido validada, peça ajuda ao responsável pelo ambiente. Não envie senhas, tokens ou segredos pela pergunta.
 
+**No Databricks Apps:** abra a URL oficial fornecida após o deploy. A plataforma conduz o login e pode pedir autorização para o escopo `genie`; não existe um botão separado de entrada ou saída no aplicativo. Se aparecer a orientação de configuração, peça ao responsável para habilitar **User authorization → Genie** no app. Para sair completamente, use o logout da própria plataforma Databricks.
+
 ## 3. Criar seu primeiro dashboard
 
 ### Passo 1 — Escreva o pedido
@@ -150,7 +152,25 @@ Use:
 
 > Qual foi a receita líquida por região e por mês nos últimos seis meses, comparada com a meta?
 
-## 6. Baixar e usar o HTML interativo
+## 6. Solicitar pelo Microsoft Teams
+
+Se o responsável tiver instalado o bot, escreva sua pergunta na conversa, por exemplo:
+
+> Compare vendas com a meta por região neste ano.
+
+O Teams responderá com um cartão. Selecione **Revisar e gerar dashboard** para abrir o endereço oficial configurado. Depois:
+
+1. entre com sua identidade Databricks, se solicitado;
+2. confira a pergunta já preenchida;
+3. compare os três modelos e escolha um;
+4. gere o dashboard e revise os números;
+5. baixe o HTML se precisar de uma cópia offline.
+
+O cartão é uma entrada para a experiência autenticada, não um dashboard pronto. HTML e React não executam dentro da mensagem do Teams. O destino pode ser o React+BFF externo ou o Databricks Apps; o responsável pela configuração informará o endereço oficial.
+
+O link local é adequado apenas na máquina/intranet; o link externo funciona pela URL HTTPS publicada; o Apps abre no workspace Databricks; o HTML é uma cópia sem atualização. Teams Tab e geração automática pelo bot não fazem parte desta versão.
+
+## 7. Baixar e usar o HTML interativo
 
 Depois de gerar o dashboard:
 
@@ -173,7 +193,7 @@ O arquivo já contém os gráficos e os dados exibidos. Ele abre sem o aplicativ
 
 As perguntas sugeridas no final servem como ideias para uma nova análise dentro do aplicativo; elas não executam consultas no HTML.
 
-## 7. Compartilhar com segurança
+## 8. Compartilhar com segurança
 
 **Atenção:** ao baixar o HTML, você cria uma cópia dos dados exibidos.
 
@@ -187,7 +207,7 @@ Antes de enviar o arquivo:
 
 Se você não tiver certeza sobre a classificação dos dados, pergunte ao responsável antes de compartilhar.
 
-## 8. Solução de problemas
+## 9. Solução de problemas
 
 ### O botão “Entrar com Databricks” está desativado
 
@@ -198,6 +218,10 @@ A conexão ainda não está configurada. O responsável técnico precisa informa
 Tente novamente em uma janela normal do navegador. Se continuar, envie ao administrador a hora do erro. Ele deverá revisar o redirect OAuth, os escopos, o aplicativo e a habilitação no Databricks.
 
 Não compartilhe o client secret nem copie tokens para outras pessoas.
+
+### O endereço local mudou de porta
+
+Isso significa que a porta solicitada já estava ocupada. Use a URL exibida no terminal. Se o login OAuth falhar depois da mudança, o administrador precisa cadastrar o redirect da nova porta ou liberar a porta original.
 
 ### “Origem da requisição não autorizada”
 
@@ -239,7 +263,7 @@ Use uma versão atualizada de Chrome, Edge, Firefox ou Safari e abra o arquivo n
 
 Ela é desativada automaticamente em produção e também pode ser desligada pelo administrador. Use a conta Databricks, se a conexão estiver disponível.
 
-## 9. Glossário sem jargões
+## 10. Glossário sem jargões
 
 - **Dashboard:** uma tela que reúne números, gráficos e explicações.
 - **HTML:** um arquivo que abre no navegador, como uma página da internet. Neste projeto, funciona offline.
@@ -253,11 +277,13 @@ Ela é desativada automaticamente em produção e também pode ser desligada pel
 - **Unity Catalog:** camada que organiza dados e permissões no Databricks.
 - **SQL:** linguagem usada para consultar os dados. A ferramenta mostra a consulta para conferência.
 - **Snapshot:** cópia dos dados e gráficos em um momento específico; não se atualiza sozinho.
+- **Adaptive Card:** cartão do Teams com texto e botões; nesta versão, abre a interface autenticada para gerar o dashboard.
+- **Teams Tab:** guia do Teams capaz de incorporar React; não está incluída nesta versão.
 - **Dados sintéticos:** dados fictícios usados somente para demonstração.
 - **Coorte:** grupo de clientes ou registros acompanhado ao longo do tempo.
 - **Resultado truncado:** resposta cortada porque ultrapassou o limite de linhas do aplicativo.
 
-## 10. Checklist rápido
+## 11. Checklist rápido
 
 Antes de gerar:
 
@@ -277,7 +303,7 @@ Antes de compartilhar:
 - [ ] Todos os destinatários têm autorização.
 - [ ] Escolhi um canal aprovado pela empresa.
 
-## 11. Onde pedir ajuda
+## 12. Onde pedir ajuda
 
 - Para dúvidas de uso, mostre ao suporte a pergunta utilizada e o modelo escolhido.
 - Para erros, informe o horário e a mensagem exibida, sem enviar segredos.
