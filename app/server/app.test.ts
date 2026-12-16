@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
+import { generateOfflineHtml } from '../src/lib/offline-html'
 
 process.env.NODE_ENV = 'test'
 process.env.DEMO_MODE = 'true'
@@ -25,6 +26,7 @@ test('sessão anônima não expõe configuração sensível e bloqueia geração
   assert.equal(session.body.authenticated, false)
   assert.equal('databricksClientSecret' in session.body, false)
   await request(app).post('/api/dashboards/generate').set('Origin', origin).send({ question: 'Vendas por região', modelId: 'executivo' }).expect(401)
+  await request(app).get('/api/dashboards/export-runtime').expect(401)
 })
 
 test('duas sessões demo são independentes e cookies não compartilham tokens', async () => {
@@ -69,4 +71,26 @@ test('modelo desconhecido, pergunta curta e conversa arbitrária são bloqueados
   await agent.post('/api/dashboards/generate').set('Origin', origin).send({ question: 'ab', modelId: 'executivo' }).expect(400)
   await agent.post('/api/dashboards/generate').set('Origin', origin).send({ question: 'Vendas por região', modelId: 'qualquer' }).expect(400)
   await agent.post('/api/dashboards/generate').set('Origin', origin).send({ question: 'Continue', modelId: 'executivo', conversationId: 'conversa-de-outro-usuario' }).expect(403)
+})
+
+
+test('fluxo genérico texto → modelos → dashboard → runtime → HTML interativo', async () => {
+  const agent = await demoAgent()
+  const question = 'Compare orçamento, despesas e EBITDA financeiro'
+  const recommendation = await agent.post('/api/dashboards/recommend').set('Origin', origin).send({ question }).expect(200)
+  const modelId = recommendation.body.models[0].id
+  assert.equal(modelId, 'financeiro')
+
+  const dashboard = await agent.post('/api/dashboards/generate').set('Origin', origin).send({ question, modelId }).expect(200)
+  assert.equal(dashboard.body.kind, 'DashboardSpec')
+  assert.equal(dashboard.body.charts.length, 3)
+
+  const runtime = await agent.get('/api/dashboards/export-runtime').expect(200)
+  assert.match(runtime.body.runtime, /OfflineDashboard/)
+  assert.match(runtime.body.license, /Apache License/)
+  const html = generateOfflineHtml(dashboard.body, runtime.body.runtime, runtime.body.license)
+  assert.match(html, /id="dashboard-data"/)
+  assert.match(html, /connect-src 'none'/)
+  assert.match(html, /Resultado e variação orçamentária/)
+  assert.equal(JSON.stringify(dashboard.body).includes('accessToken'), false)
 })

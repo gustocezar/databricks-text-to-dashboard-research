@@ -1,0 +1,753 @@
+# Especificação de reconstrução — Databricks Text-to-Dashboard
+
+**Versão do documento:** 1.0  
+**Data de referência:** 16 de dezembro de 2026  
+**Aplicativo:** `app/`, versão `0.1.0`  
+**Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
+
+## 1. Como usar este documento
+
+Esta especificação permite analisar ou reconstruir o projeto sem depender da conversa que o originou. Ela descreve o estado observável do código, os contratos, as decisões de arquitetura, os testes e as lacunas.
+
+O código é a fonte definitiva quando houver divergência. Esta especificação não declara prontidão para produção nem comprova uma conexão real com Databricks.
+
+### Resultado esperado
+
+Um usuário escreve uma pergunta em linguagem natural, recebe três sugestões de apresentação, escolhe um modelo e obtém um dashboard em React com KPIs, gráficos, narrativa, tabela, SQL e perguntas de continuação. O resultado pode ser baixado como um arquivo HTML autônomo e interativo.
+
+Na conexão real, o backend consulta um Genie Space/Agent usando OAuth/OBO e a identidade do usuário. Na demonstração, o mesmo fluxo usa dados sintéticos e não faz chamadas externas.
+
+### Decisão arquitetural obrigatória
+
+Preservar este desenho em uma reconstrução equivalente:
+
+```text
+Texto livre
+    ↓
+Recomendação local de três layouts
+    ↓
+Escolha humana do modelo
+    ↓
+React ↔ BFF ↔ Databricks Genie
+              ↓
+       SQL warehouse + Unity Catalog
+    ↓
+DashboardSpec validado e normalizado
+    ↓
+React interativo + HTML interativo offline
+```
+
+Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL direto, tokens ou client secret ao navegador sem uma nova análise de segurança e governança.
+
+## 2. Escopo e estado real
+
+### Implementado
+
+- Pergunta livre em português, de 3 a 4.000 caracteres.
+- Recomendação determinística de três entre seis modelos.
+- Escolha visual antes da geração.
+- Seis modelos de dashboard e 14 tipos de gráfico no contrato/renderizador.
+- Experiência React responsiva com ECharts.
+- KPIs, narrativa, tabela, SQL e perguntas sugeridas.
+- Continuação de conversa Genie vinculada à sessão.
+- Demonstração local com dados sintéticos para todos os modelos.
+- OAuth Authorization Code + PKCE, `state`, `nonce` e refresh token no BFF.
+- Integração com Genie Conversation API e normalização dos resultados.
+- Exportação de HTML autônomo com ECharts incorporado, filtro por gráfico e pesquisa na tabela.
+- Sessão HttpOnly, proteção de origem, Helmet, rate limit, validação Zod e allowlists.
+- Testes de unidade/integração, lint, build e scripts de validação visual.
+
+### Implementado, mas não validado em workspace real
+
+- Login OAuth em um workspace Databricks.
+- Renovação real de token.
+- Chamadas reais ao Genie e obtenção de resultados SQL.
+- Aplicação efetiva das permissões de duas identidades diferentes.
+- Tratamento de todos os formatos e erros que um workspace possa devolver.
+
+A validação real está pendente porque não foram fornecidos host, OAuth App e Genie Space ID. Testes mockados e contratos não substituem esse teste.
+
+### Fora do escopo atual
+
+- Editor visual livre de gráficos após a geração.
+- Escolha dinâmica de qualquer Genie Space pela interface.
+- Execução de SQL arbitrário digitado pelo usuário.
+- PDF, histórico persistente, compartilhamento com permissões e agendamento.
+- Deploy automatizado em Databricks Apps.
+- Armazenamento distribuído de sessões.
+- Atualização de dados dentro do HTML exportado.
+
+## 3. Inventário dos artefatos gerados
+
+| Artefato | Local | Função |
+|---|---|---|
+| Relatório de pesquisa | `relatorio-dashboards-html-databricks.md` | Analisa 204 repositórios públicos de `databrickslabs` e `databricks-solutions`, alternativas, arquitetura e conclusão texto-to-dashboard. |
+| Catálogo funcional | `catalogo-funcional-repositorios-databricks.md` | Resume cada projeto, situação, atualização pública, capacidades, problema, impacto potencial e aderência. Impactos são hipóteses, não resultados medidos. |
+| Metadados GitHub | `databrickslabs-repos.json`, `databricks-solutions-repos.json` | Dados públicos usados na pesquisa. |
+| Inventário de READMEs | `readme-inventory.json` | Registro da obtenção documental. |
+| Triagem | `screening.json`, `screen_repos.py` | Sinais e classificação por HTML, dashboard, Genie, linguagem natural e visualização. |
+| Coleta | `fetch_readmes.py` | Obtém READMEs públicos via GitHub CLI autenticado. |
+| Apêndice histórico | `append_inventory.py` | Script de construção do relatório; não reaplicar cegamente à versão final. |
+| Arquitetura React | `arquitetura-react-databricks-governanca.svg/.png` | Front-end separado, BFF, identidade e Unity Catalog. |
+| Arquitetura HTML | `arquitetura-relatorio-html-databricks.svg/.png` | Fluxo de texto livre até relatório HTML. |
+| Mapa da pesquisa | `catalogo-repositorios-por-capacidade.png` | Distribuição dos projetos por capacidade principal. |
+| Galeria visual | `galeria-modelos/` | Seis modelos e 18 gráficos sintéticos, comparação, períodos, prompt e download JSON. Não consulta Databricks. |
+| MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
+| Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
+| Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
+| Esta especificação | `docs/ESPECIFICACAO-RECONSTRUCAO.md` | Referência para análise e reconstrução. |
+
+A coleta original da pesquisa ocorreu em 15 de dezembro de 2026. O mapeamento não é uma auditoria linha a linha dos 204 projetos e deve ser atualizado antes de decisões futuras sobre versões ou manutenção.
+
+## 4. Arquitetura lógica
+
+```mermaid
+flowchart LR
+  U[Usuário] --> R[React + ECharts]
+  R -->|cookie HttpOnly| B[BFF Node.js + Express]
+  B --> L[Recomendador de modelos]
+  B --> D[Gerador de demonstração]
+  B --> O[OAuth/OBO]
+  B --> G[Adaptador Genie]
+  O --> DB[Databricks OIDC/OAuth]
+  G --> GA[Genie Space/Agent]
+  GA --> W[SQL warehouse]
+  W --> UC[Unity Catalog]
+  G --> N[Normalização + DashboardSpec]
+  D --> N
+  N --> R
+  R --> H[HTML offline autocontido]
+```
+
+### Responsabilidades
+
+**Navegador**
+
+- Coleta a pergunta e a escolha do layout.
+- Renderiza apenas `DashboardSpec` e componentes permitidos.
+- Recebe somente dados públicos da sessão: usuário, modo, host e disponibilidade da configuração.
+- Gera o download HTML com dados já presentes no dashboard e runtime obtido do BFF.
+- Nunca recebe access token, refresh token ou client secret.
+
+**BFF**
+
+- Controla sessão, OAuth, refresh e escopo das conversas.
+- Valida entrada e modelo escolhido.
+- Limita taxa de requisições e tamanho dos resultados.
+- Fala com o Genie usando o access token do usuário.
+- Normaliza resultados e seleciona heurísticas visuais.
+- Entrega o runtime de exportação somente a sessões autenticadas.
+- Em produção, serve o React e a API no mesmo processo/origem.
+
+**Databricks**
+
+- Autentica a identidade.
+- Interpreta a pergunta pelo Genie e gera SQL.
+- Executa no warehouse configurado pelo administrador do Space/Agent.
+- Aplica as permissões de dados configuradas no Unity Catalog, sujeitas à validação real do fluxo.
+
+## 5. Sequência funcional
+
+```mermaid
+sequenceDiagram
+  actor U as Usuário
+  participant R as React
+  participant B as BFF
+  participant G as Genie
+  U->>R: Escreve pergunta
+  R->>B: POST /api/dashboards/recommend
+  B-->>R: Três modelos, primeiro recomendado
+  U->>R: Escolhe layout e confirma
+  R->>B: POST /api/dashboards/generate
+  alt Demonstração
+    B-->>R: DashboardSpec sintético
+  else Databricks
+    B->>G: Inicia conversa ou adiciona mensagem
+    B->>G: Consulta status até concluir
+    B->>G: Busca até três resultados de query
+    G-->>B: Texto, SQL, colunas e linhas
+    B-->>R: DashboardSpec normalizado
+  end
+  R-->>U: KPIs, gráficos, narrativa, tabela e SQL
+  U->>R: Baixar HTML interativo
+  R->>B: GET /api/dashboards/export-runtime
+  B-->>R: Runtime ECharts + licença
+  R-->>U: Arquivo HTML local e offline
+```
+
+Uma sugestão de follow-up preenche uma nova pergunta e reutiliza `conversationId` somente quando o dashboard atual veio do Genie. O BFF rejeita IDs que não pertençam à sessão.
+
+## 6. Stack e execução reproduzível
+
+### Requisitos
+
+- Node.js 22.12 ou superior.
+- npm compatível com o lockfile incluído.
+- Para conexão real: workspace Databricks, Genie Space/Agent, warehouse configurado e OAuth App confidencial.
+
+### Tecnologias centrais
+
+- React 19, TypeScript 5.9 e Vite 7.
+- Express 5 e `tsx`.
+- Apache ECharts 6 e `echarts-for-react`.
+- `openid-client` para OAuth/OIDC.
+- `express-session`, Helmet, `express-rate-limit` e Zod.
+- Testes nativos do Node.js com Supertest.
+- ESLint e auditoria npm.
+
+### Comandos
+
+```bash
+cd app
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Abrir `http://localhost:7100`. Em desenvolvimento, `DEMO_MODE` fica disponível por padrão, salvo `DEMO_MODE=false`.
+
+Verificações:
+
+```bash
+npm test
+npm run lint
+npm run build
+npm audit
+```
+
+Produção local:
+
+```bash
+APP_BASE_URL=https://seu-dominio \
+SESSION_SECRET='segredo-longo-e-exclusivo' \
+DEMO_MODE=false \
+npm start
+```
+
+O build não é um site estático: exige o servidor Express. Não publicar apenas `dist/`.
+
+## 7. Árvore e responsabilidades do MVP
+
+```text
+app/
+├── shared/dashboard.ts              Contratos, seis modelos e recomendação
+├── server/
+│   ├── index.ts                     Entrada HTTP, Vite dev ou dist em produção
+│   ├── app.ts                       Rotas, sessão, segurança e orquestração
+│   ├── config.ts                    Variáveis de ambiente e limites
+│   ├── oauth.ts                     Discovery, PKCE, callback e refresh
+│   ├── genie.ts                     Conversation API e normalização
+│   ├── demo.ts                      Dashboards sintéticos dos seis modelos
+│   ├── export-runtime.ts            Leitura e cache do runtime/licença offline
+│   ├── types.ts                     Tipos da sessão autenticada
+│   ├── app.test.ts                  Fluxo, segurança, modelos e sessões
+│   └── offline-html.test.ts         Escape, CSP, licença e nome do arquivo
+├── src/
+│   ├── pages/Home.tsx               Login, pergunta, guia e escolha de modelos
+│   ├── components/DashboardView.tsx Resultado, tabela, SQL e exportação
+│   ├── components/DashboardChart.tsx ECharts React e redimensionamento
+│   ├── charts/echarts.ts            Registro modular dos componentes ECharts
+│   ├── charts/options.ts            Conversão de ChartSpec em opções ECharts
+│   ├── offline/runtime.ts           Renderizador DOM do HTML autônomo
+│   ├── lib/offline-html.ts          Template, escape e download seguro
+│   ├── lib/api.ts                   Cliente HTTP e tratamento de erros
+│   └── index.css                    Design responsivo da aplicação
+├── scripts/build-offline-runtime.mjs Build IIFE autocontido do exportador
+├── offline-runtime/                 Saída gerada; não editar manualmente
+├── public/                          Recursos estáticos
+├── .env.example                     Configuração sem segredos
+└── package.json / package-lock.json Scripts e dependências reproduzíveis
+```
+
+## 8. Contratos canônicos
+
+Fonte: `app/shared/dashboard.ts`.
+
+```ts
+export type Cell = string | number | boolean | null
+
+export type ChartKind =
+  | 'line' | 'area' | 'bar' | 'bar-horizontal' | 'donut'
+  | 'scatter' | 'funnel' | 'gauge' | 'heatmap' | 'boxplot'
+  | 'treemap' | 'waterfall' | 'radar' | 'bar-line'
+
+export interface ChartSpec {
+  id: string
+  title: string
+  kind: ChartKind
+  columns: string[]
+  rows: Cell[][]
+  xField?: string
+  yFields: string[]
+  note?: string
+}
+
+export interface KpiSpec {
+  label: string
+  value: string | number
+  delta?: string
+}
+
+export interface DashboardSpec {
+  kind: 'DashboardSpec'
+  version: 1
+  title: string
+  question: string
+  modelId: ModelId
+  source: 'synthetic' | 'genie'
+  generatedAt: string
+  narrative: string
+  kpis: KpiSpec[]
+  charts: ChartSpec[]
+  table: { columns: string[]; rows: Cell[][] }
+  sql: { title: string; query: string }[]
+  suggestedQuestions: string[]
+  conversationId?: string
+  rowCount: number
+  truncated: boolean
+}
+
+export interface SessionResponse {
+  authenticated: boolean
+  user?: { id: string; name: string; email: string }
+  mode?: 'demo' | 'databricks'
+  demoAvailable: boolean
+  databricksConfigured: boolean
+  workspaceHost?: string
+}
+```
+
+`ModelId` é a união dos seis IDs da seção seguinte. `DashboardSpec` é a fronteira entre Databricks/demonstração e a apresentação: React e HTML consomem o mesmo formato.
+
+## 9. Biblioteca de modelos e gráficos
+
+| ID | Nome | Uso principal | Gráficos na demonstração |
+|---|---|---|---|
+| `executivo` | Visão executiva | Resultado consolidado e desvios para liderança | Linha, barras e rosca |
+| `comercial` | Performance comercial | Pipeline, conversão, carteira e vendas | Funil, barras horizontais e dispersão |
+| `operacional` | Operação em tempo real | Demanda, capacidade, SLA e incidentes | Área, gauge e heatmap |
+| `analitico` | Explorador analítico | Coortes, distribuição e segmentos | Heatmap de coorte, boxplot e treemap |
+| `financeiro` | Relatório financeiro | Orçamento, realizado, caixa e despesas | Waterfall, linha comparativa e rosca |
+| `governanca` | Qualidade & governança | Qualidade, cobertura, acesso e confiança | Radar, barras e barras + linha |
+
+Os 14 valores permitidos em `ChartKind` são:
+
+1. `line` — evolução em linha.
+2. `area` — evolução com área preenchida.
+3. `bar` — comparação em barras verticais.
+4. `bar-horizontal` — ranking/categorias em barras horizontais.
+5. `donut` — composição percentual.
+6. `scatter` — relação entre duas medidas numéricas.
+7. `funnel` — etapas e conversão.
+8. `gauge` — indicador de 0 a 100.
+9. `heatmap` — intensidade em duas dimensões.
+10. `boxplot` — distribuição por cinco medidas.
+11. `treemap` — composição hierárquica proporcional.
+12. `waterfall` — ponte entre valores e variações.
+13. `radar` — perfil multimensional com escala de 0 a 100.
+14. `bar-line` — medidas em barras e linha com dois eixos.
+
+A conexão Genie atual não produz automaticamente todos os 14 tipos: ela escolhe entre linha, área, barras, barras horizontais, rosca e dispersão. Os demais aparecem na biblioteca/demonstração e podem ser usados por futuros adaptadores que emitam um `ChartSpec` válido.
+
+## 10. Algoritmo de recomendação
+
+A recomendação é local, determinística e não usa IA:
+
+1. Converter a pergunta para minúsculas com `toLocaleLowerCase('pt-BR')`.
+2. Para cada modelo, somar 1 para cada palavra-chave contida na pergunta.
+3. Ordenar por pontuação decrescente.
+4. Se nenhum modelo pontuar, usar `executivo` como recomendação principal.
+5. Retornar o recomendado e as duas primeiras alternativas, também ordenadas por pontuação.
+6. Marcar somente o primeiro com `recommended: true`.
+
+Exemplos de palavras-chave:
+
+- Executivo: `executivo`, `diretoria`, `resumo`, `resultado`, `visão geral`, `kpi`.
+- Comercial: `venda`, `vendas`, `pipeline`, `cliente`, `receita`, `funil`, `oportunidade`.
+- Operacional: `operação`, `sla`, `fila`, `incidente`, `tempo real`, `atendimento`.
+- Analítico: `coorte`, `retenção`, `segmento`, `distribuição`, `padrão`, `outlier`.
+- Financeiro: `orçamento`, `despesa`, `custo`, `ebitda`, `caixa`, `lucro`, `margem`.
+- Governança: `qualidade`, `acesso`, `permissão`, `classificação`, `conformidade`, `linhagem`.
+
+A recomendação organiza a apresentação; ela não interpreta os dados nem gera SQL.
+
+## 11. API do BFF
+
+Todas as rotas ficam sob a mesma origem do aplicativo. Mutações passam pela proteção de origem. Exceto health, sessão e autenticação, as operações exigem sessão.
+
+| Método e rota | Autenticação | Função |
+|---|---|---|
+| `GET /api/health` | Não | Retorna `{ "status": "ok" }`. |
+| `GET /api/auth/session` | Não | Retorna `SessionResponse`, sem segredos ou tokens. |
+| `GET /api/auth/login` | Não; exige configuração | Redireciona para autorização Databricks. |
+| `GET /api/auth/callback` | Fluxo OAuth | Valida retorno, regenera sessão e redireciona para `/`. |
+| `POST /api/auth/demo` | Não; demo habilitada | Cria sessão sintética independente. |
+| `POST /api/auth/logout` | Sessão | Destrói a sessão e limpa o cookie. |
+| `GET /api/models` | Sim | Lista os seis modelos. |
+| `POST /api/dashboards/recommend` | Sim | Recebe pergunta e retorna três modelos. |
+| `POST /api/dashboards/generate` | Sim + limite específico | Gera dashboard sintético ou consulta Genie. |
+| `GET /api/dashboards/export-runtime` | Sim | Retorna runtime IIFE e licença Apache 2.0. |
+
+### Corpo de recomendação
+
+```json
+{ "question": "Compare vendas com a meta por região neste ano" }
+```
+
+### Corpo de geração
+
+```json
+{
+  "question": "Compare vendas com a meta por região neste ano",
+  "modelId": "comercial",
+  "conversationId": "opcional-somente-em-follow-up-genie"
+}
+```
+
+Validação: pergunta com trim, mínimo 3 e máximo 4.000 caracteres; `conversationId` com até 128 caracteres; `modelId` deve pertencer à allowlist.
+
+### Erros principais
+
+- `400 INVALID_QUESTION` ou `INVALID_DASHBOARD_REQUEST`.
+- `401 AUTH_REQUIRED` ou `SESSION_EXPIRED`.
+- `403 ORIGIN_REJECTED` ou `CONVERSATION_FORBIDDEN`.
+- `404` para demo indisponível ou rota inexistente.
+- `429` para limite local ou `RATE_LIMITED` do Databricks.
+- `503 OAUTH_NOT_CONFIGURED` ou `CONFIGURATION_MISSING`.
+- `504 GENIE_TIMEOUT`.
+- `502 GENIE_ERROR`, `GENIE_INCOMPLETE` ou `DATABRICKS_REQUEST_FAILED`.
+- `500 INTERNAL_ERROR` sem detalhes internos ao cliente.
+
+## 12. OAuth/OBO e identidade
+
+Implementação: `server/oauth.ts` com `openid-client`.
+
+1. Descobrir a configuração OIDC em `${DATABRICKS_HOST}/oidc`.
+2. Gerar PKCE verifier, `state` e `nonce` e guardá-los na sessão.
+3. Usar challenge S256 e redirect `${APP_BASE_URL}/api/auth/callback`.
+4. Escopos padrão: `genie offline_access openid email profile`.
+5. No callback, validar código, PKCE, estado, nonce e claims.
+6. Exigir `sub`; obter nome e e-mail das claims.
+7. Regenerar o identificador da sessão antes de salvar a autenticação.
+8. Guardar access token, refresh token e expiração somente no BFF.
+9. Renovar quando faltarem menos de 60 segundos para expirar.
+10. Exigir novo login se não houver refresh token válido.
+
+Redirect local esperado:
+
+```text
+http://localhost:7100/api/auth/callback
+```
+
+O cadastro pela interface Databricks usa **Account console → Settings → App connections**. O client secret é exibido apenas uma vez; habilitar um aplicativo personalizado pode levar até 30 minutos, segundo a documentação oficial.
+
+## 13. Sequência Genie
+
+Implementação: `server/genie.ts`. Base:
+
+```text
+/api/2.0/genie/spaces/{space_id}
+```
+
+### Nova conversa
+
+```http
+POST /api/2.0/genie/spaces/{space_id}/start-conversation
+Authorization: Bearer <access-token-do-usuario>
+Content-Type: application/json
+
+{
+  "content": "pergunta do usuário",
+  "enable_visualization": false
+}
+```
+
+### Continuação
+
+```http
+POST /api/2.0/genie/spaces/{space_id}/conversations/{conversation_id}/messages
+```
+
+Mesmo corpo da nova conversa. O BFF aceita somente um `conversation_id` previamente associado à sessão e guarda no máximo os 20 IDs mais recentes.
+
+### Polling
+
+```http
+GET /api/2.0/genie/spaces/{space_id}/conversations/{conversation_id}/messages/{message_id}
+```
+
+- Intervalo: 1,5 segundo.
+- Timeout total padrão: 90 segundos; configurável até 180 segundos.
+- Timeout de cada fetch: 20 segundos.
+- Estados finais reconhecidos: `COMPLETED`, `FAILED`, `CANCELLED`, `QUERY_RESULT_EXPIRED`.
+- Somente `COMPLETED` segue para montagem do dashboard.
+
+### Resultados
+
+Para no máximo três attachments com query:
+
+```http
+GET /api/2.0/genie/spaces/{space_id}/conversations/{conversation_id}/messages/{message_id}/attachments/{attachment_id}/query-result
+```
+
+O BFF usa `attachment_id` ou `query.id`, exige estado SQL `SUCCEEDED` quando informado e lê:
+
+- colunas em `statement_response.manifest.schema.columns`;
+- truncamento e total em `manifest`;
+- linhas inline em `statement_response.result.data_array`;
+- existência de links em `statement_response.result.external_links`.
+
+Links externos assinados não são repassados nem baixados. Se houver resultado apenas por links, a narrativa informa a limitação.
+
+## 14. Normalização e heurísticas visuais
+
+### Tipos numéricos
+
+`BYTE`, `SHORT`, `INT`, `LONG`, `FLOAT`, `DOUBLE` e `DECIMAL`. Valores dessas colunas são convertidos com `Number` apenas quando o resultado é finito.
+
+### Limites
+
+- Padrão: 200 linhas por resultado.
+- Teto: 1.000 linhas via configuração.
+- `truncated = true` se o manifesto indicar truncamento ou houver mais linhas que o limite.
+- Até três attachments de query; a tabela e os KPIs usam o primeiro resultado.
+- A tabela React exibe no máximo 12 linhas; os gráficos usam o conjunto normalizado recebido.
+
+### Escolha de gráfico
+
+1. Sem linhas, colunas ou medidas numéricas: não criar gráfico.
+2. Identificar dimensões não numéricas e uma possível coluna temporal.
+3. Temporal é detectada por tipo `DATE`/`TIMESTAMP` ou nomes como `data`, `date`, `dia`, `mes`, `mês`, `ano`, `periodo`, `período`.
+4. Sem dimensão e com pelo menos duas medidas: `scatter`.
+5. Com tempo: `area` no modelo operacional; caso contrário, `line`.
+6. Texto de consulta com composição/distribuição/participação/mix e até oito linhas: `donut`.
+7. Comercial ou analítico com duas medidas e pelo menos seis linhas: `scatter`.
+8. Demais casos comerciais: `bar-horizontal`.
+9. Fallback geral: `bar`.
+10. Usar no máximo duas medidas como `yFields`.
+
+### Demais campos
+
+- KPIs: primeiras quatro colunas numéricas do primeiro resultado, usando a primeira linha.
+- Narrativa: concatenação dos textos dos attachments; fallback explicando origem Genie.
+- SQL: título e query de cada attachment processado.
+- Sugestões: remover duplicatas e limitar a quatro.
+- Título: título da primeira query ou `Análise personalizada`.
+- Se não houver estrutura gráfica, a interface apresenta o resultado tabular.
+
+Essas heurísticas são intencionalmente simples e auditáveis; não garantem a melhor visualização para qualquer resultado.
+
+## 15. Exportação HTML interativa
+
+### Geração
+
+1. `scripts/build-offline-runtime.mjs` usa Vite em modo biblioteca.
+2. A saída IIFE é `offline-runtime/offline-dashboard.iife.js`, com global `OfflineDashboard`.
+3. O runtime e a licença do ECharts são lidos e cacheados pelo BFF.
+4. O React serializa o `DashboardSpec`, incorpora runtime, CSS e licença e cria um Blob para download.
+5. O nome é normalizado, sem acentos/caminhos, limitado a 80 caracteres de slug mais `.html`.
+
+`predev`, `prebuild` e `pretest` executam automaticamente `build:offline`.
+
+### Conteúdo
+
+- KPIs, gráficos, narrativa, tabela, SQL e perguntas sugeridas.
+- Origem sintética ou Genie e data de geração.
+- Filtro de categoria independente por gráfico.
+- Pesquisa local em todas as colunas da tabela.
+- Layout desktop/mobile e redimensionamento dos gráficos.
+- Runtime ECharts e licença Apache 2.0, sem CDN.
+
+### Segurança
+
+CSP incorporada:
+
+```text
+default-src 'none';
+script-src 'unsafe-inline';
+style-src 'unsafe-inline';
+img-src data:;
+font-src data:;
+connect-src 'none';
+object-src 'none';
+base-uri 'none';
+form-action 'none'
+```
+
+Também há `referrer=no-referrer`. O JSON escapa `<`, `>`, `&`, U+2028 e U+2029, impedindo fechamento antecipado de script. O runtime escapa `</script` e textos são inseridos com `textContent`, não `innerHTML`.
+
+### Limitação de governança
+
+O HTML é um snapshot copiável com dados incorporados. Não autentica quem abre, não consulta Databricks, não atualiza números e não pode ser revogado após o download. O filtro opera apenas nas linhas já exportadas. Para governança contínua, usar a aplicação autenticada.
+
+## 16. Controles de segurança do aplicativo
+
+- Cookie `dtd.sid`: HttpOnly, SameSite=Lax, duração de oito horas e rolling.
+- Em produção, cookie `Secure`; HTTPS é obrigatório.
+- Sessão regenerada no login demo e no callback OAuth.
+- Logout destrói a sessão.
+- Proteção de origem em métodos diferentes de GET/HEAD/OPTIONS: valida `Origin` e `Sec-Fetch-Site`.
+- JSON limitado a 16 KB.
+- Rate limit geral: 150 requisições por IP a cada cinco minutos.
+- Geração: 12 requisições por IP a cada cinco minutos.
+- Helmet; CSP de produção restrita à mesma origem e sem framing.
+- `x-powered-by` desativado.
+- Allowlist de modelos e tipos visuais; nenhum JavaScript arbitrário do Genie é executado.
+- Tokens e segredos não aparecem em `SessionResponse` ou `DashboardSpec`.
+- Erros inesperados ao cliente são genéricos.
+- `TRUST_PROXY=true` somente atrás de proxy confiável.
+
+Esses controles não substituem revisão de segurança, gestão de segredos, logs de auditoria, store externo e testes reais de autorização.
+
+## 17. Configuração
+
+| Variável | Padrão/obrigação | Uso |
+|---|---|---|
+| `APP_BASE_URL` | `http://localhost:7100` | Origem pública/local e redirect OAuth. |
+| `PORT` | `7100` | Porta HTTP; argumento `--port` tem precedência na entrada. |
+| `SESSION_SECRET` | Aleatório em dev; obrigatório em produção | Assinatura da sessão. |
+| `DEMO_MODE` | Habilitada fora de produção | `false` desativa; produção sempre desativa. |
+| `DATABRICKS_HOST` | Necessário para conexão | HTTPS, sem caminho adicional; uma barra final é removida. |
+| `DATABRICKS_CLIENT_ID` | Necessário para conexão | OAuth App confidencial. |
+| `DATABRICKS_CLIENT_SECRET` | Necessário para conexão | Segredo somente no BFF. |
+| `DATABRICKS_GENIE_SPACE_ID` | Necessário para conexão | Space/Agent consultado. |
+| `DATABRICKS_OAUTH_SCOPES` | `genie offline_access openid email profile` | Escopos OAuth. |
+| `GENIE_TIMEOUT_MS` | `90000`, teto `180000` | Espera total do Genie. |
+| `MAX_RESULT_ROWS` | `200`, teto `1000` | Linhas inline por query. |
+| `TRUST_PROXY` | `false` | Confiança em um proxy reverso. |
+
+O botão de login só é habilitado quando host, client ID, client secret e Space ID estão presentes. Reiniciar após alterar `.env`. Não versionar `.env` nem credenciais.
+
+## 18. Testes e critérios de aceite
+
+### Testes automatizados atuais
+
+- Sessão anônima não revela configuração sensível e não gera/exporta.
+- Sessões demo são independentes; logout de uma não encerra outra.
+- Origem cruzada é rejeitada.
+- Recomendação retorna três modelos e escolhe financeiro no caso de referência.
+- Todos os seis modelos produzem três gráficos e tabela sintéticos.
+- Modelo desconhecido, pergunta curta e conversa arbitrária são bloqueados.
+- Fluxo genérico pergunta → recomendação → dashboard → runtime → HTML.
+- HTML impede fechamento malicioso de script, bloqueia rede e inclui licença.
+- Nome de arquivo é legível, seguro e limitado.
+- Normalização Genie é coberta pelos testes existentes do módulo.
+
+### Aceite funcional mínimo
+
+1. Abrir a aplicação e entrar na demonstração.
+2. Escrever uma pergunta e abrir o guia de quatro passos.
+3. Receber exatamente três cartões e poder alterar a seleção.
+4. Gerar qualquer um dos seis modelos sem erro.
+5. Conferir KPIs, três gráficos, narrativa, tabela, SQL e follow-ups quando houver.
+6. Baixar um HTML e abri-lo sem servidor/rede.
+7. Filtrar gráfico e pesquisar tabela no HTML.
+8. Verificar responsividade em 375 px sem overflow horizontal.
+9. Confirmar zero tokens no front-end e no HTML.
+10. Em produção, demo indisponível e runtime anônimo retorna 401.
+
+### Aceite adicional para conexão real
+
+- Login e logout reais.
+- Redirect URI e escopos aprovados.
+- Pergunta simples concluída pelo Genie.
+- Follow-up mantém a conversa correta.
+- SQL e números conferidos com uma consulta de referência.
+- Dois usuários com permissões diferentes observam somente os dados permitidos.
+- Timeout, 401, 403, 429, erro SQL e resultado vazio apresentam falhas compreensíveis.
+- Resultado externo, truncado e sem gráfico têm comportamento explicitamente comunicado.
+
+## 19. Limitações e riscos conhecidos
+
+| Limitação/risco | Consequência | Ação futura |
+|---|---|---|
+| Sem validação em workspace | Contrato real pode revelar diferenças | Executar aceite com credenciais controladas. |
+| `MemoryStore` | Sessões somem ao reiniciar; não escala em réplicas | Adotar store externo protegido. |
+| Links externos não incorporados | Alguns resultados ficam sem linhas/gráficos | Baixar no BFF com allowlist, limites e autorização. |
+| Recomendação por palavras-chave | Pode sugerir narrativa inadequada | Manter escolha humana; melhorar ranking com testes. |
+| Heurísticas Genie limitadas | Nem todos os 14 tipos são gerados automaticamente | Evoluir adaptador por intenção e schema. |
+| Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
+| HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
+| Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
+| Sem PDF/histórico/deploy | Fluxo ainda é MVP local | Planejar incrementos separados. |
+| Pesquisa datada | Repositórios podem mudar | Atualizar metadados antes de novas decisões. |
+
+## 20. Plano de reconstrução por marcos
+
+### Marco 1 — Contratos e casca
+
+- Criar projeto React/TypeScript/Vite e BFF Express.
+- Copiar os contratos e IDs deste documento.
+- Implementar health, sessão, modelos e validação.
+- **Verificação:** build e testes de rotas anônimas.
+
+### Marco 2 — Biblioteca visual
+
+- Implementar os seis modelos e `optionFor` para os 14 tipos.
+- Criar pergunta, três recomendações e seleção.
+- **Verificação:** todos os tipos renderizam com `ChartSpec` de amostra e não há opção arbitrária.
+
+### Marco 3 — Demonstração ponta a ponta
+
+- Gerar três gráficos, KPIs, tabela, narrativa, SQL e sugestões por modelo.
+- **Verificação:** pergunta → escolha → dashboard funciona sem rede externa.
+
+### Marco 4 — Identidade e Genie
+
+- Adicionar OAuth/PKCE, refresh, OBO e controle de conversas.
+- Implementar polling, query results, normalização e limites.
+- **Verificação:** mocks + teste real com dois usuários.
+
+### Marco 5 — HTML offline
+
+- Construir IIFE ECharts, template seguro, filtros, pesquisa e licença.
+- **Verificação:** arquivo abre offline, zero requests externos, escape e mobile aprovados.
+
+### Marco 6 — Endurecimento e operação
+
+- Revisar CSP, rate limit, logs, store, segredos e deployment.
+- Completar testes visuais, produção e permissões.
+- **Verificação:** todos os critérios das seções 18 e 19 têm evidência e responsável.
+
+## 21. Referências oficiais
+
+Consultar a versão vigente antes de mudar a integração:
+
+- Genie Conversation API: https://docs.databricks.com/api/genie/v1/conversation
+- Guia Genie Agents/Conversation API: https://docs.databricks.com/aws/en/genie-agents/conversation-api
+- Configuração de Genie Agents/Spaces: https://docs.databricks.com/aws/en/genie-agents/set-up
+- OAuth user-to-machine e PKCE: https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m
+- Custom OAuth App Integration API: https://docs.databricks.com/api/o-auth/v1/custom-app-integration
+- Habilitação por UI e App connections: https://docs.databricks.com/aws/en/integrations/enable-disable-oauth
+- Apache ECharts: https://echarts.apache.org/
+- Licença ECharts: https://github.com/apache/echarts/blob/master/LICENSE
+
+Na documentação de configuração consultada, o Genie usa SQL warehouse pro/serverless e o acesso aos dados é avaliado com permissões do Unity Catalog. O aplicativo delega a configuração do warehouse ao administrador do Space/Agent.
+
+## 22. Repositórios de referência da pesquisa
+
+A conclusão da pesquisa é que há grande parte da base necessária distribuída entre projetos, mas não foi encontrado um repositório pronto que entregue genericamente todo o fluxo texto livre → Databricks → biblioteca de layouts e gráficos → React interativo + HTML interativo para download.
+
+Projetos especialmente relevantes:
+
+- https://github.com/databricks-solutions/databricks-agent-foundry — base próxima para geração de relatórios HTML; o fluxo analisado produzia HTML estático, não este contrato completo.
+- https://github.com/databrickslabs/kasal — orquestração de agentes e possíveis fluxos de linguagem natural.
+- https://github.com/databricks-solutions/aibi-dashboards-external-embedding — embedding externo de AI/BI com governança.
+- https://github.com/databricks-solutions/dbx-unifiedchat — experiência de chat unificada no ecossistema Databricks.
+- https://github.com/databricks-solutions/genie-visualization-interface — referência de visualização sobre Genie.
+- https://github.com/databricks-solutions/network-doctor — exemplo de experiência analítica orientada por agente.
+
+Também foram considerados Genie App Builder, Genie Code e AI/BI. Capacidades, restrições e os 204 projetos estão no relatório e no catálogo funcional; não presumir que qualquer referência implemente o mesmo fluxo deste MVP.
+
+## 23. Definição de pronto para este incremento
+
+Este incremento está completo quando:
+
+- A especificação e o playbook estão acessíveis no repositório.
+- O guia rápido aparece na interface.
+- O fluxo genérico tem teste automatizado.
+- A exportação HTML funciona offline e com controles de segurança.
+- Testes, lint, build, auditoria e validações visuais/produção passam.
+- O estado da conexão real continua descrito como pendente até existir evidência.
+
+Isso não significa prontidão irrestrita para produção nem conclusão da validação Databricks real.

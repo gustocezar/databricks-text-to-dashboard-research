@@ -4,9 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "build:offline": "node scripts/build-offline-runtime.mjs",
+    "predev": "npm run build:offline",
     "dev": "tsx server/index.ts",
+    "prebuild": "npm run build:offline",
     "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
     "lint": "eslint .",
+    "pretest": "npm run build:offline",
     "test": "node --import tsx --test server/*.test.ts",
     "start": "NODE_ENV=production node --import tsx server/index.ts",
     "preview": "vite preview"
@@ -81,7 +85,6 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
-    "kimi-plugin-inspect-react": "^1.0.3",
     "postcss": "^8.5.6",
     "supertest": "^7.3.2",
     "tailwindcss": "^3.4.19",

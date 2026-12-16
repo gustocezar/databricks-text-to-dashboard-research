@@ -7,6 +7,7 @@ import { config, databricksConfigured } from './config'
 import { DASHBOARD_MODELS, isModelId, recommendModels, type SessionResponse } from '../shared/dashboard'
 import { completeAuthorization, createAuthorizationRedirect, validAccessToken } from './oauth'
 import { askGenie, GenieError } from './genie'
+import { loadExportRuntime } from './export-runtime'
 import { createDemoDashboard } from './demo'
 
 const questionSchema = z.object({
@@ -103,6 +104,14 @@ export function createApp() {
   })
 
   app.get('/api/models', requireAuth, (_req, res) => res.json({ models: DASHBOARD_MODELS }))
+  app.get('/api/dashboards/export-runtime', requireAuth, async (_req, res, next) => {
+    try {
+      res.set('Cache-Control', 'private, max-age=300')
+      res.json(await loadExportRuntime())
+    } catch (error) {
+      next(error)
+    }
+  })
   app.post('/api/dashboards/recommend', requireAuth, (req, res) => {
     const parsed = questionSchema.pick({ question: true }).safeParse(req.body)
     if (!parsed.success) return res.status(400).json({ error: 'Escreva uma pergunta entre 3 e 4.000 caracteres.', code: 'INVALID_QUESTION' })

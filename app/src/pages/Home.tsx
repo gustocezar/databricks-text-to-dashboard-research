@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, BarChart3, Check, Database, LoaderCircle, LogOut, MessageSquareText, Plus, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BarChart3, Check, CircleHelp, Database, LoaderCircle, LogOut, MessageSquareText, Plus, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
 import { DASHBOARD_MODELS, type DashboardModel, type DashboardSpec, type ModelId, type SessionResponse } from '../../shared/dashboard'
 import { DashboardView } from '../components/DashboardView'
@@ -120,6 +120,19 @@ export default function Home() {
               <div className="prompt-footer"><span>{question.length}/4.000 · ⌘/Ctrl + Enter</span><button className="button primary" type="button" disabled={busy !== null || question.trim().length < 3} onClick={recommend}>{busy === 'recommend' ? <LoaderCircle className="spin" size={17} /> : <MessageSquareText size={17} />} Sugerir modelos</button></div>
             </div>
           </section>
+
+          <details className="quick-guide">
+            <summary><CircleHelp size={18} /><span>Como usar em 4 passos</span></summary>
+            <div className="quick-guide-content">
+              <ol>
+                <li><strong>Conte o que você precisa.</strong> Inclua métrica, período e como quer separar os dados, por exemplo: “Compare vendas com a meta por região neste ano”.</li>
+                <li><strong>Escolha a apresentação.</strong> Compare os três modelos sugeridos e selecione o que melhor contará sua história.</li>
+                <li><strong>Gere e confira.</strong> Revise KPIs, gráficos, tabela e SQL antes de usar os números em uma decisão.</li>
+                <li><strong>Continue ou baixe.</strong> Faça outra pergunta ou baixe o HTML interativo para abrir sem o aplicativo.</li>
+              </ol>
+              <p><strong>Atenção ao compartilhar:</strong> o HTML contém uma cópia dos dados exibidos e não é atualizado automaticamente.</p>
+            </div>
+          </details>
 
           {error && <div className="error-banner floating-error" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Fechar erro">×</button></div>}
 

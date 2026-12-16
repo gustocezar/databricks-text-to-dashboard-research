@@ -6,7 +6,10 @@ Aplicativo local que transforma um pedido em texto livre em uma experiência de 
 2. o aplicativo recomenda três modelos de relatório;
 3. o usuário escolhe o formato;
 4. o BFF consulta o Genie com a identidade Databricks do usuário, ou gera dados sintéticos no modo demonstração;
-5. a interface apresenta KPIs, gráficos, leitura do resultado, tabela, SQL e perguntas de continuação.
+5. a interface apresenta KPIs, gráficos, leitura do resultado, tabela, SQL e perguntas de continuação;
+6. o usuário pode baixar um HTML autônomo com gráficos, filtros e pesquisa na tabela.
+
+Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLAYBOOK-USUARIO.md). Para reconstruir ou revisar a implementação, consulte a [especificação técnica completa](../docs/ESPECIFICACAO-RECONSTRUCAO.md).
 
 > **Estado atual:** o fluxo de demonstração e os contratos da integração estão implementados e testados. A chamada real ainda não foi validada em um workspace, pois não foram fornecidos host, OAuth App nem Genie Space. Não trate os dados da demonstração como dados empresariais.
 
@@ -18,6 +21,22 @@ Aplicativo local que transforma um pedido em texto livre em uma experiência de 
 - **Explorador analítico:** heatmap de coortes, boxplot e treemap.
 - **Relatório financeiro:** waterfall, linha comparativa e rosca.
 - **Qualidade & governança:** radar, barras e combinação barras + linha.
+
+## Exportar HTML interativo
+
+Depois de gerar qualquer dashboard, selecione **Baixar HTML interativo**. O download produz um arquivo `.html` autocontido com:
+
+- os dados agregados disponíveis no `DashboardSpec`;
+- o runtime ECharts controlado e sua licença Apache 2.0;
+- KPIs, gráficos, narrativa, tabela, SQL e perguntas sugeridas;
+- um filtro de categoria por gráfico e pesquisa em todas as colunas da tabela;
+- layout responsivo para desktop e celular.
+
+O arquivo abre diretamente no navegador e não depende do aplicativo, de CDN ou de chamadas ao Databricks. Uma CSP incorporada bloqueia rede, objetos, formulários e recursos externos. Os dados são serializados com escape contra fechamento de tags e o conteúdo textual é inserido no DOM com `textContent`.
+
+**O HTML é um snapshot copiável:** filtros não executam novas consultas, números não são atualizados e permissões não podem ser revogadas depois do download. Compartilhe o arquivo somente com destinatários autorizados. Para dados vivos e governança contínua, use a experiência React autenticada.
+
+O runtime offline é gerado automaticamente antes de `npm run dev` e `npm run build`. O endpoint que o fornece exige uma sessão autenticada; tokens Databricks não fazem parte do HTML.
 
 ## Arquitetura
 
@@ -64,17 +83,17 @@ npm run dev -- --host 127.0.0.1 --port 7101
 
 ### 1. Preparar o Genie
 
-Crie ou escolha um Genie Space com as tabelas e instruções adequadas às perguntas esperadas. O usuário que fará login precisa ter:
+Crie ou escolha um Genie Space com as tabelas e instruções adequadas às perguntas esperadas. O administrador deve configurar o SQL warehouse pro/serverless do Space/Agent. O usuário que fará login precisa ter:
 
-- acesso ao workspace e permissão para usar o Genie Space;
-- permissão para usar o SQL warehouse associado;
+- acesso ao workspace e permissão para consultar o Genie Space/Agent;
+- acesso ao warehouse configurado pelo administrador, conforme exigido pelo workspace;
 - permissões de leitura necessárias nos objetos do Unity Catalog, como `USE CATALOG`, `USE SCHEMA` e `SELECT`, conforme o caso.
 
 O BFF usa o token do usuário autenticado nas chamadas ao Genie. Assim, a arquitetura foi desenhada para preservar as permissões da identidade, em vez de centralizar os dados em um service principal. Isso ainda precisa ser verificado no workspace real, inclusive com duas identidades e permissões diferentes.
 
 ### 2. Cadastrar o OAuth App
 
-Cadastre um aplicativo OAuth confidencial para o workspace, com client ID e client secret, seguindo a documentação Databricks vigente. Configure exatamente este redirect URI para execução local:
+Cadastre um aplicativo OAuth confidencial para o workspace, com client ID e client secret, seguindo a documentação Databricks vigente. Pela interface, utilize **Account console → Settings → App connections**. O client secret é exibido apenas uma vez, e a habilitação de um aplicativo personalizado pode levar até 30 minutos. Configure exatamente este redirect URI para execução local:
 
 ```text
 http://localhost:7100/api/auth/callback
@@ -139,15 +158,17 @@ npm audit      # vulnerabilidades conhecidas das dependências
 - Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
-- Ainda não há exportação PDF/HTML, compartilhamento persistente, histórico em banco ou deploy em Databricks Apps.
+- Ainda não há exportação PDF, compartilhamento persistente, histórico em banco ou deploy em Databricks Apps.
+- O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download.
 - O bundle dos gráficos é carregado sob demanda e permanece relativamente grande devido ao ECharts; o build informa um aviso de chunk acima de 500 kB.
 - Recomendações de modelos usam regras locais por palavras-chave. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
 
 ## Estrutura principal
 
 ```text
-src/                 Interface React e gráficos
+src/                 Interface React, gráficos e runtime offline
 server/              BFF, OAuth, Genie, sessões e testes
+scripts/             Build do runtime HTML autônomo
 shared/dashboard.ts  Contratos, modelos e recomendações
 public/              Recursos estáticos
 .env.example         Modelo de configuração sem credenciais

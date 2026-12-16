@@ -1,5 +1,7 @@
-import { lazy, Suspense } from 'react'
-import { Database, FlaskConical, ShieldCheck, TableProperties } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Database, Download, FlaskConical, LoaderCircle, ShieldCheck, TableProperties } from 'lucide-react'
+import { api } from '../lib/api'
+import { dashboardFileName, generateOfflineHtml } from '../lib/offline-html'
 import type { DashboardSpec } from '../../shared/dashboard'
 
 const DashboardChart = lazy(() => import('./DashboardChart').then((module) => ({ default: module.DashboardChart })))
@@ -11,6 +13,30 @@ interface Props {
 
 export function DashboardView({ dashboard, onSuggestion }: Props) {
   const visibleRows = dashboard.table.rows.slice(0, 12)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
+
+  const exportOffline = async () => {
+    setExporting(true)
+    setExportError('')
+    try {
+      const { runtime, license } = await api<{ runtime: string; license: string }>('/api/dashboards/export-runtime')
+      const html = generateOfflineHtml(dashboard, runtime, license)
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = dashboardFileName(dashboard.title)
+      document.body.append(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    } catch (reason) {
+      setExportError(reason instanceof Error ? reason.message : 'Não foi possível gerar o HTML offline.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <section className="dashboard-result" aria-live="polite" aria-label="Dashboard gerado">
       <div className="result-heading">
@@ -22,8 +48,16 @@ export function DashboardView({ dashboard, onSuggestion }: Props) {
           <h2>{dashboard.title}</h2>
           <p>{dashboard.question}</p>
         </div>
-        <span className="generated-at">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(dashboard.generatedAt))}</span>
+        <div className="result-actions">
+          <span className="generated-at">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(dashboard.generatedAt))}</span>
+          <button className="button secondary export-button" type="button" onClick={exportOffline} disabled={exporting}>
+            {exporting ? <LoaderCircle className="spin" size={17} /> : <Download size={17} />}
+            {exporting ? 'Gerando HTML…' : 'Baixar HTML interativo'}
+          </button>
+        </div>
       </div>
+
+      {exportError && <div className="error-banner" role="alert">{exportError}</div>}
 
       {dashboard.truncated && <div className="truncation-note" role="note">O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.</div>}
 

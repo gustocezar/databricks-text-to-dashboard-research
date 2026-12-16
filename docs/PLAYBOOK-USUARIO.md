@@ -1,0 +1,285 @@
+# Playbook do usuário — Databricks Text-to-Dashboard
+
+Um guia para criar, revisar e baixar um dashboard sem precisar programar.
+
+## 1. O que esta ferramenta faz
+
+Você escreve o que quer entender, por exemplo:
+
+> Compare as vendas com a meta por região neste ano.
+
+A ferramenta então:
+
+1. sugere três formas de apresentar a resposta;
+2. deixa você escolher a mais adequada;
+3. monta um dashboard com números, gráficos, explicação e tabela;
+4. permite continuar a análise com outra pergunta;
+5. permite baixar uma versão HTML que abre no navegador.
+
+Você não precisa escrever SQL nem montar os gráficos manualmente.
+
+## 2. Antes de começar: demonstração ou dados da empresa?
+
+### Explorar demonstração
+
+Use para aprender e testar os modelos.
+
+- Todos os números são fictícios.
+- Nenhuma tabela da empresa é consultada.
+- Não é necessário ter uma conta Databricks conectada.
+
+A tela identifica esses resultados como **Dados sintéticos · demonstração**.
+
+### Entrar com Databricks
+
+Use para consultar os dados permitidos à sua conta.
+
+- A conexão precisa ter sido configurada pelo responsável técnico.
+- Você entra com sua identidade Databricks.
+- A consulta usa o Genie Space/Agent preparado pelo administrador.
+- A tela identifica esses resultados como **Dados Databricks · Genie**.
+
+Se o botão de entrada estiver desativado ou a conexão ainda não tiver sido validada, peça ajuda ao responsável pelo ambiente. Não envie senhas, tokens ou segredos pela pergunta.
+
+## 3. Criar seu primeiro dashboard
+
+### Passo 1 — Escreva o pedido
+
+Na caixa **Pedido em texto livre**, explique o que deseja saber.
+
+Um bom pedido costuma ter:
+
+- **O quê:** vendas, despesas, clientes, SLA, qualidade etc.
+- **Período:** hoje, último mês, este ano ou um intervalo de datas.
+- **Separação:** por região, equipe, produto, canal ou outro grupo.
+- **Comparação:** meta, orçamento, mês anterior ou outro período, se necessário.
+
+Exemplo simples:
+
+> Mostre as vendas dos últimos 90 dias por região.
+
+Exemplo mais completo:
+
+> Compare a receita realizada com a meta mensal de janeiro a junho deste ano e mostre os maiores desvios por região.
+
+Selecione **Sugerir modelos**. Você também pode usar `Ctrl + Enter`; no Mac, `⌘ + Enter`.
+
+### Passo 2 — Escolha a apresentação
+
+A ferramenta mostra três cartões. O primeiro aparece como **RECOMENDADO**, mas você pode escolher outro.
+
+Leia em cada cartão:
+
+- a finalidade do relatório;
+- os tipos de gráfico que serão usados;
+- o tipo de história que aquele formato ajuda a contar.
+
+Clique no cartão desejado e depois em **Gerar dashboard**.
+
+### Passo 3 — Revise o resultado
+
+Antes de usar os números em uma decisão, confira:
+
+1. **Título e pergunta:** representam o que você pediu?
+2. **Origem:** demonstração ou Databricks?
+3. **Data de geração:** os dados correspondem ao momento esperado?
+4. **Indicadores principais:** os valores fazem sentido?
+5. **Gráficos:** passe o mouse sobre os elementos para ver detalhes.
+6. **Leitura do resultado:** a explicação é coerente com os números?
+7. **Tabela:** os valores conferem com os gráficos?
+8. **SQL gerado:** se você tiver apoio técnico, revise a consulta usada.
+
+Para decisões críticas, valide os resultados com o responsável pelos dados. Uma resposta automática pode estar incompleta ou usar uma interpretação diferente da esperada.
+
+### Passo 4 — Continue ou comece outra análise
+
+Para detalhar o mesmo assunto, escreva uma nova pergunta, por exemplo:
+
+> Agora mostre apenas a região Sul e compare com o mesmo período do ano anterior.
+
+Na conexão Genie, a ferramenta pode manter o contexto da conversa. Se aparecerem botões em **Continue a análise**, clique em uma sugestão para reutilizá-la.
+
+Para mudar completamente de assunto, selecione **Nova análise**.
+
+## 4. Biblioteca de modelos: qual escolher?
+
+| Se você quer... | Modelo recomendado | O que você verá na demonstração |
+|---|---|---|
+| Um resumo para liderança | **Visão executiva** | Evolução, comparação e composição do resultado |
+| Entender vendas e conversão | **Performance comercial** | Funil, ranking e relação entre medidas |
+| Acompanhar operação e SLA | **Operação em tempo real** | Evolução, indicador de atingimento e mapa de calor |
+| Explorar padrões e segmentos | **Explorador analítico** | Coortes, distribuição e composição por grupos |
+| Explicar orçamento e resultado | **Relatório financeiro** | Ponte de variações, realizado versus orçado e despesas |
+| Avaliar confiança nos dados | **Qualidade & governança** | Perfil de qualidade, cobertura e testes |
+
+Na conexão real, o sistema adapta os gráficos aos dados retornados. Por isso, o resultado pode ser diferente da demonstração e, em alguns casos, pode aparecer somente uma tabela.
+
+## 5. Exemplos de perguntas
+
+### Visão executiva
+
+> Faça um resumo executivo dos principais KPIs deste trimestre e destaque os desvios em relação à meta.
+
+### Comercial
+
+> Mostre o funil comercial por etapa, a taxa de conversão e o desempenho por equipe nos últimos 90 dias.
+
+### Operacional
+
+> Analise o SLA diário do último mês, os horários de maior demanda e os incidentes por equipe.
+
+### Analítico
+
+> Explore a retenção por coorte mensal e mostre a distribuição dos clientes por segmento.
+
+### Financeiro
+
+> Compare orçamento e realizado por mês, explique a variação das despesas e mostre a composição por centro de custo.
+
+### Governança
+
+> Mostre a qualidade das tabelas por domínio, a cobertura dos testes e os principais problemas de conformidade.
+
+### Quando a resposta vier genérica
+
+Acrescente período, grupo e métrica. Por exemplo, em vez de:
+
+> Como estão as vendas?
+
+Use:
+
+> Qual foi a receita líquida por região e por mês nos últimos seis meses, comparada com a meta?
+
+## 6. Baixar e usar o HTML interativo
+
+Depois de gerar o dashboard:
+
+1. Selecione **Baixar HTML interativo**.
+2. Aguarde o download do arquivo `.html`.
+3. Abra o arquivo com um navegador moderno.
+4. Use **Filtrar categoria** em cada gráfico para examinar um grupo.
+5. Use **Pesquisar na tabela** para localizar um valor em qualquer coluna.
+6. Abra as seções de SQL, se precisar revisá-las.
+
+O arquivo já contém os gráficos e os dados exibidos. Ele abre sem o aplicativo e sem internet.
+
+### O que o HTML não faz
+
+- Não busca dados novos no Databricks.
+- Não atualiza números automaticamente.
+- Não executa uma nova pergunta.
+- Não verifica a identidade de quem abre o arquivo.
+- Não pode ser bloqueado remotamente depois de compartilhado.
+
+As perguntas sugeridas no final servem como ideias para uma nova análise dentro do aplicativo; elas não executam consultas no HTML.
+
+## 7. Compartilhar com segurança
+
+**Atenção:** ao baixar o HTML, você cria uma cópia dos dados exibidos.
+
+Antes de enviar o arquivo:
+
+- confira se a tabela contém informações pessoais, confidenciais ou sensíveis;
+- verifique se todas as pessoas destinatárias têm autorização para ver esses dados;
+- não publique o arquivo em sites, grupos ou pastas públicas;
+- lembre-se de que filtros escondem linhas apenas visualmente: os dados continuam dentro do arquivo;
+- prefira a experiência React autenticada quando o acesso precisar ser controlado e revogado.
+
+Se você não tiver certeza sobre a classificação dos dados, pergunte ao responsável antes de compartilhar.
+
+## 8. Solução de problemas
+
+### O botão “Entrar com Databricks” está desativado
+
+A conexão ainda não está configurada. O responsável técnico precisa informar host, OAuth App e Genie Space/Agent no servidor. Enquanto isso, use a demonstração, se disponível.
+
+### O login não é concluído
+
+Tente novamente em uma janela normal do navegador. Se continuar, envie ao administrador a hora do erro. Ele deverá revisar o redirect OAuth, os escopos, o aplicativo e a habilitação no Databricks.
+
+Não compartilhe o client secret nem copie tokens para outras pessoas.
+
+### “Origem da requisição não autorizada”
+
+Abra a ferramenta pelo endereço oficial configurado, e não por um link alternativo ou uma cópia diferente. Atualize a página e tente de novo.
+
+### “Sessão expirada”
+
+Entre novamente com Databricks. Por segurança, as sessões têm duração limitada.
+
+### O Genie demorou demais
+
+Refine a pergunta, reduza o período ou peça menos análises de uma vez. Se o problema persistir, o administrador deve verificar o Space/Agent e o warehouse.
+
+### O dashboard aparece sem gráfico
+
+O resultado pode não ter uma estrutura numérica adequada. Consulte a tabela e tente pedir uma métrica e uma separação, por exemplo: “receita por mês”.
+
+### Apareceu um aviso de resultado limitado
+
+A resposta tinha mais linhas do que o limite do aplicativo. Refine o pedido por período, região ou grupo. Não trate o recorte como se fosse o total completo sem validar.
+
+### Os dados estão somente em links externos
+
+Esta versão não baixa resultados disponibilizados apenas por links externos assinados. Refaça a pergunta de forma mais específica ou peça apoio ao administrador.
+
+### A tabela mostra poucas linhas no aplicativo
+
+A tabela React mostra as primeiras 12 linhas recebidas. Os gráficos podem usar mais linhas. O HTML permite pesquisar todas as linhas que foram incorporadas, mas ainda respeita o limite do resultado recebido.
+
+### O HTML não mudou depois que os dados foram atualizados
+
+Esse é o comportamento esperado: o HTML é uma fotografia do momento da geração. Volte ao aplicativo e gere um novo dashboard para obter dados atualizados.
+
+### O HTML abriu, mas um gráfico não apareceu
+
+Use uma versão atualizada de Chrome, Edge, Firefox ou Safari e abra o arquivo novamente. Se o problema continuar, gere um novo download. Não remova as proteções do arquivo para tentar corrigi-lo.
+
+### Não encontro a demonstração
+
+Ela é desativada automaticamente em produção e também pode ser desligada pelo administrador. Use a conta Databricks, se a conexão estiver disponível.
+
+## 9. Glossário sem jargões
+
+- **Dashboard:** uma tela que reúne números, gráficos e explicações.
+- **HTML:** um arquivo que abre no navegador, como uma página da internet. Neste projeto, funciona offline.
+- **React:** tecnologia usada na interface interativa principal. Você não precisa instalá-la para usar a ferramenta já publicada.
+- **KPI:** indicador principal, como receita, margem ou SLA.
+- **BFF:** o intermediário protegido entre a tela e o Databricks. Ele guarda tokens e controla as consultas.
+- **OAuth:** forma de entrar com sua conta sem entregar sua senha ao aplicativo.
+- **OBO:** uso da sua identidade nas consultas, em vez de uma conta genérica compartilhada.
+- **Genie Space/Agent:** área preparada no Databricks para responder perguntas sobre determinados dados.
+- **SQL warehouse:** recurso do Databricks que executa as consultas.
+- **Unity Catalog:** camada que organiza dados e permissões no Databricks.
+- **SQL:** linguagem usada para consultar os dados. A ferramenta mostra a consulta para conferência.
+- **Snapshot:** cópia dos dados e gráficos em um momento específico; não se atualiza sozinho.
+- **Dados sintéticos:** dados fictícios usados somente para demonstração.
+- **Coorte:** grupo de clientes ou registros acompanhado ao longo do tempo.
+- **Resultado truncado:** resposta cortada porque ultrapassou o limite de linhas do aplicativo.
+
+## 10. Checklist rápido
+
+Antes de gerar:
+
+- [ ] Sei se estou na demonstração ou usando dados reais.
+- [ ] Minha pergunta informa métrica, período e separação.
+- [ ] Não incluí senhas, tokens ou dados desnecessários no texto.
+
+Antes de decidir:
+
+- [ ] Conferi título, período, números, gráficos e tabela.
+- [ ] Li os avisos de limitação ou truncamento.
+- [ ] Validei resultados críticos com o responsável pelos dados.
+
+Antes de compartilhar:
+
+- [ ] Sei que o HTML contém uma cópia dos dados.
+- [ ] Todos os destinatários têm autorização.
+- [ ] Escolhi um canal aprovado pela empresa.
+
+## 11. Onde pedir ajuda
+
+- Para dúvidas de uso, mostre ao suporte a pergunta utilizada e o modelo escolhido.
+- Para erros, informe o horário e a mensagem exibida, sem enviar segredos.
+- Para acesso, configuração OAuth, Genie ou permissões, encaminhe ao administrador Databricks.
+- O guia técnico está em `app/README.md`; a especificação para reconstrução está em `docs/ESPECIFICACAO-RECONSTRUCAO.md`.

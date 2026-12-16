@@ -4,14 +4,16 @@ Pesquisa e arquitetura para criar relatórios HTML e dashboards interativos em R
 
 ## Entregáveis principais
 
-- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração e integração OAuth/OBO + Genie. A conexão real ainda depende das credenciais e da validação em um workspace.
+- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, integração OAuth/OBO + Genie e exportação HTML interativa. A conexão real ainda depende das credenciais e da validação em um workspace.
+- A [especificação de reconstrução](docs/ESPECIFICACAO-RECONSTRUCAO.md) reúne arquitetura, contratos, endpoints, fluxos OAuth/Genie, segurança, configuração, testes, limitações e referências para análise por outra LLM ou reimplementação.
+- O [playbook do usuário](docs/PLAYBOOK-USUARIO.md) explica, sem jargões, como perguntar, escolher um modelo, conferir resultados, exportar HTML e compartilhar dados com segurança.
 - O [relatório completo](relatorio-dashboards-html-databricks.md) analisa 204 repositórios públicos das organizações `databrickslabs` e `databricks-solutions`, compara as alternativas e propõe arquiteturas com front-end separado e governança.
 - O [catálogo funcional dos 204 repositórios](catalogo-funcional-repositorios-databricks.md) resume, projeto por projeto, situação, última atualização pública, capacidades documentadas, problema resolvido, impacto potencial e aderência ao texto-to-dashboard. Os impactos são hipóteses de valor, não resultados medidos.
 - A [galeria interativa de modelos](galeria-modelos/README.md) permite escolher a apresentação antes da geração, comparando seis modelos e 18 gráficos com dados sintéticos.
 
 ## MVP React + Databricks
 
-O diretório `app/` contém o MVP local com React, ECharts e BFF Express. O usuário escreve uma pergunta, escolhe entre três modelos recomendados e recebe KPIs, gráficos, narrativa, tabela, SQL e perguntas de continuação. O modo demonstração usa dados sintéticos e não consulta o Databricks.
+O diretório `app/` contém o MVP local com React, ECharts e BFF Express. O usuário escreve uma pergunta, escolhe entre três modelos recomendados e recebe KPIs, gráficos, narrativa, tabela, SQL e perguntas de continuação. Cada dashboard pode ser baixado como **HTML autônomo e interativo**, com filtros locais e funcionamento offline. O modo demonstração usa dados sintéticos e não consulta o Databricks.
 
 ```bash
 cd app

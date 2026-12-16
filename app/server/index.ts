@@ -22,7 +22,7 @@ if (config.production) {
   app.use(express.static(path.join(root, 'dist'), { index: false, maxAge: '1h' }))
   app.get(/.*/, (_req, res) => res.sendFile(path.join(root, 'dist', 'index.html')))
 } else {
-  vite = await createViteServer({ root, server: { middlewareMode: true }, appType: 'spa' })
+  vite = await createViteServer({ root, server: { middlewareMode: true, hmr: { port: port + 10_000 } }, appType: 'spa' })
   app.use(vite.middlewares)
 }
 
