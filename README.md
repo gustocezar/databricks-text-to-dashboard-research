@@ -4,9 +4,25 @@ Pesquisa e arquitetura para criar relatórios HTML e dashboards interativos em R
 
 ## Entregáveis principais
 
+- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração e integração OAuth/OBO + Genie. A conexão real ainda depende das credenciais e da validação em um workspace.
 - O [relatório completo](relatorio-dashboards-html-databricks.md) analisa 204 repositórios públicos das organizações `databrickslabs` e `databricks-solutions`, compara as alternativas e propõe arquiteturas com front-end separado e governança.
 - O [catálogo funcional dos 204 repositórios](catalogo-funcional-repositorios-databricks.md) resume, projeto por projeto, situação, última atualização pública, capacidades documentadas, problema resolvido, impacto potencial e aderência ao texto-to-dashboard. Os impactos são hipóteses de valor, não resultados medidos.
 - A [galeria interativa de modelos](galeria-modelos/README.md) permite escolher a apresentação antes da geração, comparando seis modelos e 18 gráficos com dados sintéticos.
+
+## MVP React + Databricks
+
+O diretório `app/` contém o MVP local com React, ECharts e BFF Express. O usuário escreve uma pergunta, escolhe entre três modelos recomendados e recebe KPIs, gráficos, narrativa, tabela, SQL e perguntas de continuação. O modo demonstração usa dados sintéticos e não consulta o Databricks.
+
+```bash
+cd app
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Abra `http://localhost:7100` e selecione **Explorar demonstração**. Para habilitar a conexão real, preencha o `.env` com um OAuth App e um Genie Space; o [guia do aplicativo](app/README.md) documenta arquitetura, permissões, execução, segurança e limitações. Tokens e client secret permanecem no BFF.
+
+A integração OAuth/OBO + Genie está implementada, mas **não foi validada em um workspace real** por ausência de credenciais. O fluxo demo, os contratos e os testes mockados já foram verificados.
 
 ## Galeria de modelos
 
@@ -61,4 +77,4 @@ Os READMEs baixados não são versionados. A coleta original foi realizada em 15
 
 ## Escopo
 
-Este repositório contém **pesquisa, catálogo funcional, dados de triagem, arquitetura e uma galeria visual de apoio**. Não contém a implementação do aplicativo React final, conexão com Databricks, deploy em Databricks Apps ou testes operacionais em um workspace. A análise dos 204 projetos foi documental e de código-fonte, com inspeção aprofundada dos candidatos mais aderentes, não uma auditoria linha a linha de todos os repositórios.
+Este repositório contém **pesquisa, catálogo funcional, dados de triagem, arquitetura, galeria visual e um MVP React + BFF**. O MVP inclui demonstração local e integração OAuth/OBO + Genie, mas ainda não foi validado em um workspace nem implantado em Databricks Apps. A análise dos 204 projetos foi documental e de código-fonte, com inspeção aprofundada dos candidatos mais aderentes, não uma auditoria linha a linha de todos os repositórios.

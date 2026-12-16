@@ -1,0 +1,142 @@
+import { useEffect, useState } from 'react'
+import { ArrowRight, BarChart3, Check, Database, LoaderCircle, LogOut, MessageSquareText, Plus, ShieldCheck } from 'lucide-react'
+import { api } from '../lib/api'
+import { DASHBOARD_MODELS, type DashboardModel, type DashboardSpec, type ModelId, type SessionResponse } from '../../shared/dashboard'
+import { DashboardView } from '../components/DashboardView'
+
+const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false }
+type RecommendedModel = DashboardModel & { recommended: boolean }
+
+export default function Home() {
+  const [session, setSession] = useState<SessionResponse>(initialSession)
+  const [loadingSession, setLoadingSession] = useState(true)
+  const [question, setQuestion] = useState('')
+  const [models, setModels] = useState<RecommendedModel[]>([])
+  const [selectedModel, setSelectedModel] = useState<ModelId | null>(null)
+  const [dashboard, setDashboard] = useState<DashboardSpec | null>(null)
+  const [busy, setBusy] = useState<'demo' | 'recommend' | 'generate' | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('authError')) {
+      setError('Não foi possível concluir o login Databricks. Revise a configuração OAuth e tente novamente.')
+    }
+    api<SessionResponse>('/api/auth/session').then(setSession).catch((reason: Error) => setError(reason.message)).finally(() => setLoadingSession(false))
+  }, [])
+
+  const enterDemo = async () => {
+    setBusy('demo'); setError('')
+    try { setSession(await api<SessionResponse>('/api/auth/demo', { method: 'POST' })) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao entrar.') }
+    finally { setBusy(null) }
+  }
+
+  const recommend = async () => {
+    if (question.trim().length < 3) return setError('Escreva uma pergunta com pelo menos 3 caracteres.')
+    setBusy('recommend'); setError('')
+    try {
+      const result = await api<{ models: RecommendedModel[] }>('/api/dashboards/recommend', { method: 'POST', body: JSON.stringify({ question }) })
+      setModels(result.models)
+      setSelectedModel(result.models[0]?.id || null)
+      setDashboard(null)
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao recomendar modelos.') }
+    finally { setBusy(null) }
+  }
+
+  const generate = async () => {
+    if (!selectedModel) return
+    setBusy('generate'); setError('')
+    try {
+      const result = await api<DashboardSpec>('/api/dashboards/generate', {
+        method: 'POST', body: JSON.stringify({ question, modelId: selectedModel, conversationId: dashboard?.source === 'genie' ? dashboard.conversationId : undefined }),
+      })
+      setDashboard(result)
+      window.setTimeout(() => document.getElementById('resultado')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Falha ao gerar dashboard.') }
+    finally { setBusy(null) }
+  }
+
+  const newAnalysis = () => {
+    setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setError('')
+    document.getElementById('question')?.focus()
+  }
+
+  const logout = async () => {
+    setError('')
+    try {
+      await api('/api/auth/logout', { method: 'POST' })
+      setSession(await api<SessionResponse>('/api/auth/session'))
+      newAnalysis()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível sair da conta.')
+    }
+  }
+
+  if (loadingSession) return <main className="loading-screen"><LoaderCircle className="spin" size={28} /><p>Preparando o workspace…</p></main>
+
+  if (!session.authenticated) return (
+    <main className="login-page">
+      <section className="login-story">
+        <div className="brand brand-light"><span className="brand-mark"><BarChart3 size={21} /></span><span>DATABRICKS · TEXT TO DASHBOARD</span></div>
+        <div className="login-copy"><p className="overline">ANALYTICS EXPERIENCE</p><h1>Do pedido à decisão.<br />Sem sair da interface.</h1><p>Pergunte em linguagem natural, escolha a narrativa visual e consulte dados com as permissões que já existem no Databricks.</p></div>
+        <div className="login-assurance"><ShieldCheck size={20} /><span>OAuth no workspace · tokens somente no BFF · Unity Catalog</span></div>
+      </section>
+      <section className="login-panel">
+        <div className="login-form">
+          <p className="overline">BEM-VINDO</p><h2>Entre no seu workspace</h2><p>Use sua identidade Databricks ou valide a experiência com dados sintéticos.</p>
+          {error && <div className="error-banner" role="alert">{error}</div>}
+          <button className="button primary full" type="button" disabled={!session.databricksConfigured} onClick={() => window.location.assign('/api/auth/login')}>
+            <Database size={18} /> Entrar com Databricks <ArrowRight size={17} />
+          </button>
+          {!session.databricksConfigured && <p className="config-note">Conexão real pendente: configure <code>DATABRICKS_HOST</code>, o OAuth e o Genie Space no arquivo <code>.env</code>.</p>}
+          {session.demoAvailable && <><div className="separator"><span>ou</span></div><button className="button secondary full" type="button" onClick={enterDemo} disabled={busy !== null}>
+            {busy === 'demo' ? <LoaderCircle className="spin" size={18} /> : <BarChart3 size={18} />} Explorar demonstração
+          </button><p className="demo-note">A demonstração não consulta contas, tabelas ou workspaces.</p></>}
+        </div>
+      </section>
+    </main>
+  )
+
+  return (
+    <div className="app-shell">
+      <aside className="workspace-rail">
+        <div className="brand"><span className="brand-mark"><BarChart3 size={20} /></span><span>TEXT TO<br />DASHBOARD</span></div>
+        <div className="rail-flow"><span className="overline">FLUXO</span><ol><li className="active"><MessageSquareText size={16} />Pergunte</li><li className={models.length ? 'active' : ''}><BarChart3 size={16} />Escolha o formato</li><li className={dashboard ? 'active' : ''}><Database size={16} />Explore o resultado</li></ol></div>
+        <div className="rail-governance"><ShieldCheck size={20} /><strong>Governança por identidade</strong><p>{session.mode === 'databricks' ? 'Consultas usam seu token OAuth no BFF e suas permissões no workspace.' : 'Modo de demonstração. Nenhuma consulta externa é executada.'}</p></div>
+      </aside>
+
+      <main className="workspace-main">
+        <header className="workspace-header">
+          <div><span className={`environment-dot ${session.mode}`} />{session.mode === 'databricks' ? session.workspaceHost : 'Ambiente de demonstração'}</div>
+          <div className="user-menu"><span><strong>{session.user?.name}</strong><small>{session.user?.email}</small></span><button className="icon-button" type="button" aria-label="Sair da conta" title="Sair da conta" onClick={logout}><LogOut size={18} /></button></div>
+        </header>
+
+        <div className="workspace-content">
+          <section className="prompt-section">
+            <div className="page-heading"><div><p className="overline">NOVA ANÁLISE</p><h1>O que você quer entender?</h1><p>Descreva a decisão ou a análise. O agente recomenda o formato antes de consultar os dados.</p></div>{dashboard && <button className="button secondary" type="button" onClick={newAnalysis}><Plus size={17} /> Nova análise</button>}</div>
+            <div className="prompt-box">
+              <label htmlFor="question">Pedido em texto livre</label>
+              <textarea id="question" value={question} maxLength={4000} disabled={busy !== null} onChange={(event) => { setQuestion(event.target.value); setModels([]); setSelectedModel(null) }} placeholder="Ex.: Compare a receita com a meta mensal e mostre os principais desvios por região." onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); if (selectedModel) generate(); else recommend() } }} />
+              <div className="prompt-footer"><span>{question.length}/4.000 · ⌘/Ctrl + Enter</span><button className="button primary" type="button" disabled={busy !== null || question.trim().length < 3} onClick={recommend}>{busy === 'recommend' ? <LoaderCircle className="spin" size={17} /> : <MessageSquareText size={17} />} Sugerir modelos</button></div>
+            </div>
+          </section>
+
+          {error && <div className="error-banner floating-error" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Fechar erro">×</button></div>}
+
+          {models.length > 0 && <section className="model-section" aria-label="Modelos recomendados">
+            <div className="section-heading"><div><p className="overline">ESCOLHA VISUAL</p><h2>Três formas de contar o resultado</h2></div><p>O primeiro formato é a recomendação do agente.</p></div>
+            <div className="model-grid">{models.map((model) => <button type="button" key={model.id} className={`model-option ${selectedModel === model.id ? 'selected' : ''}`} aria-pressed={selectedModel === model.id} onClick={() => setSelectedModel(model.id)}>
+              <span className="model-check">{selectedModel === model.id && <Check size={15} />}</span>{model.recommended && <span className="recommended-tag">RECOMENDADO</span>}<strong>{model.name}</strong><p>{model.purpose}</p><small>{model.charts}</small>
+            </button>)}</div>
+            <div className="generate-bar"><div><ShieldCheck size={18} /><span>{session.mode === 'databricks' ? 'A consulta será executada pelo Genie com a sua identidade.' : 'Será gerado um exemplo com dados sintéticos.'}</span></div><button className="button primary" type="button" disabled={busy !== null || !selectedModel} onClick={generate}>{busy === 'generate' ? <LoaderCircle className="spin" size={18} /> : <BarChart3 size={18} />}{busy === 'generate' ? 'Gerando análise…' : 'Gerar dashboard'}<ArrowRight size={17} /></button></div>
+          </section>}
+
+          {busy === 'generate' && <div className="generation-progress" role="status"><LoaderCircle className="spin" size={24} /><div><strong>{session.mode === 'databricks' ? 'O Genie está interpretando e consultando os dados.' : 'Montando o modelo escolhido.'}</strong><p>O BFF validará o resultado antes de liberar os componentes visuais.</p></div></div>}
+
+          <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
+          {!dashboard && models.length === 0 && busy !== 'generate' && <section className="empty-state"><BarChart3 size={28} /><h2>Seu próximo relatório começa com uma pergunta.</h2><p>Você poderá revisar o modelo visual antes de qualquer consulta. Depois, explore gráficos, KPIs, tabela e SQL em um só lugar.</p><div>{DASHBOARD_MODELS.slice(0, 3).map((model) => <span key={model.id}>{model.shortName}</span>)}</div></section>}
+        </div>
+      </main>
+    </div>
+  )
+}
