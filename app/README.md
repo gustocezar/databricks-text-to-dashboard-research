@@ -79,7 +79,19 @@ O comando de desenvolvimento aceita os argumentos do Vite:
 npm run dev -- --host 127.0.0.1 --port 7101
 ```
 
-## Conectar um workspace Databricks
+## Configuração assistida com agente
+
+Para que VS Code, Copilot ou um agente de CLI preparem o ambiente, utilize:
+
+```bash
+npm run setup
+```
+
+O assistente abre o navegador para os logins OAuth, lista Genie Agents e warehouses, permite criar os recursos após confirmação `CRIAR` e grava o client secret diretamente em `.env`, sem exibi-lo no terminal. O arquivo recebe permissão local `0600` e continua fora do Git.
+
+Siga a [configuração assistida](../docs/CONFIGURACAO-ASSISTIDA.md). As instruções para agentes estão em `../AGENTS.md` e `../.github/copilot-instructions.md`. Criar OAuth App exige administrador da conta; criar Genie Agent exige acesso ao warehouse e às tabelas. O assistente foi testado localmente, mas a criação e a conexão reais ainda precisam ser validadas no workspace.
+
+## Conectar manualmente um workspace Databricks
 
 ### 1. Preparar o Genie
 

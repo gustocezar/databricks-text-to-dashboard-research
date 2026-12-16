@@ -95,6 +95,8 @@ A validação real está pendente porque não foram fornecidos host, OAuth App e
 | MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
+| Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup via CLI/agentes, login no navegador, Genie e OAuth App com confirmação e `.env` protegido. |
+| Instruções de agentes | `AGENTS.md`, `.github/copilot-instructions.md` | Execução por Copilot/CLI com limites de segurança e validação. |
 | Esta especificação | `docs/ESPECIFICACAO-RECONSTRUCAO.md` | Referência para análise e reconstrução. |
 
 A coleta original da pesquisa ocorreu em 15 de dezembro de 2026. O mapeamento não é uma auditoria linha a linha dos 204 projetos e deve ser atualizado antes de decisões futuras sobre versões ou manutenção.
@@ -253,6 +255,8 @@ app/
 │   ├── lib/api.ts                   Cliente HTTP e tratamento de erros
 │   └── index.css                    Design responsivo da aplicação
 ├── scripts/build-offline-runtime.mjs Build IIFE autocontido do exportador
+├── scripts/setup-databricks.mjs      Assistente OAuth/Genie com login no navegador
+├── scripts/setup-databricks.test.mjs Testes locais do assistente, sem chamadas reais
 ├── offline-runtime/                 Saída gerada; não editar manualmente
 ├── public/                          Recursos estáticos
 ├── .env.example                     Configuração sem segredos

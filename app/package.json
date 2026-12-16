@@ -11,7 +11,8 @@
     "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
     "lint": "eslint .",
     "pretest": "npm run build:offline",
-    "test": "node --import tsx --test server/*.test.ts",
+    "test": "node --import tsx --test server/*.test.ts scripts/*.test.mjs",
+    "setup": "node scripts/setup-databricks.mjs",
     "start": "NODE_ENV=production node --import tsx server/index.ts",
     "preview": "vite preview"
   },
