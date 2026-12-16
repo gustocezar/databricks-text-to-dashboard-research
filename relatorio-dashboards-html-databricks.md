@@ -151,6 +151,27 @@ Para **entregar rápido com governança**, começar com **React + AI/BI embeddin
 
 O MVP customizado deve começar com um domínio pequeno, views ou métricas autorizadas, dois perfis de acesso, três tipos de gráfico, KPIs e tabela. O primeiro marco é provar identidade e isolamento; o segundo é o fluxo texto livre → Genie/SQL → `DashboardSpec` → React; o terceiro adiciona drill-down, atualização, observabilidade e exportação. O download HTML entra como **snapshot opcional**, não como mecanismo principal de acesso aos dados.
 
+### 8.5 Escolha visual antes da geração
+
+O usuário não precisa imaginar o relatório apenas pela descrição textual. Antes de consultar dados reais, o agente deve interpretar a decisão a ser apoiada e **recomendar um modelo inicial**, apresentando outras duas alternativas somente quando ajudarem a resolver uma dúvida de formato. Isso evita despejar todas as possibilidades sem critério e reduz retrabalho depois da geração.
+
+A [galeria interativa de modelos](galeria-modelos/README.md) incluída neste projeto permite comparar seis narrativas e 18 visualizações com dados sintéticos, sem qualquer conexão com Databricks:
+
+| Modelo | Decisão ou uso principal | Gráficos demonstrados | Quando evitar |
+|---|---|---|---|
+| **Visão executiva** | Diretoria, fechamento e revisão de resultado | Linha com duas séries, barras e rosca | Operação que exige muitos filtros ou drill-down detalhado |
+| **Performance comercial** | Conversão, carteira, pipeline e produtividade da equipe | Funil, barras horizontais e dispersão | Fechamento financeiro formal ou visão executiva muito sintética |
+| **Operação em tempo real** | Demanda, SLA, plataforma digital e incidentes | Área com duas séries, gauge e heatmap | Relatório contábil formal ou exploração estatística longa |
+| **Explorador analítico** | Coorte, retenção, segmentação e investigação ad hoc | Heatmap de coorte, boxplot e treemap | Monitoramento de incidentes ou narrativa executiva com pouca interação |
+| **Relatório financeiro** | Orçamento, realizado, despesas, caixa e prestação de contas | Waterfall, linha comparativa e rosca | Dados não reconciliados ou métricas ainda sujeitas a ajustes contábeis |
+| **Qualidade & governança** | Confiabilidade do produto de dados, cobertura, testes e acesso | Radar, barras e combinação barras + linha | Exploração comercial sem necessidade de evidências de qualidade ou linhagem |
+
+O fluxo recomendado é:
+
+**pedido em texto livre → agente sugere 2–3 modelos com uma recomendação → usuário compara e escolhe → `DashboardSpec` validado → BFF/Genie/SQL com governança → preview React.**
+
+A escolha define inicialmente layout, gráficos permitidos, KPIs, densidade e necessidades de dados; não define permissões nem libera SQL arbitrário. O `DashboardSpec` deve manter separados o modelo visual, as métricas, as dimensões, os filtros e as referências autorizadas. A galeria também permite alterar o período dos dados sintéticos, comparar os modelos, copiar um prompt orientado e baixar a especificação em JSON. Na implementação real, o agente pode adaptar o tema e os componentes escolhidos, mas o BFF continua validando o contrato e aplicando autenticação, autorização, limites e auditoria.
+
 ## 9. Decisão final
 
 Para o pedido formulado, a resposta mais precisa é: **use o Agent Foundry como base para gerar e baixar o relatório HTML; use Kasal ou Genie App Builder quando o objetivo for um dashboard web vivo; use Genie Code + AI/BI quando governança BI e incorporação forem mais importantes que portabilidade offline.** O Foundry já cobre a sequência texto livre → consulta → gráficos → relatório → download HTML, mas seu download é estático. O Kasal cobre texto livre → Genie/ferramentas → dashboard A2UI interativo, mas não apresentou download HTML analítico. As demais opções complementam recomendação de gráficos, embedding, workflows ou apresentação de relatórios específicos.
