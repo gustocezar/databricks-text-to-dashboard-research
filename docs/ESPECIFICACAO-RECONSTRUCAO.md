@@ -1,6 +1,6 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.2
+**Versão do documento:** 1.3
 **Data de referência:** 16 de dezembro de 2026  
 **Aplicativo:** `app/`, versão `0.1.0`  
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
@@ -39,6 +39,10 @@ React interativo + HTML interativo offline
 
 Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL direto, tokens ou client secret ao navegador sem uma nova análise de segurança e governança.
 
+### Fontes de dados suportadas nesta versão
+
+A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenciadas, externas ou estrangeiras, views, materialized views e metric views são utilizadas indiretamente quando pertencem ao Space e estão acessíveis à identidade. Databricks Apps é a camada de hospedagem/entrega, não uma fonte de dados. Não existe nesta versão um adaptador para o usuário digitar uma tabela/view e consultá-la por SQL direto sem Genie.
+
 ## 2. Escopo e estado real
 
 ### Implementado
@@ -53,7 +57,7 @@ Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL d
 - Demonstração local com dados sintéticos para todos os modelos.
 - OAuth Authorization Code + PKCE, `state`, `nonce` e refresh token no BFF para o modo local.
 - Autorização de usuário no Databricks Apps com `x-forwarded-access-token` por requisição e escopo `genie`.
-- Manifesto `app.yaml` e bundle `databricks.yml`, além de assistente `npm run setup:apps` com confirmação antes do deploy.
+- Bundle `databricks.yml` com `resources.apps.config`, além de assistente `npm run setup:apps` com confirmação antes do deploy.
 - Integração com Genie Conversation API e normalização dos resultados.
 - Exportação de HTML autônomo com ECharts incorporado, filtro por gráfico e pesquisa na tabela.
 - Sessão HttpOnly, proteção de origem, Helmet, rate limit, validação Zod e allowlists.
@@ -61,19 +65,27 @@ Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL d
 - Seleção automática de porta local em faixa limitada, incluindo prevenção de conflito HMR e ajuste da origem loopback; a porta do Apps é preservada.
 - Teams fase 1 com Teams SDK oficial no BFF externo, `POST /api/messages`, Adaptive Card e deep link com pergunta preservada no login.
 - Manifesto e ícones do Teams, assistente `teams:setup` e empacotamento local `teams:package` sem segredos.
+- Perguntas iniciais configuráveis, com quatro sugestões genéricas ou JSON de três a cinco perguntas por Genie Space.
+- Personalização de marca no React e no HTML: nome, logo rasterizado incorporado, quatro cores de interface, seis cores de gráficos e diretrizes em texto.
+- Marca padrão pública por `BRAND_CONFIG`/`brand_config` e personalização manual por navegador em `localStorage`, com validação e restauração do padrão.
+
+### Validado em workspace real
+
+- Deploy do `text-to-dashboard` no Databricks Apps, com app `RUNNING` e compute `ACTIVE`.
+- Autorização real do usuário com escopo `genie`.
+- Pergunta real sobre os cinco produtos com maior receita no `Bakehouse Sales Starter Space`.
+- SQL e cinco linhas obtidos de `samples.bakehouse.sales_transactions`, com gráfico, narrativa e sugestões de continuação.
 
 ### Implementado, mas não validado em workspace real
 
 - Login OAuth em um workspace Databricks no modo local.
-- Deploy no Databricks Apps e autorização real do usuário com escopo `genie`.
 - Renovação real de token.
-- Chamadas reais ao Genie e obtenção de resultados SQL.
 - Aplicação efetiva das permissões de duas identidades diferentes.
 - Tratamento de todos os formatos e erros que um workspace possa devolver.
 - Registro do agente no tenant Microsoft, instalação no Teams e envio de mensagem real.
 - Compatibilidade de Databricks Apps/AI/BI incorporados em Teams ou iframes de terceiros.
 
-A validação real está pendente porque ainda não houve um deploy controlado seguido de login, pergunta e conferência de dados no workspace do usuário. O manifesto foi validado pelo Databricks CLI; testes mockados e contratos não substituem o aceite real.
+O aceite real cobriu um workspace, uma identidade e uma pergunta controlada. Ele não substitui testes com outras perguntas, identidades, permissões, resultados vazios, acesso negado e timeouts.
 
 ### Fora do escopo atual
 
@@ -107,7 +119,7 @@ A validação real está pendente porque ainda não houve um deploy controlado s
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
 | Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup local ou Apps via CLI/agentes, login no navegador, Genie e confirmação de recursos. |
-| Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/app.yaml`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
+| Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
 | Entrega e Teams | `docs/ENTREGA-E-TEAMS.md`, `app/teams/` | Modalidades de acesso, porta livre, bot externo, Adaptive Card, deep link, manifesto, ícones e limites da fase 1. |
 | Instruções de agentes | `AGENTS.md`, `.github/copilot-instructions.md` | Execução por Copilot/CLI com limites de segurança e validação. |
 | Esta especificação | `docs/ESPECIFICACAO-RECONSTRUCAO.md` | Referência para análise e reconstrução. |
@@ -172,10 +184,10 @@ Usuário → proxy do Databricks Apps → React + BFF
 ```
 
 - A plataforma fornece `DATABRICKS_HOST`, `DATABRICKS_APP_URL`, `DATABRICKS_APP_PORT`, nome do app e credenciais do runtime.
-- `DATABRICKS_APPS_MODE=true` no `app.yaml` ativa explicitamente o comportamento; host e URL do app também permitem detecção pelo ambiente.
+- `DATABRICKS_APPS_MODE=true` em `resources.apps.config` ativa explicitamente o comportamento; host e URL do app também permitem detecção pelo ambiente.
 - O BFF lê o token e a identidade dos headers encaminhados. Sem token ou identidade, a requisição é anônima, mesmo com cookie.
 - O token não entra em `req.session.auth`, não é persistido e não é retornado ao React.
-- O recurso declara `user_api_scopes: ['genie']` e vincula o Genie Space com `CAN_RUN`; `app.yaml` injeta seu ID por `valueFrom`.
+- O recurso declara `user_api_scopes: ['genie']` e vincula o Genie Space com `CAN_RUN`; `databricks.yml` injeta seu ID por `value_from`.
 - O perfil `dtd-workspace`, criado pelo login do assistente, define o workspace do deploy. Não interpolar `workspace.host` no bundle: o CLI usado rejeita variáveis nesse campo de autenticação.
 - O Free Edition não oferece account console/APIs de conta; esse caminho não executa `account custom-app-integration create`.
 
@@ -314,6 +326,7 @@ O assistente autentica o perfil `dtd-workspace`, seleciona/cria o Genie, apresen
 
 ```text
 app/
+├── shared/branding.ts               Contrato, limites e validação da identidade visual
 ├── shared/dashboard.ts              Contratos, seis modelos e recomendação
 ├── server/
 │   ├── index.ts                     Entrada HTTP, Vite dev ou dist em produção
@@ -334,6 +347,8 @@ app/
 │   └── offline-html.test.ts         Escape, CSP, licença e nome do arquivo
 ├── src/
 │   ├── pages/Home.tsx               Login, pergunta, guia e escolha de modelos
+│   ├── components/BrandDialog.tsx     Editor acessível de logo, cores e diretrizes
+│   ├── components/BrandIdentity.tsx   Identidade corporativa no login e na navegação
 │   ├── components/DashboardView.tsx Resultado, tabela, SQL e exportação
 │   ├── components/DashboardChart.tsx ECharts React e redimensionamento
 │   ├── charts/echarts.ts            Registro modular dos componentes ECharts
@@ -349,8 +364,7 @@ app/
 ├── scripts/build-teams-app.mjs     Renderiza manifesto e gera ZIP sem credenciais
 ├── teams/manifest.template.json    Manifesto Teams fase 1, sem Tab nem suporte a arquivos
 ├── teams/color.png / outline.png   Ícones do pacote Teams
-├── app.yaml                         Runtime e variáveis do Databricks Apps
-├── databricks.yml                   Recurso de app, escopo genie e Genie Space
+├── databricks.yml                   Runtime, variáveis, escopo genie e Genie Space
 ├── offline-runtime/                 Saída gerada; não editar manualmente
 ├── public/                          Recursos estáticos
 ├── .env.example                     Configuração sem segredos
@@ -405,6 +419,19 @@ export interface DashboardSpec {
   truncated: boolean
 }
 
+export interface BrandConfig {
+  organization: string
+  logoDataUrl?: string // somente PNG/JPEG/WebP, data URL, até 2 MB
+  colors: {
+    primary: string
+    secondary: string
+    background: string
+    text: string
+    chart: [string, string, string, string, string, string]
+  }
+  guidelines: string // texto simples, até 2.000 caracteres
+}
+
 export interface SessionResponse {
   authenticated: boolean
   user?: { id: string; name: string; email: string }
@@ -413,6 +440,8 @@ export interface SessionResponse {
   databricksConfigured: boolean
   appsMode?: boolean
   workspaceHost?: string
+  starterQuestions: string[]
+  defaultBrand: BrandConfig
 }
 ```
 
@@ -543,7 +572,7 @@ O cadastro pela interface Databricks usa **Account console → Settings → App 
 
 ### Autorização de usuário no Databricks Apps
 
-Implementação: `server/apps-auth.ts`, `app.yaml` e `databricks.yml`.
+Implementação: `server/apps-auth.ts` e `databricks.yml`.
 
 1. O proxy do Apps gerencia autenticação e consentimento do usuário.
 2. O app declara somente `user_api_scopes: ['genie']` e um recurso Genie Space com `CAN_RUN`.
@@ -661,7 +690,7 @@ Essas heurísticas são intencionalmente simples e auditáveis; não garantem a 
 1. `scripts/build-offline-runtime.mjs` usa Vite em modo biblioteca.
 2. A saída IIFE é `offline-runtime/offline-dashboard.iife.js`, com global `OfflineDashboard`.
 3. O runtime e a licença do ECharts são lidos e cacheados pelo BFF.
-4. O React serializa o `DashboardSpec`, incorpora runtime, CSS e licença e cria um Blob para download.
+4. O React serializa o `DashboardSpec` e a `BrandConfig` em blocos JSON separados, incorpora runtime, CSS e licença e cria um Blob para download.
 5. O nome é normalizado, sem acentos/caminhos, limitado a 80 caracteres de slug mais `.html`.
 
 `predev`, `prebuild` e `pretest` executam automaticamente `build:offline`.
@@ -674,6 +703,7 @@ Essas heurísticas são intencionalmente simples e auditáveis; não garantem a 
 - Pesquisa local em todas as colunas da tabela.
 - Layout desktop/mobile e redimensionamento dos gráficos.
 - Runtime ECharts e licença Apache 2.0, sem CDN.
+- Logo corporativo como data URL, nome da empresa, cores da interface, paleta dos gráficos e diretrizes em texto simples.
 
 ### Segurança
 
@@ -691,7 +721,7 @@ base-uri 'none';
 form-action 'none'
 ```
 
-Também há `referrer=no-referrer`. O JSON escapa `<`, `>`, `&`, U+2028 e U+2029, impedindo fechamento antecipado de script. O runtime escapa `</script` e textos são inseridos com `textContent`, não `innerHTML`.
+Também há `referrer=no-referrer`. O JSON escapa `<`, `>`, `&`, U+2028 e U+2029, impedindo fechamento antecipado de script. O runtime escapa `</script` e textos são inseridos com `textContent`, não `innerHTML`. A marca aceita somente cores `#RRGGBB` e data URLs PNG/JPEG/WebP de até 2 MB; SVG e imagens remotas são rejeitados, sem afrouxar `img-src data:`. Diretrizes e nome da empresa são texto, nunca HTML.
 
 ### Limitação de governança
 
@@ -726,12 +756,14 @@ Esses controles não substituem revisão de segurança, gestão de segredos, log
 | `PORT` | `7100`; no Apps usa `DATABRICKS_APP_PORT` | Porta preferida; `--port` tem precedência. Fora do Apps, busca até 20 livres e evita HMR. |
 | `SESSION_SECRET` | Aleatório em dev/Apps; obrigatório em produção fora do Apps | Assinatura da sessão. |
 | `DEMO_MODE` | Habilitada fora de produção e fora do Apps | `false` desativa; produção e Apps sempre desativam. |
-| `DATABRICKS_APPS_MODE` | `false`; definida como `true` pelo `app.yaml` | Ativa autenticação exclusiva por headers do Apps. Não ativar em execução local sem proxy confiável. |
+| `DATABRICKS_APPS_MODE` | `false`; definida como `true` por `resources.apps.config` | Ativa autenticação exclusiva por headers do Apps. Não ativar em execução local sem proxy confiável. |
 | `DATABRICKS_APP_NAME` + `DATABRICKS_APP_URL` | Fornecidas pelo runtime | Presença conjunta também identifica o modo Apps. |
-| `DATABRICKS_HOST` | Necessário para conexão; fornecido pelo runtime Apps | HTTPS, sem caminho adicional; uma barra final é removida. |
+| `DATABRICKS_HOST` | Necessário para conexão; fornecido pelo runtime Apps | HTTPS, sem caminho adicional; uma barra final é removida. O host sem protocolo fornecido pelo Apps recebe `https://`; fora do Apps, protocolo ausente continua inválido. |
 | `DATABRICKS_CLIENT_ID` | Necessário somente no OAuth local | OAuth App confidencial; o runtime Apps também fornece credenciais de serviço, mas elas não substituem o token do usuário. |
 | `DATABRICKS_CLIENT_SECRET` | Necessário somente no OAuth local | Segredo somente no BFF. |
-| `DATABRICKS_GENIE_SPACE_ID` | Necessário para conexão | Space/Agent consultado; no Apps injetado por `valueFrom: genie-space`. |
+| `DATABRICKS_GENIE_SPACE_ID` | Necessário para conexão | Space/Agent consultado; no Apps injetado por `value_from: genie-space`. |
+| `DATABRICKS_STARTER_QUESTIONS` | Quatro sugestões genéricas; no Apps usa a variável de bundle `starter_questions` | JSON com três a cinco perguntas iniciais; valores inválidos são descartados e nenhum clique executa consulta automaticamente. |
+| `BRAND_CONFIG` | `{}`; no Apps usa a variável de bundle `brand_config` | Marca padrão pública: empresa, cores, diretrizes e logo data URL opcional. Personalização manual em `localStorage` tem precedência por navegador. |
 | `DATABRICKS_OAUTH_SCOPES` | `genie offline_access openid email profile` | Escopos do OAuth local; o Apps declara somente `genie`. |
 | `GENIE_TIMEOUT_MS` | `90000`, teto `180000` | Espera total do Genie. |
 | `MAX_RESULT_ROWS` | `200`, teto `1000` | Linhas inline por query. |
@@ -757,6 +789,8 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 - Modelo desconhecido, pergunta curta e conversa arbitrária são bloqueados.
 - Fluxo genérico pergunta → recomendação → dashboard → runtime → HTML.
 - HTML impede fechamento malicioso de script, bloqueia rede e inclui licença.
+- Marca padrão é normalizada; cores inválidas, SVG, logo remoto e excesso de tamanho são rejeitados.
+- Paleta corporativa chega às opções ECharts e o HTML contém logo, marca e regras sem imagens externas.
 - Nome de arquivo é legível, seguro e limitado.
 - Normalização Genie é coberta pelos testes existentes do módulo.
 - Modo Apps sem headers permanece anônimo; com headers autentica sem expor token.
@@ -799,7 +833,7 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 
 | Limitação/risco | Consequência | Ação futura |
 |---|---|---|
-| Sem validação em workspace | Contrato real pode revelar diferenças | Executar aceite com credenciais controladas. |
+| Cobertura real limitada | Somente um workspace, uma identidade e uma pergunta foram validados | Testar outras perguntas, identidades, permissões e falhas. |
 | `MemoryStore` | Sessões somem ao reiniciar; não escala em réplicas | Adotar store externo protegido. |
 | Links externos não incorporados | Alguns resultados ficam sem linhas/gráficos | Baixar no BFF com allowlist, limites e autorização. |
 | Recomendação por palavras-chave | Pode sugerir narrativa inadequada | Manter escolha humana; melhorar ranking com testes. |
@@ -808,7 +842,7 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
 | Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
-| Deploy Apps não executado | Autorização real e build remoto ainda podem revelar diferenças | Executar `setup:apps` e aceite no Free Edition com dados controlados. |
+| Outros deploys do Apps não executados | Runtimes e autorizações podem variar entre workspaces | Repetir o aceite controlado em cada workspace; o host sem protocolo do runtime já é normalizado e testado. |
 | Teams não validado no tenant | Manifesto/registro/clientes podem exigir ajustes | Executar `teams:setup` em tenant de teste e checklist de mensagem real. |
 | Bot sem vínculo Databricks | Não pode gerar dados reais por conta própria | Manter cartão + link; fase 2 exige OAuth e store persistentes. |
 | Porta local alternada | Redirect OAuth cadastrado pode não corresponder | Cadastrar nova URL ou liberar porta original. |

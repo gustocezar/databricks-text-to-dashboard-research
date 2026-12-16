@@ -1,10 +1,11 @@
 import type { DashboardSpec } from '../../shared/dashboard'
+import { contrastingText, DEFAULT_BRAND, normalizeBrandConfig, type BrandConfig } from '../../shared/branding'
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[character] || character))
 
-const safeJson = (value: DashboardSpec) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => ({
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => ({
   '<': '\\u003c', '>': '\\u003e', '&': '\\u0026', '\u2028': '\\u2028', '\u2029': '\\u2029',
 }[character] || character))
 
@@ -14,9 +15,10 @@ export function dashboardFileName(title: string) {
   return `${slug || 'dashboard'}.html`
 }
 
-export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, license: string) {
+export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, license: string, brand: BrandConfig = DEFAULT_BRAND) {
   const safeRuntime = runtime.replace(/<\/script/gi, '<\\/script')
   const safeLicense = license.replace(/--/g, '—')
+  const safeBrand = normalizeBrandConfig(brand)
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -27,15 +29,18 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
   <title>${escapeHtml(dashboard.title)} · Dashboard offline</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f4f7fb; color: #172b4d; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 16px; line-height: 1.6; }
+    :root { --brand-primary: ${safeBrand.colors.primary}; --brand-secondary: ${safeBrand.colors.secondary}; --brand-background: ${safeBrand.colors.background}; --brand-text: ${safeBrand.colors.text}; --brand-on-primary: ${contrastingText(safeBrand.colors.primary)}; }
+    body { margin: 0; background: var(--brand-background); color: var(--brand-text); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 16px; line-height: 1.6; }
     button, input, select { font: inherit; }
-    input, select { min-height: 44px; border: 1px solid #d9e2ec; border-radius: 8px; background: #fff; color: #172b4d; }
-    input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #8fb3f5; outline-offset: 2px; }
+    input, select { min-height: 44px; border: 1px solid #d9e2ec; border-radius: 8px; background: #fff; color: var(--brand-text); }
+    input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--brand-secondary); outline-offset: 2px; }
     .offline-shell { width: min(100%, 1280px); margin: 0 auto; padding: 32px; }
+    .offline-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+    .offline-brand img { display: block; width: auto; max-width: 180px; height: 44px; object-fit: contain; object-position: left center; }
     .offline-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 24px; }
     .offline-header h1 { margin: 10px 0 6px; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -0.035em; }
     .offline-header p { max-width: 75ch; margin: 0; color: #475569; }
-    .offline-badge { display: inline-block; padding: 5px 9px; border-radius: 6px; background: #e7eef9; color: #244e86; font-size: 12px; font-weight: 700; }
+    .offline-badge { display: inline-block; padding: 5px 9px; border-radius: 6px; background: color-mix(in srgb, var(--brand-primary) 10%, white); color: var(--brand-primary); font-size: 12px; font-weight: 700; }
     .offline-badge.synthetic { background: #fff3d6; color: #73520c; }
     .offline-date { color: #64748b; font-size: 12px; white-space: nowrap; }
     .offline-note { margin-bottom: 16px; padding: 12px 16px; border: 1px solid #c9d8ee; border-radius: 9px; background: #eaf1fb; color: #29466d; font-size: 14px; }
@@ -44,7 +49,7 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-kpi:last-child { border: 0; }
     .offline-kpi span, .offline-kpi small { display: block; color: #64748b; font-size: 12px; }
     .offline-kpi strong { display: block; margin: 6px 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.2; }
-    .offline-kpi small { color: #087f79; }
+    .offline-kpi small { color: var(--brand-secondary); }
     .offline-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .offline-chart-card { min-width: 0; padding: 18px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; }
     .offline-chart-card:first-child { grid-column: 1 / -1; }
@@ -55,8 +60,11 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-filter select { width: 100%; padding: 6px 10px; }
     .offline-chart { width: 100%; height: 300px; }
     .offline-empty { margin: 20px 0; color: #64748b; text-align: center; }
-    .offline-narrative, .offline-table { margin-top: 16px; padding: 22px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; }
-    .offline-narrative { background: #eaf1fb; }
+    .offline-narrative, .offline-brand-rules, .offline-table { margin-top: 16px; padding: 22px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; }
+    .offline-narrative { background: color-mix(in srgb, var(--brand-primary) 7%, white); }
+    .offline-brand-rules { border-left: 4px solid var(--brand-primary); }
+    .offline-brand-rules h2 { margin: 0 0 8px; font-size: 16px; }
+    .offline-brand-rules p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
     .offline-narrative h2, .offline-table h2 { margin: 0 0 8px; font-size: 17px; }
     .offline-narrative p { margin: 0; color: #334155; }
     .offline-table-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 14px; }
@@ -70,7 +78,7 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-sql { margin-top: 16px; }
     .offline-sql details { margin-bottom: 8px; border: 1px solid #d9e2ec; border-radius: 9px; background: #fff; }
     .offline-sql summary { min-height: 44px; padding: 12px 16px; cursor: pointer; font-size: 13px; font-weight: 700; }
-    .offline-sql pre { margin: 0; padding: 18px; overflow: auto; background: #172b4d; color: #edf2f7; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .offline-sql pre { margin: 0; padding: 18px; overflow: auto; background: var(--brand-text); color: ${contrastingText(safeBrand.colors.text)}; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .offline-questions { margin-top: 22px; }
     .offline-questions h2 { font-size: 16px; }
     .offline-questions li { margin: 6px 0; color: #475569; }
@@ -90,18 +98,20 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
       .offline-kpis { grid-template-columns: 1fr; }
       .offline-kpi { border-right: 0; border-bottom: 1px solid #d9e2ec; }
       .offline-kpi:last-child { border-bottom: 0; }
-      .offline-chart-card, .offline-narrative, .offline-table { padding: 15px; }
+      .offline-chart-card, .offline-narrative, .offline-brand-rules, .offline-table { padding: 15px; }
     }
   </style>
 </head>
 <body>
   <main id="app"><p style="padding:32px">Carregando dashboard offline…</p></main>
   <script id="dashboard-data" type="application/json">${safeJson(dashboard)}</script>
+  <script id="brand-data" type="application/json">${safeJson(safeBrand)}</script>
   <script>${safeRuntime}</script>
   <script>
     try {
       const dashboard = JSON.parse(document.getElementById('dashboard-data').textContent)
-      window.OfflineDashboard.render(document.getElementById('app'), dashboard)
+      const brand = JSON.parse(document.getElementById('brand-data').textContent)
+      window.OfflineDashboard.render(document.getElementById('app'), dashboard, brand)
     } catch (error) {
       document.getElementById('app').textContent = 'Não foi possível renderizar este dashboard offline.'
       console.error(error)

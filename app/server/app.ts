@@ -27,6 +27,8 @@ function publicSession(req: Request): SessionResponse {
     databricksConfigured,
     appsMode: config.appsMode,
     workspaceHost: config.databricksHost ? new URL(config.databricksHost).hostname : undefined,
+    starterQuestions: config.starterQuestions,
+    defaultBrand: config.defaultBrand,
   }
 }
 

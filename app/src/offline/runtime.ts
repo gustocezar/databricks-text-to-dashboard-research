@@ -1,6 +1,7 @@
 import { echarts } from '../charts/echarts'
 import { optionFor } from '../charts/options'
 import type { Cell, ChartSpec, DashboardSpec } from '../../shared/dashboard'
+import { DEFAULT_BRAND, normalizeBrandConfig, type BrandConfig } from '../../shared/branding'
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
   const node = document.createElement(tag)
@@ -20,13 +21,25 @@ function chartCategoryIndex(chart: ChartSpec) {
   return index >= 0 ? index : 0
 }
 
-export function render(root: HTMLElement, dashboard: DashboardSpec) {
+export function render(root: HTMLElement, dashboard: DashboardSpec, brand: BrandConfig = DEFAULT_BRAND) {
+  const safeBrand = normalizeBrandConfig(brand)
   document.title = `${dashboard.title} · Dashboard offline`
   root.replaceChildren()
   const shell = element('div', 'offline-shell')
 
   const header = element('header', 'offline-header')
   const heading = element('div')
+  if (safeBrand.logoDataUrl || safeBrand.organization) {
+    const brandHeader = element('div', 'offline-brand')
+    if (safeBrand.logoDataUrl) {
+      const logo = element('img')
+      logo.src = safeBrand.logoDataUrl
+      logo.alt = safeBrand.organization ? `Logo ${safeBrand.organization}` : 'Logo da empresa'
+      brandHeader.append(logo)
+    }
+    if (safeBrand.organization) brandHeader.append(element('span', undefined, safeBrand.organization))
+    heading.append(brandHeader)
+  }
   heading.append(
     element('span', `offline-badge ${dashboard.source}`, dashboard.source === 'genie' ? 'Dados Databricks · Genie' : 'Dados sintéticos · demonstração'),
     element('h1', undefined, dashboard.title),
@@ -37,6 +50,12 @@ export function render(root: HTMLElement, dashboard: DashboardSpec) {
   shell.append(header)
   shell.append(element('p', 'offline-note', 'Snapshot offline. Os filtros alteram somente os dados já incorporados; nenhuma consulta ao Databricks é executada.'))
   if (dashboard.truncated) shell.append(element('p', 'offline-note', 'O resultado foi limitado pelo BFF antes da exportação.'))
+
+  if (safeBrand.guidelines) {
+    const guidelines = element('section', 'offline-brand-rules')
+    guidelines.append(element('h2', undefined, `Diretrizes da marca${safeBrand.organization ? ` · ${safeBrand.organization}` : ''}`), element('p', undefined, safeBrand.guidelines))
+    shell.append(guidelines)
+  }
 
   if (dashboard.kpis.length) {
     const kpis = element('section', 'offline-kpis')
@@ -160,7 +179,7 @@ export function render(root: HTMLElement, dashboard: DashboardSpec) {
       const categoryIndex = chartCategoryIndex(spec)
       const rows = filter.value ? spec.rows.filter((row) => String(row[categoryIndex] ?? '—') === filter.value) : spec.rows
       empty.hidden = rows.length > 0
-      instance.setOption(optionFor({ ...spec, rows }), { notMerge: true })
+      instance.setOption(optionFor({ ...spec, rows }, safeBrand), { notMerge: true })
       instance.resize()
     }
     filter.addEventListener('change', update)

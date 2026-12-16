@@ -8,6 +8,12 @@ process.env.DATABRICKS_APP_URL = 'https://app.example'
 process.env.DATABRICKS_HOST = 'https://workspace.example'
 process.env.DATABRICKS_GENIE_SPACE_ID = 'space-1'
 process.env.DEMO_MODE = 'false'
+process.env.DATABRICKS_STARTER_QUESTIONS = JSON.stringify([
+  'Quais são os cinco produtos com maior receita de vendas?',
+  'Quais são as cinco franquias com maior receita de vendas?',
+  'Quais são os cinco clientes que geraram maior receita em compras?',
+  'Qual é a receita total de vendas por trimestre para os produtos?',
+])
 process.env.SESSION_SECRET = 'test-only-secret-with-more-than-32-characters'
 
 const { createApp } = await import('./app')
@@ -35,6 +41,8 @@ test('headers do Apps autenticam a requisição sem expor o token', async () => 
   assert.equal(response.body.mode, 'databricks')
   assert.equal(response.body.user.id, 'user-123')
   assert.equal(response.body.user.email, 'analista@example.com')
+  assert.equal(response.body.starterQuestions.length, 4)
+  assert.match(response.body.starterQuestions[0], /produtos/)
   assert.equal('accessToken' in response.body, false)
   assert.equal(JSON.stringify(response.body).includes('apps-user-token'), false)
 })

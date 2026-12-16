@@ -1,17 +1,19 @@
 import { lazy, Suspense, useState } from 'react'
-import { Database, Download, FlaskConical, LoaderCircle, ShieldCheck, TableProperties } from 'lucide-react'
+import { Database, Download, FlaskConical, LoaderCircle, Palette, ShieldCheck, TableProperties } from 'lucide-react'
 import { api } from '../lib/api'
 import { dashboardFileName, generateOfflineHtml } from '../lib/offline-html'
 import type { DashboardSpec } from '../../shared/dashboard'
+import { DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
 
 const DashboardChart = lazy(() => import('./DashboardChart').then((module) => ({ default: module.DashboardChart })))
 
 interface Props {
   dashboard: DashboardSpec
+  brand?: BrandConfig
   onSuggestion: (question: string) => void
 }
 
-export function DashboardView({ dashboard, onSuggestion }: Props) {
+export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }: Props) {
   const visibleRows = dashboard.table.rows.slice(0, 12)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
@@ -21,7 +23,7 @@ export function DashboardView({ dashboard, onSuggestion }: Props) {
     setExportError('')
     try {
       const { runtime, license } = await api<{ runtime: string; license: string }>('/api/dashboards/export-runtime')
-      const html = generateOfflineHtml(dashboard, runtime, license)
+      const html = generateOfflineHtml(dashboard, runtime, license, brand)
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
       const link = document.createElement('a')
       link.href = url
@@ -61,6 +63,8 @@ export function DashboardView({ dashboard, onSuggestion }: Props) {
 
       {dashboard.truncated && <div className="truncation-note" role="note">O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.</div>}
 
+      {brand.guidelines && <section className="brand-guidelines" aria-labelledby="brand-guidelines-title"><Palette size={19} /><div><h3 id="brand-guidelines-title">Diretrizes da marca{brand.organization ? ` · ${brand.organization}` : ''}</h3><p>{brand.guidelines}</p></div></section>}
+
       {dashboard.kpis.length > 0 && <div className="kpi-grid">
         {dashboard.kpis.map((item) => <article className="kpi" key={item.label}>
           <span>{item.label}</span>
@@ -72,7 +76,7 @@ export function DashboardView({ dashboard, onSuggestion }: Props) {
       {dashboard.charts.length > 0 ? <div className="charts-grid">
         {dashboard.charts.map((chart) => <article className="chart-card" key={chart.id}>
           <div className="chart-title"><h3>{chart.title}</h3><span>{chart.kind}</span></div>
-          <Suspense fallback={<div className="chart-loading" role="status">Carregando visualização…</div>}><DashboardChart chart={chart} /></Suspense>
+          <Suspense fallback={<div className="chart-loading" role="status">Carregando visualização…</div>}><DashboardChart chart={chart} brand={brand} /></Suspense>
         </article>)}
       </div> : <div className="empty-chart"><TableProperties size={24} /><h3>Resultado tabular</h3><p>O Genie respondeu sem uma estrutura adequada para gráfico. Consulte a tabela abaixo.</p></div>}
 

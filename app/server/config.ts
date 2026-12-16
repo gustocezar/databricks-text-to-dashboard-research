@@ -1,12 +1,15 @@
 import dotenv from 'dotenv'
 import { randomBytes } from 'node:crypto'
+import { normalizeRuntimeHost } from './runtime-host'
+import { parseStarterQuestions } from './starter-questions'
+import { parseDefaultBrand } from '../shared/branding'
 
 dotenv.config()
 dotenv.config({ path: process.env.TEAMS_ENV_FILE || '.env.teams', quiet: true })
 
 const production = process.env.NODE_ENV === 'production'
 const appsMode = process.env.DATABRICKS_APPS_MODE === 'true' || Boolean(process.env.DATABRICKS_APP_NAME && process.env.DATABRICKS_APP_URL)
-const host = process.env.DATABRICKS_HOST?.replace(/\/$/, '')
+const host = normalizeRuntimeHost(process.env.DATABRICKS_HOST, appsMode)
 const teamsCredentials = [
   process.env.TEAMS_CLIENT_ID || process.env.CLIENT_ID,
   process.env.TEAMS_CLIENT_SECRET || process.env.CLIENT_SECRET,
@@ -20,9 +23,6 @@ if (teamsRequested && !teamsEnabled) {
 if (appsMode && teamsRequested) {
   throw new Error('Hospede o endpoint do Teams no React+BFF externo. O proxy autenticado do Databricks Apps não é o endpoint do bot.')
 }
-if (host && !host.startsWith('https://')) {
-  throw new Error('DATABRICKS_HOST deve usar HTTPS e não incluir caminhos.')
-}
 
 export const config = {
   production,
@@ -35,6 +35,8 @@ export const config = {
   databricksClientId: process.env.DATABRICKS_CLIENT_ID,
   databricksClientSecret: process.env.DATABRICKS_CLIENT_SECRET,
   genieSpaceId: process.env.DATABRICKS_GENIE_SPACE_ID,
+  starterQuestions: parseStarterQuestions(process.env.DATABRICKS_STARTER_QUESTIONS),
+  defaultBrand: parseDefaultBrand(process.env.BRAND_CONFIG),
   oauthScopes: process.env.DATABRICKS_OAUTH_SCOPES || 'genie offline_access openid email profile',
   genieTimeoutMs: Math.min(Number(process.env.GENIE_TIMEOUT_MS || 90_000), 180_000),
   maxResultRows: Math.min(Number(process.env.MAX_RESULT_ROWS || 200), 1_000),

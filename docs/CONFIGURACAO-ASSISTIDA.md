@@ -96,10 +96,19 @@ O script não é silencioso nem invisível: ele apresenta escolhas e pede confir
 - Faz login no workspace pelo navegador e mantém o token do CLI em memória.
 - Seleciona ou cria o Genie Agent, com as mesmas confirmações do modo local.
 - Valida o nome do app e mostra workspace, Genie Space e escopo `genie`.
-- Usa `app.yaml` e `databricks.yml` para implantar com `databricks apps deploy` após `CRIAR`.
+- Usa `databricks.yml` (`resources.apps.config`) para implantar com `databricks apps deploy` após `CRIAR`.
 - Consulta o recurso e apresenta a URL final, sem gravar token ou `DATABRICKS_APPS_MODE` no `.env`.
 
 No app publicado, `DATABRICKS_HOST`, porta, URL e credenciais do runtime são fornecidos pela plataforma. O BFF lê `x-forwarded-access-token` em cada requisição; sem esse header, o usuário permanece anônimo mesmo se houver cookie de sessão.
+
+### Perguntas e marca padrão do deploy
+
+O bundle aceita duas configurações públicas opcionais:
+
+- `starter_questions`/`DATABRICKS_STARTER_QUESTIONS`: JSON com três a cinco perguntas adequadas ao Genie Space.
+- `brand_config`/`BRAND_CONFIG`: JSON com `organization`, `colors` e `guidelines`, além de `logoDataUrl` opcional. As cores usam `#RRGGBB`; o logo deve ser data URL PNG, JPEG ou WebP de até 2 MB.
+
+Esses valores definem o padrão de todos os usuários daquele deploy. No aplicativo publicado, cada pessoa também pode selecionar **Personalizar marca** e salvar uma adaptação somente no próprio navegador. Não coloque segredos, tokens nem diretrizes confidenciais nesses parâmetros.
 
 ## Depois da configuração
 

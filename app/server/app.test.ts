@@ -25,6 +25,8 @@ test('sessão anônima não expõe configuração sensível e bloqueia geração
   const session = await request(app).get('/api/auth/session').expect(200)
   assert.equal(session.body.authenticated, false)
   assert.equal('databricksClientSecret' in session.body, false)
+  assert.equal(session.body.defaultBrand.colors.primary, '#2563eb')
+  assert.equal('accessToken' in session.body, false)
   await request(app).post('/api/dashboards/generate').set('Origin', origin).send({ question: 'Vendas por região', modelId: 'executivo' }).expect(401)
   await request(app).get('/api/dashboards/export-runtime').expect(401)
 })

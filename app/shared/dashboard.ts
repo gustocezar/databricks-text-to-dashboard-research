@@ -1,3 +1,5 @@
+import type { BrandConfig } from './branding'
+
 export const MODEL_IDS = ['executivo', 'comercial', 'operacional', 'analitico', 'financeiro', 'governanca'] as const
 export type ModelId = (typeof MODEL_IDS)[number]
 
@@ -84,4 +86,6 @@ export interface SessionResponse {
   databricksConfigured: boolean
   appsMode?: boolean
   workspaceHost?: string
+  starterQuestions: string[]
+  defaultBrand: BrandConfig
 }

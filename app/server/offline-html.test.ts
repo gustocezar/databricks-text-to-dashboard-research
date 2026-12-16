@@ -21,6 +21,26 @@ test('HTML offline serializa dados sem permitir fechamento de script e bloqueia 
   assert.match(html, /\/\* runtime controlado \*\//)
 })
 
+test('HTML offline incorpora logo, paleta e regras da marca sem recursos externos', () => {
+  const dashboard = createDemoDashboard('Teste da marca', 'comercial')
+  const brand = {
+    organization: 'Empresa <segura>',
+    logoDataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+    colors: { primary: '#123456', secondary: '#654321', background: '#FEFEFE', text: '#102030', chart: ['#010203', '#040506', '#070809', '#0A0B0C', '#0D0E0F', '#101112'] as [string, string, string, string, string, string] },
+    guidelines: 'Regra <b>sem HTML</b>\nSegunda linha',
+  }
+  const html = generateOfflineHtml(dashboard, '/* runtime controlado */', 'Apache License 2.0', brand)
+  const payload = html.match(/<script id="brand-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+  assert.ok(payload)
+  assert.equal(JSON.parse(payload).organization, brand.organization)
+  assert.equal(JSON.parse(payload).logoDataUrl, brand.logoDataUrl)
+  assert.equal(payload.includes('<script'), false)
+  assert.equal(payload.includes('<img'), false)
+  assert.match(html, /--brand-primary: #123456/)
+  assert.match(html, /img-src data:/)
+  assert.doesNotMatch(html, /img-src[^;]*https?:/)
+})
+
 test('nome do download é legível, limitado e sem caracteres de caminho', () => {
   assert.equal(dashboardFileName('Resultado e variação orçamentária'), 'resultado-e-variacao-orcamentaria.html')
   assert.equal(dashboardFileName('../../..'), 'dashboard.html')

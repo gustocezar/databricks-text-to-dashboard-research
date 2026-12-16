@@ -152,7 +152,23 @@ Use:
 
 > Qual foi a receita líquida por região e por mês nos últimos seis meses, comparada com a meta?
 
-## 6. Solicitar pelo Microsoft Teams
+## 6. Personalizar a marca
+
+Na tela principal, selecione **Personalizar marca** no cabeçalho. Você pode:
+
+1. informar o nome da empresa;
+2. enviar um logo PNG, JPEG ou WebP de até 2 MB;
+3. escolher as cores principais da interface;
+4. escolher as seis cores usadas nos gráficos;
+5. escrever as diretrizes da marca, como uso do logo e apresentação dos números.
+
+Selecione **Aplicar marca**. A tela muda imediatamente e os próximos HTMLs baixados levam o logo, as cores e as diretrizes. As regras aparecem como texto no relatório; elas não alteram os dados nem a consulta.
+
+A personalização fica salva **somente neste navegador**. Ela não acompanha você em outro computador, celular ou navegador e não muda a tela de outros usuários. Para voltar à identidade definida pelo responsável pelo aplicativo, abra a personalização, selecione **Restaurar padrão** e depois **Aplicar marca**.
+
+Confira se o texto continua legível com as cores escolhidas. Não envie SVG nem links de imagem: nesta versão, o logo precisa ser um arquivo PNG, JPEG ou WebP. O HTML continua funcionando sem internet porque o logo fica incorporado ao arquivo.
+
+## 7. Solicitar pelo Microsoft Teams
 
 Se o responsável tiver instalado o bot, escreva sua pergunta na conversa, por exemplo:
 
@@ -170,7 +186,7 @@ O cartão é uma entrada para a experiência autenticada, não um dashboard pron
 
 O link local é adequado apenas na máquina/intranet; o link externo funciona pela URL HTTPS publicada; o Apps abre no workspace Databricks; o HTML é uma cópia sem atualização. Teams Tab e geração automática pelo bot não fazem parte desta versão.
 
-## 7. Baixar e usar o HTML interativo
+## 8. Baixar e usar o HTML interativo
 
 Depois de gerar o dashboard:
 
@@ -193,7 +209,7 @@ O arquivo já contém os gráficos e os dados exibidos. Ele abre sem o aplicativ
 
 As perguntas sugeridas no final servem como ideias para uma nova análise dentro do aplicativo; elas não executam consultas no HTML.
 
-## 8. Compartilhar com segurança
+## 9. Compartilhar com segurança
 
 **Atenção:** ao baixar o HTML, você cria uma cópia dos dados exibidos.
 
@@ -207,7 +223,7 @@ Antes de enviar o arquivo:
 
 Se você não tiver certeza sobre a classificação dos dados, pergunte ao responsável antes de compartilhar.
 
-## 9. Solução de problemas
+## 10. Solução de problemas
 
 ### O botão “Entrar com Databricks” está desativado
 
@@ -263,7 +279,7 @@ Use uma versão atualizada de Chrome, Edge, Firefox ou Safari e abra o arquivo n
 
 Ela é desativada automaticamente em produção e também pode ser desligada pelo administrador. Use a conta Databricks, se a conexão estiver disponível.
 
-## 10. Glossário sem jargões
+## 11. Glossário sem jargões
 
 - **Dashboard:** uma tela que reúne números, gráficos e explicações.
 - **HTML:** um arquivo que abre no navegador, como uma página da internet. Neste projeto, funciona offline.
@@ -283,7 +299,7 @@ Ela é desativada automaticamente em produção e também pode ser desligada pel
 - **Coorte:** grupo de clientes ou registros acompanhado ao longo do tempo.
 - **Resultado truncado:** resposta cortada porque ultrapassou o limite de linhas do aplicativo.
 
-## 11. Checklist rápido
+## 12. Checklist rápido
 
 Antes de gerar:
 
@@ -303,7 +319,7 @@ Antes de compartilhar:
 - [ ] Todos os destinatários têm autorização.
 - [ ] Escolhi um canal aprovado pela empresa.
 
-## 12. Onde pedir ajuda
+## 13. Onde pedir ajuda
 
 - Para dúvidas de uso, mostre ao suporte a pergunta utilizada e o modelo escolhido.
 - Para erros, informe o horário e a mensagem exibida, sem enviar segredos.

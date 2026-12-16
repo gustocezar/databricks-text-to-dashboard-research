@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react'
-import { ArrowRight, BarChart3, Check, CircleHelp, Database, LoaderCircle, LogOut, MessageSquareText, Plus, ShieldCheck } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { ArrowRight, BarChart3, Check, CircleHelp, Database, LoaderCircle, LogOut, MessageSquareText, Palette, Plus, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
 import { DASHBOARD_MODELS, type DashboardModel, type DashboardSpec, type ModelId, type SessionResponse } from '../../shared/dashboard'
+import { contrastingText, DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
+import { applyBrandToDocument, loadStoredBrand, storeBrand } from '../lib/brand'
+import { BrandDialog } from '../components/BrandDialog'
+import { BrandIdentity } from '../components/BrandIdentity'
 import { DashboardView } from '../components/DashboardView'
 
-const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false }
+const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false, starterQuestions: [], defaultBrand: DEFAULT_BRAND }
 type RecommendedModel = DashboardModel & { recommended: boolean }
 
 function initialQuestion() {
@@ -20,6 +24,9 @@ export default function Home() {
   const [models, setModels] = useState<RecommendedModel[]>([])
   const [selectedModel, setSelectedModel] = useState<ModelId | null>(null)
   const [dashboard, setDashboard] = useState<DashboardSpec | null>(null)
+  const [brand, setBrand] = useState<BrandConfig>(() => loadStoredBrand())
+  const [brandEditorOpen, setBrandEditorOpen] = useState(false)
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState<'demo' | 'recommend' | 'generate' | null>(null)
   const [error, setError] = useState('')
 
@@ -29,6 +36,15 @@ export default function Home() {
     }
     api<SessionResponse>('/api/auth/session').then(setSession).catch((reason: Error) => setError(reason.message)).finally(() => setLoadingSession(false))
   }, [])
+
+  useEffect(() => {
+    setBrand(loadStoredBrand(session.defaultBrand))
+  }, [session.defaultBrand])
+
+  useEffect(() => {
+    applyBrandToDocument(brand)
+    document.documentElement.style.setProperty('--action-contrast', contrastingText(brand.colors.primary))
+  }, [brand])
 
   useEffect(() => {
     if (!session.authenticated) return
@@ -74,6 +90,24 @@ export default function Home() {
     finally { setBusy(null) }
   }
 
+  const chooseStarterQuestion = (value: string) => {
+    setQuestion(value)
+    setModels([])
+    setSelectedModel(null)
+    setDashboard(null)
+    setError('')
+    document.getElementById('question')?.focus()
+  }
+
+  const closeBrandEditor = useCallback(() => setBrandEditorOpen(false), [])
+
+  const saveBrand = (nextBrand: BrandConfig) => {
+    const persisted = storeBrand(nextBrand)
+    setBrand(nextBrand)
+    setBrandEditorOpen(false)
+    setNotice(persisted ? 'Marca aplicada e salva neste navegador. Os próximos HTMLs usarão essa identidade.' : 'Marca aplicada, mas o navegador bloqueou o armazenamento. Ela poderá ser perdida ao recarregar.')
+  }
+
   const newAnalysis = () => {
     setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setError('')
     document.getElementById('question')?.focus()
@@ -95,7 +129,7 @@ export default function Home() {
   if (!session.authenticated) return (
     <main className="login-page">
       <section className="login-story">
-        <div className="brand brand-light"><span className="brand-mark"><BarChart3 size={21} /></span><span>DATABRICKS · TEXT TO DASHBOARD</span></div>
+        <BrandIdentity brand={brand} light />
         <div className="login-copy"><p className="overline">ANALYTICS EXPERIENCE</p><h1>Do pedido à decisão.<br />Sem sair da interface.</h1><p>Pergunte em linguagem natural, escolha a narrativa visual e consulte dados com as permissões que já existem no Databricks.</p></div>
         <div className="login-assurance"><ShieldCheck size={20} /><span>OAuth no workspace · tokens somente no BFF · Unity Catalog</span></div>
       </section>
@@ -119,7 +153,7 @@ export default function Home() {
   return (
     <div className="app-shell">
       <aside className="workspace-rail">
-        <div className="brand"><span className="brand-mark"><BarChart3 size={20} /></span><span>TEXT TO<br />DASHBOARD</span></div>
+        <BrandIdentity brand={brand} />
         <div className="rail-flow"><span className="overline">FLUXO</span><ol><li className="active"><MessageSquareText size={16} />Pergunte</li><li className={models.length ? 'active' : ''}><BarChart3 size={16} />Escolha o formato</li><li className={dashboard ? 'active' : ''}><Database size={16} />Explore o resultado</li></ol></div>
         <div className="rail-governance"><ShieldCheck size={20} /><strong>Governança por identidade</strong><p>{session.mode === 'databricks' ? 'Consultas usam seu token OAuth no BFF e suas permissões no workspace.' : 'Modo de demonstração. Nenhuma consulta externa é executada.'}</p></div>
       </aside>
@@ -127,10 +161,11 @@ export default function Home() {
       <main className="workspace-main">
         <header className="workspace-header">
           <div><span className={`environment-dot ${session.mode}`} />{session.mode === 'databricks' ? session.workspaceHost : 'Ambiente de demonstração'}</div>
-          <div className="user-menu"><span><strong>{session.user?.name}</strong><small>{session.user?.email}</small></span>{!session.appsMode && <button className="icon-button" type="button" aria-label="Sair da conta" title="Sair da conta" onClick={logout}><LogOut size={18} /></button>}</div>
+          <div className="user-menu"><span><strong>{session.user?.name}</strong><small>{session.user?.email}</small></span><button className="button secondary brand-customize" type="button" aria-label="Personalizar marca" title="Personalizar marca" onClick={() => setBrandEditorOpen(true)}><Palette size={17} /><span>Personalizar marca</span></button>{!session.appsMode && <button className="icon-button" type="button" aria-label="Sair da conta" title="Sair da conta" onClick={logout}><LogOut size={18} /></button>}</div>
         </header>
 
         <div className="workspace-content">
+          {notice && <div className="status-banner" role="status"><span>{notice}</span><button type="button" aria-label="Fechar aviso" onClick={() => setNotice('')}>×</button></div>}
           <section className="prompt-section">
             <div className="page-heading"><div><p className="overline">NOVA ANÁLISE</p><h1>O que você quer entender?</h1><p>Descreva a decisão ou a análise. O agente recomenda o formato antes de consultar os dados.</p></div>{dashboard && <button className="button secondary" type="button" onClick={newAnalysis}><Plus size={17} /> Nova análise</button>}</div>
             <div className="prompt-box">
@@ -153,6 +188,11 @@ export default function Home() {
             </div>
           </details>
 
+          {!dashboard && models.length === 0 && session.starterQuestions.length > 0 && <section className="starter-questions" aria-labelledby="starter-questions-title">
+            <div className="starter-questions-heading"><p className="overline">PONTO DE PARTIDA</p><h2 id="starter-questions-title">Não sabe qual pergunta fazer?</h2><p>Escolha uma sugestão para preencher o campo. Você poderá revisar o texto antes de consultar os dados.</p></div>
+            <div className="starter-question-grid">{session.starterQuestions.map((starter) => <button type="button" key={starter} disabled={busy !== null} onClick={() => chooseStarterQuestion(starter)}><span>{starter}</span><ArrowRight size={16} /></button>)}</div>
+          </section>}
+
           {error && <div className="error-banner floating-error" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Fechar erro">×</button></div>}
 
           {models.length > 0 && <section className="model-section" aria-label="Modelos recomendados">
@@ -165,10 +205,11 @@ export default function Home() {
 
           {busy === 'generate' && <div className="generation-progress" role="status"><LoaderCircle className="spin" size={24} /><div><strong>{session.mode === 'databricks' ? 'O Genie está interpretando e consultando os dados.' : 'Montando o modelo escolhido.'}</strong><p>O BFF validará o resultado antes de liberar os componentes visuais.</p></div></div>}
 
-          <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
+          <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} brand={brand} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
           {!dashboard && models.length === 0 && busy !== 'generate' && <section className="empty-state"><BarChart3 size={28} /><h2>Seu próximo relatório começa com uma pergunta.</h2><p>Você poderá revisar o modelo visual antes de qualquer consulta. Depois, explore gráficos, KPIs, tabela e SQL em um só lugar.</p><div>{DASHBOARD_MODELS.slice(0, 3).map((model) => <span key={model.id}>{model.shortName}</span>)}</div></section>}
         </div>
       </main>
+      {brandEditorOpen && <BrandDialog brand={brand} defaultBrand={session.defaultBrand} onClose={closeBrandEditor} onSave={saveBrand} />}
     </div>
   )
 }

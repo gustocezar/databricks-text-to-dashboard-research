@@ -1,20 +1,24 @@
 import type { EChartsOption } from 'echarts'
 import type { Cell, ChartSpec } from '../../shared/dashboard'
+import { contrastingText, DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
 
-const colors = ['#2563eb', '#0f9f9a', '#f59e0b', '#e25c47', '#6d7db3', '#54a8d8']
 const font = 'Avenir Next, Segoe UI, sans-serif'
 const numeric = (value: Cell) => typeof value === 'number' ? value : Number(value) || 0
 const dataValue = (value: Cell) => typeof value === 'boolean' ? String(value) : value
 
-export function optionFor(chart: ChartSpec): EChartsOption {
+export function optionFor(chart: ChartSpec, brand: BrandConfig = DEFAULT_BRAND): EChartsOption {
+  const colors = brand.colors.chart
+  const primary = colors[0]
+  const secondary = colors[1]
+  const negative = colors[3]
   const index = (field: string) => chart.columns.indexOf(field)
   const xIndex = index(chart.xField || chart.columns[0])
   const yIndexes = chart.yFields.map(index)
   const categories = [...new Set(chart.rows.map((row) => String(row[xIndex] ?? '')))]
   const base: EChartsOption = {
     color: colors, animation: false, aria: { enabled: true },
-    textStyle: { fontFamily: font, color: '#334155' },
-    tooltip: { trigger: 'item', renderMode: 'richText', backgroundColor: '#172b4d', borderWidth: 0, textStyle: { color: '#f8fafc', fontFamily: font } },
+    textStyle: { fontFamily: font, color: brand.colors.text },
+    tooltip: { trigger: 'item', renderMode: 'richText', backgroundColor: brand.colors.text, borderWidth: 0, textStyle: { color: contrastingText(brand.colors.text), fontFamily: font } },
   }
   const legend = { bottom: 0, textStyle: { color: '#64748b', fontFamily: font, fontSize: 11 }, itemWidth: 14, itemHeight: 8 }
   const grid = { left: 52, right: 24, top: 30, bottom: 56 }
@@ -47,16 +51,16 @@ export function optionFor(chart: ChartSpec): EChartsOption {
     return { ...base, legend, series: [{ type: 'funnel', left: '10%', top: 15, bottom: 45, width: '80%', sort: 'descending', gap: 3, data: chart.rows.map((row) => ({ name: String(row[xIndex]), value: numeric(row[yIndexes[0]]) })), label: { show: true, position: 'inside', formatter: '{b}\n{c}', color: '#fff', fontFamily: font } }] }
   }
   if (chart.kind === 'gauge') {
-    return { ...base, series: [{ type: 'gauge', min: 0, max: 100, startAngle: 210, endAngle: -30, progress: { show: true, width: 16 }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, axisLine: { lineStyle: { width: 16, color: [[0.8, '#e25c47'], [0.95, '#f59e0b'], [1, '#dbe7e5']] } }, detail: { fontSize: 32, fontFamily: font, color: '#172b4d', formatter: '{value}%' }, data: [{ value: numeric(chart.rows[0]?.[yIndexes[0]]), name: chart.yFields[0] }] }] }
+    return { ...base, series: [{ type: 'gauge', min: 0, max: 100, startAngle: 210, endAngle: -30, progress: { show: true, width: 16 }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, axisLine: { lineStyle: { width: 16, color: [[0.8, negative], [0.95, colors[2]], [1, '#dbe7e5']] } }, detail: { fontSize: 32, fontFamily: font, color: brand.colors.text, formatter: '{value}%' }, data: [{ value: numeric(chart.rows[0]?.[yIndexes[0]]), name: chart.yFields[0] }] }] }
   }
   if (chart.kind === 'heatmap') {
     const yCategories = [...new Set(chart.rows.map((row) => String(row[1] ?? '')))]
     const values = chart.rows.map((row) => [categories.indexOf(String(row[0])), yCategories.indexOf(String(row[1])), numeric(row[2])])
     const max = Math.max(...values.map((row) => row[2]), 1)
-    return { ...base, grid: { ...grid, left: 72 }, xAxis: xCategory, yAxis: { ...xCategory, data: yCategories }, visualMap: { min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, inRange: { color: ['#e5f3f2', '#65c5be', '#e25c47'] } }, series: [{ type: 'heatmap', data: values, label: { show: true, fontFamily: font }, itemStyle: { borderColor: '#f8fafc', borderWidth: 2 } }] }
+    return { ...base, grid: { ...grid, left: 72 }, xAxis: xCategory, yAxis: { ...xCategory, data: yCategories }, visualMap: { min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, inRange: { color: [colors[5], secondary, negative] } }, series: [{ type: 'heatmap', data: values, label: { show: true, fontFamily: font }, itemStyle: { borderColor: '#f8fafc', borderWidth: 2 } }] }
   }
   if (chart.kind === 'boxplot') {
-    return { ...base, grid, xAxis: xCategory, yAxis: yValue, series: [{ type: 'boxplot', data: chart.rows.map((row) => yIndexes.map((column) => numeric(row[column]))), itemStyle: { color: '#dbeafe', borderColor: '#2563eb', borderWidth: 2 } }] }
+    return { ...base, grid, xAxis: xCategory, yAxis: yValue, series: [{ type: 'boxplot', data: chart.rows.map((row) => yIndexes.map((column) => numeric(row[column]))), itemStyle: { color: '#dbeafe', borderColor: primary, borderWidth: 2 } }] }
   }
   if (chart.kind === 'treemap') {
     return { ...base, series: [{ type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, top: 15, bottom: 10, data: chart.rows.map((row) => ({ name: String(row[xIndex]), value: numeric(row[yIndexes[0]]) })), label: { formatter: '{b}\n{c}', fontFamily: font }, itemStyle: { borderColor: '#f8fafc', borderWidth: 4, gapWidth: 3 } }] }
@@ -69,7 +73,7 @@ export function optionFor(chart: ChartSpec): EChartsOption {
       const raw = numeric(row[yIndexes[0]])
       const total = rowIndex === 0 || rowIndex === chart.rows.length - 1
       bases.push(total ? 0 : raw >= 0 ? running : running + raw)
-      values.push({ value: Math.abs(raw), itemStyle: { color: total ? '#2563eb' : raw >= 0 ? '#0f9f9a' : '#e25c47' } })
+      values.push({ value: Math.abs(raw), itemStyle: { color: total ? primary : raw >= 0 ? secondary : negative } })
       if (!total || rowIndex === 0) running += raw
     })
     return { ...base, grid, xAxis: { ...xCategory, axisLabel: { color: '#64748b', interval: 0, rotate: categories.length > 6 ? 22 : 0 } }, yAxis: yValue,

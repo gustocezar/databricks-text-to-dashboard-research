@@ -11,7 +11,23 @@ Aplicativo local que transforma um pedido em texto livre em uma experiência de 
 
 Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLAYBOOK-USUARIO.md). Para reconstruir ou revisar a implementação, consulte a [especificação técnica completa](../docs/ESPECIFICACAO-RECONSTRUCAO.md). As modalidades de acesso, o fluxo e a configuração do Microsoft Teams estão em [Entrega e Teams](../docs/ENTREGA-E-TEAMS.md).
 
-> **Estado atual:** o fluxo de demonstração, os contratos da integração e o modo Databricks Apps estão implementados e testados com mocks. O manifesto do Apps foi validado pelo Databricks CLI. A chamada real e o deploy ainda não foram validados no seu workspace. Não trate os dados da demonstração como dados empresariais.
+> **Estado atual:** o fluxo de demonstração, os contratos da integração e o modo Databricks Apps estão implementados e testados. O deploy e uma pergunta real foram validados no workspace com o Genie Space `Bakehouse Sales Starter Space`; a consulta usou `samples.bakehouse.sales_transactions`. Ainda é necessário validar outras perguntas, uma segunda identidade e permissões diferentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
+
+## Perguntas iniciais configuráveis
+
+A tela inicial apresenta atalhos para quem ainda não sabe o que perguntar. O clique somente preenche o campo; nenhuma consulta é executada antes de o usuário revisar o texto e escolher o modelo. Sem configuração específica, são usadas quatro sugestões genéricas.
+
+Para adaptar as sugestões ao Genie Space, defina `DATABRICKS_STARTER_QUESTIONS` com um JSON contendo de três a cinco perguntas. No bundle do Apps, use a variável `starter_questions`; o padrão `[]` mantém as sugestões genéricas. Valores inválidos, duplicados ou fora dos limites são descartados pelo BFF, e a sessão recebe somente a lista pública de perguntas.
+
+## Personalização da marca
+
+Selecione **Personalizar marca** no cabeçalho para enviar um logo PNG, JPEG ou WebP de até 2 MB, informar o nome da empresa, definir quatro cores da interface, escolher seis cores dos gráficos e registrar diretrizes da marca. O logo é validado e incorporado como data URL; SVG e URLs externas não são aceitos.
+
+A personalização manual fica em `localStorage` e vale somente para o navegador utilizado. O botão **Restaurar padrão** recupera a marca configurada no deploy. As regras são exibidas como texto junto ao resultado; não alteram dados, SQL ou permissões.
+
+O React e o HTML interativo usam a mesma marca. O download incorpora logo, cores e diretrizes, mantém a CSP com `img-src data:` e não busca recursos externos. Revise o contraste das cores escolhidas antes de compartilhar.
+
+Para definir uma marca padrão para todos os usuários de um deploy, configure `BRAND_CONFIG` com JSON público contendo `organization`, `colors` e `guidelines`, além de `logoDataUrl` opcional. No bundle, use a variável `brand_config`. Não inclua segredos ou informações confidenciais nessa configuração. Uma personalização manual salva no navegador tem precedência sobre o padrão.
 
 ## Modelos visuais
 
@@ -130,7 +146,7 @@ cd app
 npm run setup:apps
 ```
 
-O assistente abre o navegador para login no workspace, permite escolher ou criar o Genie Agent e apresenta o resumo do app. O deploy só começa depois da confirmação `CRIAR`. Os arquivos `app.yaml` e `databricks.yml` configuram o comando de inicialização, o Genie Space e a autorização de usuário com escopo `genie`.
+O assistente abre o navegador para login no workspace, permite escolher ou criar o Genie Agent e apresenta o resumo do app. O deploy só começa depois da confirmação `CRIAR`. O arquivo `databricks.yml`, em `resources.apps.config`, configura o comando de inicialização, as variáveis, o Genie Space e a autorização de usuário com escopo `genie`.
 
 Esse caminho não pede account ID, não chama APIs de conta e não cria OAuth App ou client secret próprio. Ao final, o assistente mostra a URL do Databricks App; o usuário abre a URL e autoriza `genie`. O deploy real continua pendente até ser executado na conta do usuário. As dependências exigidas no build e no start estão em `dependencies`, conforme a documentação do Apps, para também funcionar quando o ambiente omitir `devDependencies`.
 
@@ -241,8 +257,7 @@ src/                 Interface React, gráficos e runtime offline
 server/              BFF, OAuth local, autorização Apps, Genie, sessões e testes
 scripts/             Build do runtime HTML e assistentes de configuração/deploy/Teams
 teams/               Manifesto, ícones e pacote gerado do bot (fase cartão + link)
-app.yaml             Comando e variáveis do Databricks Apps
-databricks.yml       Bundle do app, escopo genie e vínculo com o Genie Space
+databricks.yml       Bundle, comando, variáveis, escopo genie e Genie Space
 shared/dashboard.ts  Contratos, modelos e recomendações
 public/              Recursos estáticos
 .env.example         Modelo de configuração sem credenciais
