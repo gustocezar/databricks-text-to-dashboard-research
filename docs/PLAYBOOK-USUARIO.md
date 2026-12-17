@@ -168,9 +168,38 @@ A personalização fica salva **somente neste navegador**. Ela não acompanha vo
 
 Confira se o texto continua legível com as cores escolhidas. Não envie SVG nem links de imagem: nesta versão, o logo precisa ser um arquivo PNG, JPEG ou WebP. O HTML continua funcionando sem internet porque o logo fica incorporado ao arquivo.
 
-## 7. Solicitar pelo Microsoft Teams
+## 7. Escolher onde perguntar e como receber o resultado
 
-Se o responsável tiver instalado o bot, escreva sua pergunta na conversa, por exemplo:
+Você pode usar mais de uma opção. A melhor escolha depende do que deseja fazer:
+
+| Se você quer... | Escolha | O que você recebe | Principal cuidado |
+|---|---|---|---|
+| Perguntar no Teams sem escolher layouts | **Databricks Genie app oficial**, se instalado pela empresa | Resposta, fontes, sugestões de continuação e, quando disponível, gráfico como imagem | Não é o nosso dashboard React e não gera nosso HTML interativo |
+| Pedir no Teams e escolher o modelo visual | **Nosso bot com cartão + link** | Um cartão que abre a experiência com três modelos, React e opção de HTML | O cartão ainda não é o dashboard pronto; você revisa e gera depois de abrir o link |
+| Perguntar diretamente no Databricks | **Genie One oficial** | Experiência oficial de conversa e acesso aos recursos compartilhados com você | A apresentação segue o produto oficial, não nossa biblioteca de seis modelos |
+| Usar o dashboard customizado com login Databricks | **Databricks Apps + React** | Nossos layouts, gráficos, tabela, SQL, marca e exportação HTML | O app precisa estar publicado e você precisa autorizar o acesso `genie` |
+| Usar um portal independente do Databricks | **React + BFF local ou externo** | A mesma experiência customizada em um endereço local ou HTTPS | O endereço local é individual; o externo precisa ser disponibilizado pelo responsável |
+| Levar uma fotografia do relatório | **HTML interativo** | Arquivo com gráficos, filtros e pesquisa, mesmo sem internet | Não atualiza nem controla quem abre; compartilhe somente com pessoas autorizadas |
+| Consumir um dashboard AI/BI já publicado | **AI/BI nativo ou incorporado** | O dashboard oficial existente | Não cria automaticamente um dashboard novo a partir da sua pergunta |
+
+### 7.1 Usar o Databricks Genie app oficial no Teams
+
+Se a empresa já tiver instalado o aplicativo:
+
+1. abra **Databricks Genie** nos aplicativos do Teams;
+2. em uma conversa direta, escreva sua pergunta;
+3. se solicitado, selecione **Configure**, informe o endereço do workspace e entre com sua conta Databricks;
+4. use `config` quando precisar revisar workspace, privacidade ou Genie Agent;
+5. confira a resposta, as fontes e os números antes de usar o resultado;
+6. use `newchat` para começar uma conversa sem o contexto anterior.
+
+O e-mail da conta Teams deve ser o mesmo da conta Databricks. Se a instalação ou o consentimento for bloqueado, peça ajuda ao administrador Microsoft; não envie senhas ou tokens para o suporte.
+
+O aplicativo oficial usa sua identidade e permissões do Databricks. As visualizações aparecem como imagens na resposta. Recursos como PDF, envio de arquivos e agendamento têm condições próprias e não equivalem ao HTML deste projeto.
+
+### 7.2 Usar nosso bot com escolha de dashboard
+
+Se o responsável tiver instalado nosso bot, escreva sua pergunta na conversa, por exemplo:
 
 > Compare vendas com a meta por região neste ano.
 
@@ -184,7 +213,11 @@ O Teams responderá com um cartão. Selecione **Revisar e gerar dashboard** para
 
 O cartão é uma entrada para a experiência autenticada, não um dashboard pronto. HTML e React não executam dentro da mensagem do Teams. O destino pode ser o React+BFF externo ou o Databricks Apps; o responsável pela configuração informará o endereço oficial.
 
-O link local é adequado apenas na máquina/intranet; o link externo funciona pela URL HTTPS publicada; o Apps abre no workspace Databricks; o HTML é uma cópia sem atualização. Teams Tab e geração automática pelo bot não fazem parte desta versão.
+O link local é adequado apenas na máquina/intranet; o link externo funciona pela URL HTTPS publicada; o Apps abre no workspace Databricks; o HTML é uma cópia sem atualização. Teams Tab e geração automática pelo nosso bot não fazem parte desta versão.
+
+### 7.3 Comparar as opções no seu ambiente
+
+O responsável técnico possui uma matriz com prós, contras e testes em `docs/ENTREGA-E-TEAMS.md`. O objetivo é testar as mesmas perguntas nos canais disponíveis e comparar resposta, números, segurança e facilidade de uso. Uma opção somente deve ser considerada aprovada depois do teste real; “instalada” ou “documentada” não significa “validada”.
 
 ## 8. Baixar e usar o HTML interativo
 
@@ -310,6 +343,9 @@ Antes de gerar:
 Antes de decidir:
 
 - [ ] Conferi título, período, números, gráficos e tabela.
+- [ ] O gráfico compara a métrica pedida, sem usar IDs como se fossem valores de negócio.
+- [ ] Em séries temporais, o eixo mostra o período completo e cada produto/região está identificado.
+- [ ] Os KPIs dizem claramente se representam total, média ou o primeiro/maior resultado.
 - [ ] Li os avisos de limitação ou truncamento.
 - [ ] Validei resultados críticos com o responsável pelos dados.
 
@@ -325,3 +361,23 @@ Antes de compartilhar:
 - Para erros, informe o horário e a mensagem exibida, sem enviar segredos.
 - Para acesso, configuração OAuth, Genie ou permissões, encaminhe ao administrador Databricks.
 - O guia técnico está em `app/README.md`; a especificação para reconstrução está em `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
+- A comparação de canais, prós/contras e o plano de testes estão em `docs/ENTREGA-E-TEAMS.md`.
+
+## 14. O que já foi validado com dados reais
+
+Em 16 de dezembro de 2026, as quatro perguntas iniciais do Bakehouse foram executadas no Databricks Apps com uma identidade. Todas retornaram dados, SQL, narrativa, tabela e gráfico sem truncamento.
+
+O resultado foi classificado como **apto com restrições**, não como prontidão empresarial:
+
+- os números da tabela e da narrativa foram coerentes entre si;
+- em franquias e clientes, o identificador numérico também apareceu como medida do gráfico e como KPI;
+- no relatório trimestral, a linha usou somente o ano, sem separar os produtos em séries;
+- alguns KPIs mostraram o primeiro resultado, e não um total geral.
+
+Enquanto essas restrições não forem corrigidas, confira a tabela e o SQL antes de usar o gráfico em uma decisão. Os valores exatos, consultas e evidências estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+O teste com uma segunda identidade e um acesso negado controlado ainda está pendente. Portanto, o funcionamento com uma conta não deve ser interpretado como comprovação de governança para todos os usuários.
+
+No **Genie One oficial web**, a pergunta dos cinco produtos também foi concluída com os mesmos valores quando o Agent Bakehouse foi selecionado explicitamente. No modo Auto, outro domínio foi escolhido; por isso, confira sempre o Agent e a fonte antes de aceitar a resposta.
+
+O HTML real apresentou dados, CSP e pesquisa funcionais após renderização manual no navegador de teste, mas a abertura automática ficou pendente de validação em um navegador comum. O detalhamento está em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seção 8.

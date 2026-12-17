@@ -122,9 +122,11 @@ Comandos diretos, sem o menu:
 
 O HTML com dados reais é gerado depois de uma consulta por Apps ou React+BFF. Sozinho, o modo HTML usa dados sintéticos e produz snapshots offline, sem autenticação ou atualização.
 
-## Microsoft Teams — cartão + link autenticado
+## Microsoft Teams — Genie oficial ou bot customizado
 
-A primeira fase permite escrever a pergunta no Teams e receber um Adaptive Card com o botão **Revisar e gerar dashboard**. O link abre o React+BFF externo ou o Databricks Apps configurado, conserva a pergunta durante o login e retoma o fluxo normal de escolha visual. Depois da geração, o usuário pode baixar o HTML interativo.
+Para perguntas e respostas governadas sem escolha de layout, avalie primeiro o **Databricks Genie app oficial no Microsoft Teams**, instalado pelo marketplace Microsoft. Ele usa OBO, aplica permissões do usuário, responde com fontes/follow-ups e apresenta visualizações como imagem. Não entrega nossa biblioteca de modelos, React customizado ou HTML interativo. A instalação e o aceite no tenant ainda não foram executados por este projeto.
+
+Quando o requisito incluir nossos layouts e formatos, a primeira fase do bot customizado permite escrever a pergunta no Teams e receber um Adaptive Card com o botão **Revisar e gerar dashboard**. O link abre o React+BFF externo ou o Databricks Apps configurado, conserva a pergunta durante o login e retoma o fluxo normal de escolha visual. Depois da geração, o usuário pode baixar o HTML interativo.
 
 O bot não gera dados reais silenciosamente, não recebe o token encaminhado pelo Apps e não executa HTML/React dentro da mensagem. O endpoint `/api/messages` fica no BFF externo e usa o Teams SDK oficial para autenticar as atividades. Teams Tab, geração direta pelo bot, anexo HTML e iframe validado no Teams ficam para fases posteriores.
 

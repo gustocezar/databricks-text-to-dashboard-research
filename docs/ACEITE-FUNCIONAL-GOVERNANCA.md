@@ -1,0 +1,321 @@
+# Aceite funcional e de governança — Databricks Text-to-Dashboard
+
+**Data da execução funcional:** 16 de dezembro de 2026
+
+**Aplicativo:** `text-to-dashboard` no Databricks Apps
+
+**Workspace:** `dbc-2fed9633-7fac.cloud.databricks.com`
+
+**Fonte:** Genie Space `Bakehouse Sales Starter Space` (`01f1f715aab513c3a4aa84087e1bdfe2`)
+
+**Identidade desta etapa:** usuário 1
+
+**Estado geral:** funcional apto com restrições; governança com segunda identidade pendente
+
+## 1. Objetivo e limites deste aceite
+
+Esta rodada verificou o fluxo pergunta em texto livre → recomendação de modelo → Genie → SQL e dados → React, usando as quatro perguntas iniciais reais do Bakehouse.
+
+Foram observados o `DashboardSpec`, o SQL, as linhas, os KPIs, a configuração dos gráficos, a narrativa e a interface renderizada pelo navegador. A conferência foi de **coerência interna entre pedido, SQL, dados, narrativa e especificação visual**. Não houve reconciliação independente com a fonte por SQL arbitrário fora do Genie, em conformidade com a regra do projeto.
+
+Nesta rodada não foi refeito o download do HTML, nem foram executados testes de segunda identidade, acesso negado, timeout, resultado vazio ou códigos 401/403/429. Esses itens permanecem explicitamente pendentes.
+
+### Classificação
+
+- **Apto:** fluxo e apresentação coerentes para o caso observado, sem restrição material identificada.
+- **Apto com restrições:** fluxo concluído e dados retornados, mas há limitação funcional, visual ou semântica que exige correção ou revisão antes do uso executivo irrestrito.
+- **Não apto:** fluxo não concluído ou resposta incompatível com o pedido.
+
+## 2. Resumo por pergunta
+
+| # | Pergunta | Data/hora local | Modelo | Resultado técnico | Gráfico e conferência | Achado principal | Classificação |
+|---|---|---|---|---|---|---|---|
+| 1 | Quais são os cinco produtos com maior receita de vendas? | 16/12/2026 20:22 | `comercial` — Performance comercial | HTTP 200; 5 linhas; `truncated=false` | `bar-horizontal`; SQL, tabela, narrativa e barras usam `SUM(totalPrice)` por produto | KPI `total revenue=11595` representa a primeira linha/maior produto, não a receita total dos cinco | **Apto com restrições** |
+| 2 | Quais são as cinco franquias com maior receita de vendas? | 16/12/2026 20:24 | `comercial` — Performance comercial | HTTP 200; 5 linhas; `truncated=false` | `bar-horizontal`; join com franquias e ranking por receita coerentes com o pedido | `franchiseID` entra em `yFields` e como KPI; o SQL não tem `ORDER BY` final | **Apto com restrições** |
+| 3 | Quais são os cinco clientes que geraram maior receita em compras? | 16/12/2026 20:26 | `comercial` — Performance comercial | HTTP 200; 5 linhas; `truncated=false` | `bar-horizontal`; join com clientes e ranking por receita coerentes com o pedido | `customerID` entra em `yFields` e como KPI; eixo usa somente `first_name`; SQL sem `ORDER BY` final | **Apto com restrições** |
+| 4 | Qual é a receita total de vendas por trimestre para os produtos? | 16/12/2026 20:26 | `comercial` — Performance comercial | HTTP 200; 6 linhas; `truncated=false` | `line`; SQL agrega produto, trimestre e ano; narrativa e tabela cobrem Q2/2024 | Eixo `fiscal_year` repete um único valor para seis produtos, sem série por produto; KPI mostra apenas a primeira linha | **Apto com restrições** |
+
+Nas quatro execuções, a recomendação apresentou os mesmos três modelos: **Performance comercial** como recomendado, **Visão executiva** e **Operação em tempo real** como alternativas. Foi utilizado o modelo recomendado. Isso comprova a apresentação e a escolha de modelos, mas não comprova recomendação semântica avançada por intenção.
+
+## 3. Evidências e resultados observados
+
+As evidências abaixo vêm das respostas JSON de `/api/dashboards/generate` e da interface publicada. Os identificadores de requisição são referências da captura desta sessão; os hashes identificam os corpos JSON observados. IDs de conversa Genie, tokens, cookies e headers de autenticação não foram incluídos.
+
+### 3.1 Produtos com maior receita
+
+- **Evidência:** requisição `96499.8`; HTTP 200; corpo de 2.335 bytes; SHA-256 `7eb3aa31a6a5df0654dac3fa15a4b3e183dc76d36b39a5e1e5ec8a0e4c4e0b41`.
+- **Geração UTC:** `2026-12-16T23:22:14.967Z`.
+- **Tabela observada:** `samples.bakehouse.sales_transactions`.
+- **SQL analisado:** filtra produto e `totalPrice` nulos, agrupa por `product`, ordena por `total_revenue DESC` e aplica `LIMIT 5`.
+
+| Produto | Receita retornada |
+|---|---:|
+| Golden Gate Ginger | 11.595 |
+| Outback Oatmeal | 11.199 |
+| Austin Almond Biscotti | 11.148 |
+| Tokyo Tidbits | 10.986 |
+| Pearly Pies | 10.785 |
+
+**Coerência:** a narrativa reproduz as cinco linhas e aponta Golden Gate Ginger como líder; o gráfico usa `product` e `total_revenue`, compatíveis com o pedido. A unidade monetária não foi confirmada independentemente; o cifrão exibido vem da narrativa do Genie.
+
+```sql
+SELECT
+  `product`,
+  SUM(`totalPrice`) AS `total_revenue`
+FROM
+  `samples`.`bakehouse`.`sales_transactions`
+WHERE
+  `product` IS NOT NULL
+  AND `totalPrice` IS NOT NULL
+GROUP BY
+  `product`
+ORDER BY
+  `total_revenue` DESC
+LIMIT 5;
+```
+
+### 3.2 Franquias com maior receita
+
+- **Evidência:** requisição `96499.11`; HTTP 200; corpo de 3.154 bytes; SHA-256 `593e1779cefabf351cae7e87ac3836a4a609e9557338f0e261d1f6143ae96208`.
+- **Geração UTC:** `2026-12-16T23:24:14.628Z`.
+- **Tabelas observadas:** `samples.bakehouse.sales_transactions` e `samples.bakehouse.sales_franchises`.
+- **SQL analisado:** join por `franchiseID`, agregação de `SUM(totalPrice)` e `RANK() OVER (ORDER BY total_revenue DESC)`, mantendo `rnk <= 5`.
+
+| ID | Franquia | Receita retornada |
+|---:|---|---:|
+| 3000046 | Baked Bliss | 6.642 |
+| 3000047 | Sweet Sinsations | 4.512 |
+| 3000000 | The Crumbly Nook | 2.790 |
+| 3000021 | Butter Bliss | 2.514 |
+| 3000002 | Golden Crumbs | 2.502 |
+
+**Coerência e restrições:** narrativa e tabela apresentam as mesmas cinco linhas. Entretanto, a especificação do gráfico contém `xField=franchise_name` e `yFields=[franchiseID,total_revenue]`, tratando um identificador como medida. O KPI `franchiseID=3000046` também é um identificador, não um indicador de desempenho. A consulta ranqueia corretamente na CTE, mas não possui `ORDER BY` no `SELECT` final; a ordem decrescente observada não é garantida pelo SQL exibido.
+
+```sql
+WITH franchise_sales AS (
+  SELECT
+    f.`franchiseID`,
+    f.`name` AS franchise_name,
+    SUM(t.`totalPrice`) AS total_revenue
+  FROM
+    `samples`.`bakehouse`.`sales_transactions` t
+    JOIN `samples`.`bakehouse`.`sales_franchises` f ON t.`franchiseID` = f.`franchiseID`
+  WHERE
+    t.`franchiseID` IS NOT NULL
+    AND f.`name` IS NOT NULL
+  GROUP BY
+    f.`franchiseID`, f.`name`
+)
+SELECT
+  franchiseID,
+  franchise_name,
+  total_revenue
+FROM
+  (
+    SELECT
+      *,
+      RANK() OVER (ORDER BY total_revenue DESC) AS rnk
+      FROM
+      franchise_sales
+  )
+WHERE
+  rnk <= 5;
+```
+
+### 3.3 Clientes com maior receita
+
+- **Evidência:** requisição `96499.13`; HTTP 200; corpo de 3.337 bytes; SHA-256 `2254904b5c696a143c1990103d5971831dbadbaad719067fb21bfa18b1c35af2`.
+- **Geração UTC:** `2026-12-16T23:26:16.607Z`.
+- **Tabelas observadas:** `samples.bakehouse.sales_transactions` e `samples.bakehouse.sales_customers`.
+- **SQL analisado:** join por `customerID`, agregação por cliente e `RANK() OVER (ORDER BY SUM(totalPrice) DESC)`, mantendo `revenue_rank <= 5`.
+
+| ID | Cliente no conjunto Bakehouse | Receita retornada |
+|---:|---|---:|
+| 2000112 | Lorraine James | 672 |
+| 2000134 | Charles Wong | 519 |
+| 2000248 | Chad Mills | 498 |
+| 2000006 | Christopher Miller | 480 |
+| 2000275 | Katherine Anderson | 465 |
+
+**Coerência e restrições:** narrativa e tabela contêm as mesmas cinco linhas. O gráfico, porém, usa `xField=first_name` e `yFields=[customerID,total_revenue]`. Isso mistura ID e receita no eixo numérico e pode tornar clientes homônimos indistinguíveis no rótulo. O KPI `customerID=2000112` não é um indicador de negócio. Assim como no caso anterior, não há `ORDER BY` no `SELECT` final.
+
+```sql
+WITH ranked_customers AS (
+  SELECT
+    t.customerID,
+    c.first_name,
+    c.last_name,
+    SUM(t.totalPrice) AS total_revenue,
+    RANK() OVER (ORDER BY SUM(t.totalPrice) DESC) AS revenue_rank
+  FROM
+    samples.bakehouse.sales_transactions t
+    JOIN samples.bakehouse.sales_customers c ON t.customerID = c.customerID
+  WHERE
+    t.customerID IS NOT NULL
+    AND t.totalPrice IS NOT NULL
+    AND c.first_name IS NOT NULL
+    AND c.last_name IS NOT NULL
+  GROUP BY
+    t.customerID,
+    c.first_name,
+    c.last_name
+)
+SELECT
+  customerID,
+  first_name,
+  last_name,
+  total_revenue
+FROM
+  ranked_customers
+WHERE
+  revenue_rank <= 5;
+```
+
+### 3.4 Receita por trimestre e produto
+
+- **Evidência:** requisição `96499.15`; HTTP 200; corpo de 3.652 bytes; SHA-256 `dd130e31141ec691017d7c78375c16d5b89438064bf8a31ac8d678b1750ae899`.
+- **Geração UTC:** `2026-12-16T23:26:55.491Z`.
+- **Tabela observada:** `samples.bakehouse.sales_transactions`.
+- **SQL analisado:** deriva trimestre pelo mês de `dateTime`, usa `DATE_TRUNC('YEAR',dateTime)`, agrupa por trimestre, ano e produto e soma `totalPrice`.
+- **Cobertura retornada:** somente Q2/2024, com seis produtos. Não se inferiu que os demais trimestres estejam ausentes na fonte; somente que não apareceram neste resultado.
+
+| Trimestre | Ano retornado | Produto | Receita retornada |
+|---|---|---|---:|
+| Q2 | 2024 | Austin Almond Biscotti | 11.148 |
+| Q2 | 2024 | Golden Gate Ginger | 11.595 |
+| Q2 | 2024 | Orchard Oasis | 10.758 |
+| Q2 | 2024 | Outback Oatmeal | 11.199 |
+| Q2 | 2024 | Pearly Pies | 10.785 |
+| Q2 | 2024 | Tokyo Tidbits | 10.986 |
+
+**Coerência e restrições:** SQL, tabela e narrativa respondem ao recorte retornado. A configuração `kind=line`, `xField=fiscal_year`, `yFields=[total_revenue]` não inclui trimestre no eixo nem produto como série. Como todas as linhas têm o mesmo ano, a linha não constitui uma evolução temporal interpretável por produto. O KPI `total revenue=11148` é apenas a primeira linha, não o total do trimestre.
+
+Há ainda um **risco semântico para outros recortes**: o SQL considera novembro, dezembro e janeiro como Q4, mas deriva o ano pelo ano civil de cada data. Janeiro pode precisar de tratamento de ano fiscal diferente de novembro/dezembro, conforme a regra de negócio. Esse risco não se manifestou no resultado Q2/2024 e exige validação com o responsável pelo calendário fiscal.
+
+```sql
+SELECT
+  CASE
+    WHEN MONTH(`dateTime`) IN (2,3,4) THEN 'Q1'
+    WHEN MONTH(`dateTime`) IN (5,6,7) THEN 'Q2'
+    WHEN MONTH(`dateTime`) IN (8,9,10) THEN 'Q3'
+    WHEN MONTH(`dateTime`) IN (11,12,1) THEN 'Q4'
+  END AS fiscal_quarter,
+  DATE_TRUNC('YEAR', `dateTime`) AS fiscal_year,
+  `product`,
+  SUM(`totalPrice`) AS total_revenue
+FROM `samples`.`bakehouse`.`sales_transactions`
+WHERE `product` IS NOT NULL AND `totalPrice` IS NOT NULL
+GROUP BY fiscal_quarter, fiscal_year, `product`
+ORDER BY fiscal_year, fiscal_quarter, `product`;
+```
+
+## 4. Achados consolidados
+
+| ID | Severidade funcional | Achado | Evidência | Ação recomendada |
+|---|---|---|---|---|
+| AF-01 | Alta para legibilidade do gráfico | Identificadores numéricos são selecionados como medidas | `franchiseID` e `customerID` em `yFields` | Excluir colunas de ID das medidas e dos KPIs; preservá-las como dimensões/identificadores |
+| AF-02 | Média | KPI numérico representa a primeira linha sem deixar isso claro | Produtos e trimestre exibem `total revenue` da primeira linha; franquias/clientes também exibem IDs | Rotular como “maior receita” quando aplicável ou calcular um KPI agregado explicitamente |
+| AF-03 | Alta para análise temporal | Gráfico de linha não modela trimestre + ano + produto | Q4 usa apenas `fiscal_year` no eixo, sem série por produto | Construir período composto e série por dimensão; com um único período, preferir barras |
+| AF-04 | Média | Ordem final não é garantida em rankings com CTE | Franquias e clientes não têm `ORDER BY` no `SELECT` final | Normalizar ordenação pelo valor ranqueado ou fazer o Genie incluir ordenação final |
+| AF-05 | Baixa/média | Recomendação por palavras-chave tende ao mesmo modelo | Quatro perguntas recomendaram `comercial` | Manter escolha humana e ampliar testes de recomendação por intenção |
+| AF-06 | Média, condicional | Regra de ano fiscal pode ser incorreta em janeiro | SQL de trimestre usa Q4 para jan/nov/dez e ano civil | Validar calendário fiscal e testar limites de ano antes de usar esse padrão |
+
+Esses achados não invalidam o retorno das tabelas nem a integração Genie. Eles impedem classificar a apresentação automática como pronta para uso executivo irrestrito sem revisão/correção.
+
+## 5. Funcional validado nesta rodada
+
+- Acesso ao app publicado com a identidade do usuário 1.
+- Quatro perguntas reais concluídas pelo Genie.
+- Recomendação com três cartões e geração usando o modelo escolhido.
+- Respostas HTTP 200 nos endpoints de recomendação e geração.
+- KPIs, gráfico, narrativa, tabela, SQL e sugestões de continuação presentes.
+- Linhas retornadas sem sinalização de truncamento.
+- Coerência entre narrativa e tabela nos quatro casos.
+- Identificação de limitações concretas de KPIs, medidas, eixos, séries e ordenação.
+
+## 6. Governança pendente — não declarar como validada
+
+A arquitetura possui controles de identidade, Genie, Unity Catalog, BFF, sessão HttpOnly, Helmet, rate limit e validações. Nesta rodada, porém, **não foi comprovado isolamento efetivo entre usuários nem enforcement de permissões com resultado positivo e negativo**.
+
+| Teste | Estado | Evidência necessária |
+|---|---|---|
+| Segunda identidade com acesso permitido | **Pendente** | Login do usuário 2 e consulta autorizada concluída |
+| Segunda identidade sem acesso a um objeto | **Pendente** | Pergunta que alcance o objeto e erro/negação compreensível, sem vazamento de dados |
+| Sessões/conversas isoladas | **Pendente no workspace real** | Usuário 2 não reutiliza conversa nem dados do usuário 1 |
+| 401/403/429 reais | **Não verificado** | Resposta e mensagem de interface para cada condição aplicável |
+| Timeout real | **Não verificado** | Falha controlada, mensagem e possibilidade de nova tentativa |
+| Resultado vazio real | **Não verificado** | Interface explica ausência de dados sem inventar gráfico/narrativa |
+| Auditoria persistente | **Não implementado/validado** | Registro protegido de quem consultou, quando, Space e resultado, sem tokens |
+| Store externo de sessões | **Não implementado** | Sessão compartilhada e persistente entre réplicas/reinícios |
+| Ontologia formal/grafo de conhecimento | **Não existe nesta versão** | Modelo semântico formal separado, caso seja requisito |
+| HTML exportado nesta rodada | **Não reexecutado** | Download e abertura offline do resultado atual; HTML continua sendo snapshot fora da governança contínua |
+
+### Preparação para a fase com usuário 2
+
+Antes da execução, o administrador deve definir uma segunda conta de teste e suas permissões, sem compartilhar senha ou token no chat. O usuário fará somente o login/autorizações no navegador. Também é necessário identificar um objeto ao qual essa conta **não** deva ter acesso, para testar a negação sem contornar permissões.
+
+## 7. Conclusão e próximos passos
+
+**Conclusão funcional:** as quatro perguntas atravessam o fluxo real e retornam dados coerentes entre SQL, tabela e narrativa, mas todas ficam **aptas com restrições** devido à apresentação automática de KPIs/gráficos e, no caso trimestral, à modelagem do tempo e das séries.
+
+**Conclusão de governança:** pendente. Uma única identidade e respostas HTTP 200 não comprovam governança multiusuário.
+
+Ordem recomendada:
+
+1. corrigir AF-01, AF-02 e AF-03 e repetir as quatro perguntas;
+2. tratar ordenação final e revisar a regra fiscal com o responsável pelos dados;
+3. executar o aceite com a segunda identidade e um acesso negado controlado;
+4. testar falhas reais e registrar evidências;
+5. somente depois avaliar prontidão para um piloto ampliado, sem confundir piloto com prontidão empresarial.
+
+## 8. Comparativo de canais — execução complementar
+
+Esta seção registra a primeira execução da matriz de `docs/ENTREGA-E-TEAMS.md`. Ela não altera os resultados das quatro perguntas acima nem transforma o aceite de um canal em validação dos demais.
+
+### 8.1 Baseline automatizado
+
+- **51 testes executados e 51 aprovados**, incluindo React/HTML, Genie mockado, Apps, portas, manifesto/cartão Teams e rejeição de webhook sem autorização.
+- `npm run lint`: aprovado.
+- `npm run build`: aprovado, mantendo o aviso já conhecido de chunk ECharts acima de 500 kB.
+- `npm audit`: **0 vulnerabilidades conhecidas** nas dependências instaladas nesta execução.
+- O teste negativo do webhook emitiu o aviso esperado do Teams SDK de que client secret não atende a determinados downloads de arquivos. Nenhum download foi tentado; um futuro fluxo de arquivos deve usar credencial suportada e aceite próprio.
+
+Esses resultados validam os contratos locais desta versão, não o comportamento real de Teams, Genie One, desktop/mobile, iframes ou AI/BI.
+
+### 8.2 Genie One oficial web com Agent explícito
+
+- **Pergunta:** “Quais são os cinco produtos com maior receita de vendas?”.
+- **Superfície:** Genie One no navegador, Agent `Bakehouse Sales Starter Space` selecionado explicitamente.
+- **Resultado:** resposta concluída; cinco linhas; fonte `samples.bakehouse.sales_transactions` identificada na consulta.
+- **Valores observados:** Golden Gate Ginger 11.595; Outback Oatmeal 11.199; Austin Almond Biscotti 11.148; Tokyo Tidbits 10.986; Pearly Pies 10.785.
+- **Comparação:** produtos, ordem e valores coincidem com o resultado do Databricks Apps registrado na seção 3.1.
+- **Recursos observados:** narrativa, tabela, seção de SQL, indicação de uma fonte e visualização com opções de baixar PNG, editar visualização, adicionar a dashboard e abrir em canvas; também foi apresentada ação de download da resposta em PDF.
+- **Classificação deste caso:** **apto para a pergunta controlada**, sem validar as outras três perguntas, segunda identidade, desktop ou mobile.
+
+**Restrição de roteamento:** antes desse caso, a mesma pergunta foi enviada ao Genie One em modo **Auto**. A interface escolheu outro domínio de dados do workspace. A execução foi cancelada antes do resultado e refeita no Agent Bakehouse explícito. Portanto, Auto não garante o domínio analítico desejado quando existem múltiplos Agents; para testes e uso recorrente, fixar/selecionar o Agent correto e revisar a fonte exibida.
+
+### 8.3 HTML interativo do resultado real
+
+- O botão **Baixar HTML interativo** gerou um documento `blob:` com os dados da quarta pergunta, runtime e CSP incorporados.
+- Na abertura automatizada inicial, a página permaneceu em “Carregando dashboard offline…” por mais de 15 segundos e `OfflineDashboard` não estava definido. Depois da execução manual dos scripts já incorporados, pelo mecanismo de avaliação do navegador de teste, o conteúdo renderizou corretamente. **A abertura normal em um navegador/desktop continua pendente** para distinguir limitação do harness de um possível defeito; este resultado não é uma aprovação completa nem uma falha comprovada do produto.
+- Após a renderização, o HTML apresentou a mesma pergunta, narrativa, KPI, gráfico e seis linhas do React. As limitações AF-02 e AF-03 permanecem, pois o HTML reproduz o mesmo `DashboardSpec`.
+- A pesquisa `Tokyo` reduziu a tabela para **1 de 6 linhas**, exibindo Tokyo Tidbits e 10.986. O filtro do gráfico estava disponível, mas o resultado trimestral possuía somente uma categoria temporal, portanto não permitiu um teste exclusivo significativo nesse caso.
+- A CSP observada foi `default-src 'none'`, com scripts/estilos inline controlados, imagens/fontes somente `data:` e `connect-src 'none'`. `performance.getEntriesByType('resource')` retornou uma lista vazia após a renderização, sem recursos externos observados; isso não substitui um monitor completo de rede.
+- A pasta padrão de Downloads não respondeu à listagem/busca automatizada. A abertura pelo gerenciador de arquivos, o teste sem rede do sistema e uma nova verificação em navegador comum permanecem pendentes.
+
+### 8.4 Estado das demais modalidades
+
+| Modalidade | Estado após esta execução | Limite/dependência |
+|---|---|---|
+| Genie One web | **Um caso aprovado com Agent explícito** | Demais perguntas, Auto, usuário 2 e outras superfícies pendentes |
+| Databricks Genie app oficial no Teams | **Pendente** | Instalação marketplace, consentimentos e configuração de administradores; não instalado |
+| React+BFF local | Contratos aprovados | OAuth real ainda não validado |
+| React+BFF externo | Pendente | Hospedagem HTTPS e store persistente ausentes |
+| Databricks Apps + React | Apto com restrições, usuário 1 | AF-01 a AF-06 e governança multiusuário permanecem |
+| HTML interativo | **Apto com restrições de verificação** | Dados, CSP e pesquisa confirmados após renderização manual; abertura automática normal e teste offline do sistema pendentes |
+| Teams customizado cartão + link | Contratos aprovados | Tenant e mensagem real pendentes |
+| Teams Tab/dialog | Bloqueado por implementação | Não implementado |
+| Databricks Apps iframe | Bloqueado para incorporação | CSP atual proíbe framing; aceite específico ausente |
+| AI/BI incorporado | Pendente/bloqueado por configuração | Dashboard publicado e implementação de teste ausentes |
+
+Nenhum aplicativo foi instalado, nenhuma configuração de tenant/workspace foi alterada e nenhum deploy foi realizado nesta execução complementar.

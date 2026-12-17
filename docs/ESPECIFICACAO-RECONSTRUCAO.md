@@ -1,6 +1,6 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.3
+**Versão do documento:** 1.5
 **Data de referência:** 16 de dezembro de 2026  
 **Aplicativo:** `app/`, versão `0.1.0`  
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
@@ -9,7 +9,7 @@
 
 Esta especificação permite analisar ou reconstruir o projeto sem depender da conversa que o originou. Ela descreve o estado observável do código, os contratos, as decisões de arquitetura, os testes e as lacunas.
 
-O código é a fonte definitiva quando houver divergência. Esta especificação não declara prontidão para produção nem comprova uma conexão real com Databricks.
+O código é a fonte definitiva quando houver divergência. Esta especificação não declara prontidão para produção. A conexão real foi exercitada em um workspace com uma identidade e quatro perguntas; as evidências e restrições estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
 ### Resultado esperado
 
@@ -72,20 +72,25 @@ A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenci
 ### Validado em workspace real
 
 - Deploy do `text-to-dashboard` no Databricks Apps, com app `RUNNING` e compute `ACTIVE`.
-- Autorização real do usuário com escopo `genie`.
-- Pergunta real sobre os cinco produtos com maior receita no `Bakehouse Sales Starter Space`.
-- SQL e cinco linhas obtidos de `samples.bakehouse.sales_transactions`, com gráfico, narrativa e sugestões de continuação.
+- Autorização real do usuário 1 com escopo `genie`.
+- Quatro perguntas reais no `Bakehouse Sales Starter Space`: cinco produtos, cinco franquias e cinco clientes por receita, além de receita trimestral por produto.
+- HTTP 200 nas quatro gerações, totalizando 5, 5, 5 e 6 linhas, todas com `truncated=false`.
+- SQL, tabelas e narrativas coerentes entre si nos quatro resultados; consultas observadas em `sales_transactions`, `sales_franchises` e `sales_customers` do catálogo `samples.bakehouse`.
+- Aceite funcional classificado como **apto com restrições**: IDs entraram como medidas/KPIs, o KPI de receita representa a primeira linha e o gráfico trimestral não separa produtos nem compõe ano e trimestre no eixo. Detalhes e hashes das respostas em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+- Genie One web com Agent Bakehouse explícito respondeu à pergunta dos cinco produtos com os mesmos valores do Apps, fonte, SQL e visualização. O modo Auto escolheu outro domínio e foi cancelado; ele não foi aprovado.
 
-### Implementado, mas não validado em workspace real
+### Implementado ou documentado, mas não validado em workspace/tenant real
 
 - Login OAuth em um workspace Databricks no modo local.
 - Renovação real de token.
 - Aplicação efetiva das permissões de duas identidades diferentes.
 - Tratamento de todos os formatos e erros que um workspace possa devolver.
-- Registro do agente no tenant Microsoft, instalação no Teams e envio de mensagem real.
+- Registro do agente customizado no tenant Microsoft, instalação no Teams e envio de mensagem real.
+- Instalação/consentimento do Databricks Genie app oficial no Teams e aceite de suas respostas neste workspace.
+- Genie One oficial em desktop e mobile; no web, demais perguntas, usuário 2 e roteamento Auto continuam pendentes.
 - Compatibilidade de Databricks Apps/AI/BI incorporados em Teams ou iframes de terceiros.
 
-O aceite real cobriu um workspace, uma identidade e uma pergunta controlada. Ele não substitui testes com outras perguntas, identidades, permissões, resultados vazios, acesso negado e timeouts.
+O aceite real cobriu um workspace, uma identidade e quatro perguntas controladas. Ele não substitui testes com outras identidades, permissões, resultados vazios, acesso negado e timeouts. A coerência foi verificada entre pedido, SQL, dados, narrativa e especificação visual; não houve reconciliação independente por SQL fora do Genie.
 
 ### Fora do escopo atual
 
@@ -118,6 +123,7 @@ O aceite real cobriu um workspace, uma identidade e uma pergunta controlada. Ele
 | MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
+| Aceite real | `docs/ACEITE-FUNCIONAL-GOVERNANCA.md` | Evidências das quatro perguntas Bakehouse, restrições visuais/semânticas e testes de governança ainda pendentes. |
 | Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup local ou Apps via CLI/agentes, login no navegador, Genie e confirmação de recursos. |
 | Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
 | Entrega e Teams | `docs/ENTREGA-E-TEAMS.md`, `app/teams/` | Modalidades de acesso, porta livre, bot externo, Adaptive Card, deep link, manifesto, ícones e limites da fase 1. |
@@ -209,6 +215,23 @@ Usuário no Teams → Azure Bot → BFF externo /api/messages
 - `TEAMS_DASHBOARD_URL` escolhe o destino do link. O cartão diz “Revisar e gerar”, não “dashboard gerado”.
 - A pergunta viaja codificada na URL e, se for preciso OAuth local, é temporariamente mantida em `sessionStorage` no navegador.
 - Teams Tab, geração direta e arquivos não pertencem a esta fase. A CSP de produção continua negando framing.
+
+### Portfólio de entrega e Genie oficial
+
+A decisão de canal é separada da decisão de layout. O mesmo Genie Agent pode ser consumido por superfícies oficiais e pelo MVP, sem presumir que todas produzam o mesmo formato.
+
+| Canal | Papel na arquitetura | Estado neste repositório |
+|---|---|---|
+| **Genie One oficial — web/desktop/mobile** | Interface oficial de negócio para perguntas, ativos compartilhados, dashboards e apps; consultas com identidade e permissões do usuário | Um caso web aprovado com Agent Bakehouse explícito e números coincidentes com o Apps; demais perguntas/superfícies e Auto pendentes |
+| **Databricks Genie app oficial no Teams** | DM/canal/grupo → serviço central Databricks → OBO → Genie One/Agent; respostas, fontes, follow-ups e visualizações como imagem; PDF/agendamento em cenários documentados | Opção externa documentada; instalação, consentimento e aceite no tenant pendentes |
+| **Apps + React ou React+BFF** | Caminho customizado com seis modelos, gráficos, marca, narrativa, tabela, SQL e HTML | Implementado; Apps validado com uma identidade e restrições; OAuth local e BFF externo ainda pendentes |
+| **Teams customizado** | Adaptive Card + deep link para a experiência customizada | Fase 1 implementada/testada localmente; mensagem real pendente |
+| **Teams Tab/dialog, Apps iframe e AI/BI embedding** | Experiências incorporadas ou AI/BI já publicado | Não implementados/validados; exigem incrementos e critérios próprios |
+| **HTML interativo** | Snapshot offline gerado pelo React | Implementado/testado por contratos; dados, CSP e pesquisa do resultado real confirmados após renderização manual no harness; abertura automática normal/offline do sistema ainda pendente |
+
+O **Databricks Genie app oficial no Teams** é a recomendação inicial quando o requisito é apenas Q&A governado no Teams, pois elimina o bot e o BFF próprios para esse recorte. Ele não substitui o MVP quando são necessários escolha de layout, marca, React customizado ou HTML interativo. O app oficial usa OBO, aplica permissões Unity Catalog, permite fixar um Agent e registra a origem `teams` na auditoria. A instalação pelo marketplace e os consentimentos são ações de administradores; e-mails Microsoft/Databricks devem coincidir e a rota pelo serviço central em East US 2 precisa de revisão de segurança.
+
+A matriz completa de prós, contras, decisão por ambiente e testes está em `docs/ENTREGA-E-TEAMS.md`, seções 1 e 9. Nenhuma modalidade externa é declarada validada apenas por estar documentada.
 
 ## 5. Sequência funcional
 
@@ -829,21 +852,42 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 - Timeout, 401, 403, 429, erro SQL e resultado vazio apresentam falhas compreensíveis.
 - Resultado externo, truncado e sem gráfico têm comportamento explicitamente comunicado.
 
+### Aceite comparativo das modalidades de entrega
+
+O aceite deve usar as mesmas quatro perguntas Bakehouse, registrar fontes/SQL/números quando disponíveis e separar evidência funcional de compatibilidade de canal. A matriz obrigatória cobre:
+
+1. Genie One oficial em cada superfície disponível;
+2. Databricks Genie app oficial no Teams, com OBO, Agent fixado, visualização e auditoria;
+3. React+BFF local e externo;
+4. Databricks Apps + React;
+5. HTML offline do resultado atual;
+6. Teams customizado com cartão + link;
+7. Teams Tab/dialog React;
+8. Databricks Apps em iframe;
+9. AI/BI publicado/incorporado.
+
+Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **reprovada**, **pendente** ou **bloqueada por dependência**. Itens não implementados não podem ser aprovados por testes de contrato de outra modalidade. A execução detalhada e os critérios específicos estão em `docs/ENTREGA-E-TEAMS.md`, seção 9.
+
 ## 19. Limitações e riscos conhecidos
 
 | Limitação/risco | Consequência | Ação futura |
 |---|---|---|
-| Cobertura real limitada | Somente um workspace, uma identidade e uma pergunta foram validados | Testar outras perguntas, identidades, permissões e falhas. |
+| Cobertura real limitada | Um workspace e uma identidade foram validados com quatro perguntas; governança multiusuário e falhas reais continuam pendentes | Corrigir as restrições registradas e testar segunda identidade, permissões e falhas. |
+| Seleção automática de medidas/KPIs | IDs podem virar série/KPI e o primeiro valor pode parecer total geral | Excluir identificadores das medidas, rotular corretamente e repetir os quatro casos reais. |
+| Eixo e séries temporais | Linha pode repetir um único ano para produtos distintos, sem evolução interpretável | Compor ano + trimestre, separar a dimensão em séries e usar barras quando houver um único período. |
 | `MemoryStore` | Sessões somem ao reiniciar; não escala em réplicas | Adotar store externo protegido. |
 | Links externos não incorporados | Alguns resultados ficam sem linhas/gráficos | Baixar no BFF com allowlist, limites e autorização. |
 | Recomendação por palavras-chave | Pode sugerir narrativa inadequada | Manter escolha humana; melhorar ranking com testes. |
 | Heurísticas Genie limitadas | Nem todos os 14 tipos são gerados automaticamente | Evoluir adaptador por intenção e schema. |
 | Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
+| Abertura automática do HTML real no harness | O blob permaneceu carregando até execução manual dos scripts incorporados; a causa não foi isolada | Abrir o arquivo em navegador comum e sem rede, revisar console e repetir filtros antes de aprovar completamente. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
 | Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
 | Outros deploys do Apps não executados | Runtimes e autorizações podem variar entre workspaces | Repetir o aceite controlado em cada workspace; o host sem protocolo do runtime já é normalizado e testado. |
-| Teams não validado no tenant | Manifesto/registro/clientes podem exigir ajustes | Executar `teams:setup` em tenant de teste e checklist de mensagem real. |
+| Teams customizado não validado no tenant | Manifesto/registro/clientes podem exigir ajustes | Executar `teams:setup` em tenant de teste e checklist de mensagem real. |
+| Genie oficial no Teams ainda não aceito | Disponibilidade documentada não comprova consentimento, roteamento, rede ou resposta no workspace | Instalar em ambiente de teste com administradores; validar OBO, Agent, imagens, auditoria, segurança e segunda identidade. |
+| Cobertura heterogênea de canais | Testes de React/HTML não comprovam Genie One, Teams oficial, Tabs, iframe ou AI/BI | Manter a matriz por modalidade com estados e evidências independentes. |
 | Bot sem vínculo Databricks | Não pode gerar dados reais por conta própria | Manter cartão + link; fase 2 exige OAuth e store persistentes. |
 | Porta local alternada | Redirect OAuth cadastrado pode não corresponder | Cadastrar nova URL ou liberar porta original. |
 | CLI Teams externo | Versões podem introduzir advisories | Revisar segurança antes da instalação separada; não ocultar com overrides. |
@@ -902,6 +946,9 @@ Consultar a versão vigente antes de mudar a integração:
 - Genie Conversation API: https://docs.databricks.com/api/genie/v1/conversation
 - Guia Genie Agents/Conversation API: https://docs.databricks.com/aws/en/genie-agents/conversation-api
 - Configuração de Genie Agents/Spaces: https://docs.databricks.com/aws/en/genie-agents/set-up
+- Genie One e superfícies oficiais: https://docs.databricks.com/aws/en/genie-one/
+- Databricks Genie app oficial no Microsoft Teams: https://docs.databricks.com/aws/en/integrations/msft-teams
+- Visão geral das integrações Microsoft + Genie: https://docs.databricks.com/aws/en/integrations/msft-genie
 - OAuth user-to-machine e PKCE: https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m
 - Custom OAuth App Integration API: https://docs.databricks.com/api/o-auth/v1/custom-app-integration
 - Habilitação por UI e App connections: https://docs.databricks.com/aws/en/integrations/enable-disable-oauth
@@ -952,7 +999,8 @@ Este incremento está completo quando:
 - A exportação HTML funciona offline e com controles de segurança.
 - A seleção de porta local tem testes reais de ocupação e preserva a porta do Apps.
 - O Teams fase 1 tem cartão, deep link, manifesto, pacote e endpoint JWT testados; o aceite no tenant permanece explícito como pendente.
+- A especificação contém a matriz de escolha por ambiente, prós/contras do Genie oficial e plano de teste de todas as modalidades, sem declarar canais pendentes como aprovados.
 - Testes, lint, build, auditoria e validações visuais/produção passam.
-- O estado da conexão real continua descrito como pendente até existir evidência.
+- O estado de cada conexão/canal reflete sua evidência; modalidades sem aceite permanecem pendentes ou bloqueadas.
 
 Isso não significa prontidão irrestrita para produção nem conclusão da validação Databricks real.
