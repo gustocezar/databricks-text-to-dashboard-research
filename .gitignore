@@ -1,4 +1,5 @@
 .visual/
+/artifacts/
 readmes/
 node_modules/
 dist/

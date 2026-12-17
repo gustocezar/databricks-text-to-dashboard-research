@@ -40,6 +40,143 @@ export class GenieError extends Error {
 
 const numericTypes = new Set(['BYTE', 'SHORT', 'INT', 'LONG', 'FLOAT', 'DOUBLE', 'DECIMAL'])
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const normalizedName = (name: string) => name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
+const isNumericColumn = (column: ResultColumn) => numericTypes.has(column.type_name || '')
+const isIdentifier = (column: ResultColumn) => {
+  const name = normalizedName(column.name)
+  return /(^|_)(id|codigo|code|key|sk|pk|fk)($|_)/.test(name) || /(id|codigo|code)$/.test(name)
+}
+const isTimePart = (column: ResultColumn) => {
+  const name = normalizedName(column.name)
+  return /(^|_)(data|date|dia|day|mes|month|ano|year|periodo|period|trimestre|quarter|semana|week)($|_)/.test(name)
+    || /fiscal(year|quarter|month|week|day)$/.test(name)
+}
+const isRankingColumn = (column: ResultColumn) => /(^|_)(rank|ranking|rnk|row_number|ordem|position|posicao)($|_)/.test(normalizedName(column.name))
+const isMeasure = (column: ResultColumn) => isNumericColumn(column) && !isIdentifier(column) && !isTimePart(column) && !isRankingColumn(column)
+const isAdditiveMeasure = (column: ResultColumn) => !/(^|_)(avg|average|mean|media|rate|taxa|percent|pct|percentual|ratio|margem|margin|rank|ranking|score|share|min|max|median|mediana|preco|price|unitario|cumulative|acumulado|running)($|_)/.test(normalizedName(column.name))
+const timeRole = (column: ResultColumn) => {
+  const name = normalizedName(column.name)
+  if (/(ano|year)($|_)/.test(name) || /fiscalyear$/.test(name)) return 1
+  if (/(trimestre|quarter)($|_)/.test(name) || /fiscalquarter$/.test(name)) return 2
+  if (/(mes|month)($|_)/.test(name) || /fiscalmonth$/.test(name)) return 3
+  if (/(semana|week)($|_)/.test(name) || /fiscalweek$/.test(name)) return 4
+  return 5
+}
+
+function compareTemporalCells(left: Cell, right: Cell) {
+  if (left === null) return 1
+  if (right === null) return -1
+  const numericLeft = typeof left === 'number' ? left : Number(left)
+  const numericRight = typeof right === 'number' ? right : Number(right)
+  if (Number.isFinite(numericLeft) && Number.isFinite(numericRight)) return numericLeft - numericRight
+  const leftText = String(left)
+  const rightText = String(right)
+  const quarterLeft = /q([1-4])/i.exec(leftText)
+  const quarterRight = /q([1-4])/i.exec(rightText)
+  if (quarterLeft && quarterRight) return Number(quarterLeft[1]) - Number(quarterRight[1])
+  const dateLeft = Date.parse(leftText)
+  const dateRight = Date.parse(rightText)
+  if (Number.isFinite(dateLeft) && Number.isFinite(dateRight)) return dateLeft - dateRight
+  return leftText.localeCompare(rightText, 'pt-BR', { numeric: true })
+}
+
+function temporalLabel(column: ResultColumn, value: Cell) {
+  const text = String(value ?? '—')
+  return timeRole(column) === 1 ? (/^\d{4}/.exec(text)?.[0] || text) : text
+}
+
+function uniqueField(columns: ResultColumn[], base: string) {
+  let name = base
+  let suffix = 2
+  while (columns.some((column) => column.name === name)) name = `${base}_${suffix++}`
+  return name
+}
+
+function sortRowsForRanking(columns: ResultColumn[], rows: Cell[][], queryText: string) {
+  if (!/\bmaior\b|\bmaiores\b|top\s*\d*|ranking|melhores?|highest|leading/i.test(queryText)) return rows
+  const measure = columns.find(isMeasure)
+  if (!measure) return rows
+  const index = columns.indexOf(measure)
+  return [...rows].sort((left, right) => {
+    const a = left[index]
+    const b = right[index]
+    if (a === null) return 1
+    if (b === null) return -1
+    return Number(b) - Number(a)
+  })
+}
+
+function chartFromResult(id: string, title: string, queryText: string, modelId: ModelId, columns: ResultColumn[], rows: Cell[][]): ChartSpec | null {
+  if (!rows.length || !columns.length) return null
+  const measures = columns.filter(isMeasure)
+  if (!measures.length) return null
+  const dimensions = columns.filter((column) => !isMeasure(column))
+  const temporal = dimensions.filter(isTemporal).sort((a, b) => timeRole(a) - timeRole(b))
+  const categorical = dimensions.filter((column) => !isTemporal(column) && !isIdentifier(column))
+  const labelDimensions = categorical.length ? categorical : dimensions.filter((column) => !isTemporal(column))
+  const chartColumns = [...columns]
+  let chartRows = rows.map((row) => [...row])
+  let note: string | undefined
+
+  const categoryField = () => {
+    if (!labelDimensions.length) return undefined
+    if (labelDimensions.length === 1) return labelDimensions[0].name
+    const name = uniqueField(chartColumns, labelDimensions.map((column) => column.name).join(' · '))
+    const indexes = labelDimensions.map((column) => columns.indexOf(column))
+    chartRows = chartRows.map((row) => [...row, indexes.map((index) => row[index]).filter((value) => value !== null && value !== '').join(' · ') || '—'])
+    chartColumns.push({ name, type_name: 'STRING' })
+    return name
+  }
+
+  if (temporal.length) {
+    let periodField = temporal[0].name
+    if (temporal.length > 1) {
+      periodField = uniqueField(chartColumns, 'periodo')
+      const displayTemporal = temporal.some((column) => timeRole(column) === 1) && temporal.some((column) => timeRole(column) === 2)
+        ? [...temporal].sort((a, b) => timeRole(b) - timeRole(a))
+        : temporal
+      const indexes = displayTemporal.map((column) => columns.indexOf(column))
+      chartRows = chartRows.map((row) => [...row, indexes.map((index, position) => temporalLabel(displayTemporal[position], row[index])).join('/')])
+      chartColumns.push({ name: periodField, type_name: 'STRING' })
+    }
+    const timeIndexes = temporal.map((column) => columns.indexOf(column))
+    chartRows.sort((left, right) => {
+      for (const index of timeIndexes) {
+        const comparison = compareTemporalCells(left[index], right[index])
+        if (comparison) return comparison
+      }
+      return 0
+    })
+    const periodIndex = chartColumns.findIndex((column) => column.name === periodField)
+    const periods = [...new Set(chartRows.map((row) => String(row[periodIndex] ?? '—')))]
+    const seriesField = periods.length > 1 ? categoryField() : undefined
+    const xField = periods.length > 1 ? periodField : categoryField() || periodField
+    const kind: ChartSpec['kind'] = periods.length <= 1 ? (modelId === 'comercial' && categoryField() ? 'bar-horizontal' : 'bar') : modelId === 'operacional' ? 'area' : 'line'
+    note = periods.length <= 1
+      ? `Período único: ${periods[0] || '—'}. Barras comparam as categorias; não representam evolução temporal.`
+      : seriesField ? `Período no eixo horizontal; cada série representa ${labelDimensions.map((column) => column.name).join(' · ')}.` : 'Período no eixo horizontal.'
+    return { id, title, kind, columns: chartColumns.map((column) => column.name), rows: chartRows, xField, yFields: [measures[0].name], seriesField, note }
+  }
+
+  const x = categoryField()
+  const yFields = measures.slice(0, 2).map((column) => column.name)
+  if (!x && measures.length >= 2) {
+    return { id, title, kind: 'scatter', columns: chartColumns.map((column) => column.name), rows: chartRows, xField: measures[0].name, yFields: [measures[1].name] }
+  }
+  if (!x) return null
+  let kind: ChartSpec['kind'] = 'bar'
+  if (/composi|distribui|participa|mix/i.test(queryText) && rows.length <= 8) kind = 'donut'
+  else if ((modelId === 'comercial' || modelId === 'analitico') && measures.length >= 2 && rows.length >= 6) kind = 'scatter'
+  else if (modelId === 'comercial') kind = 'bar-horizontal'
+  if (kind === 'scatter') {
+    return { id, title, kind, columns: chartColumns.map((column) => column.name), rows: chartRows, xField: measures[0].name, yFields: [measures[1].name] }
+  }
+  return { id, title, kind, columns: chartColumns.map((column) => column.name), rows: chartRows, xField: x, yFields, note }
+}
+
+function isTemporal(column: ResultColumn) {
+  return isTimePart(column) || /DATE|TIMESTAMP/i.test(column.type_name || column.type_text || '')
+}
 
 async function genieRequest<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${config.databricksHost}${path}`, {
@@ -63,39 +200,10 @@ function messageError(message: GenieMessage) {
 
 function normalizeRows(columns: ResultColumn[], rows: Cell[][]) {
   return rows.map((row) => row.map((value, index) => {
-    if (value === null || !numericTypes.has(columns[index]?.type_name || '')) return value
+    if (value === null || !isNumericColumn(columns[index])) return value
     const number = Number(value)
     return Number.isFinite(number) ? number : value
   }))
-}
-
-function isTemporal(column?: ResultColumn) {
-  if (!column) return false
-  return /DATE|TIMESTAMP/i.test(column.type_name || column.type_text || '') || /(^|_)(data|date|dia|mes|mês|ano|periodo|período)($|_)/i.test(column.name)
-}
-
-function chartFromResult(id: string, title: string, queryText: string, modelId: ModelId, columns: ResultColumn[], rows: Cell[][]): ChartSpec | null {
-  if (!rows.length || !columns.length) return null
-  const numeric = columns.filter((column) => numericTypes.has(column.type_name || ''))
-  if (!numeric.length) return null
-  const dimensions = columns.filter((column) => !numericTypes.has(column.type_name || ''))
-  const temporal = dimensions.find(isTemporal)
-  const x = temporal || dimensions[0]
-  const yFields = numeric.slice(0, 2).map((column) => column.name)
-  let kind: ChartSpec['kind'] = 'bar'
-  if (!x && numeric.length >= 2) {
-    kind = 'scatter'
-    return { id, title, kind, columns: columns.map((column) => column.name), rows, xField: numeric[0].name, yFields: [numeric[1].name] }
-  }
-  if (!x) return null
-  if (temporal) kind = modelId === 'operacional' ? 'area' : 'line'
-  else if (/composi|distribui|participa|mix/i.test(queryText) && rows.length <= 8) kind = 'donut'
-  else if ((modelId === 'comercial' || modelId === 'analitico') && numeric.length >= 2 && rows.length >= 6) kind = 'scatter'
-  else if (modelId === 'comercial') kind = 'bar-horizontal'
-  if (kind === 'scatter') {
-    return { id, title, kind, columns: columns.map((column) => column.name), rows, xField: numeric[0].name, yFields: [numeric[1].name] }
-  }
-  return { id, title, kind, columns: columns.map((column) => column.name), rows, xField: x.name, yFields }
 }
 
 export async function askGenie(question: string, modelId: ModelId, token: string, conversationId?: string): Promise<DashboardSpec> {
@@ -141,18 +249,34 @@ export async function askGenie(question: string, modelId: ModelId, token: string
     const rawRows = statement?.result?.data_array || []
     if (!rawRows.length && statement?.result?.external_links?.length) externalLinksOnly = true
     const truncated = Boolean(statement?.manifest?.truncated) || rawRows.length > config.maxResultRows
-    const rows = normalizeRows(columns, rawRows.slice(0, config.maxResultRows))
+    const normalizedRows = normalizeRows(columns, rawRows.slice(0, config.maxResultRows))
+    const rows = sortRowsForRanking(columns, normalizedRows, `${question} ${title} ${attachment.query?.description || ''}`)
     tableResults.push({ columns, rows, truncated, totalRows: statement?.manifest?.total_row_count || rawRows.length })
     const chart = chartFromResult(`query-${index + 1}`, title, `${title} ${attachment.query?.description || ''}`, modelId, columns, rows)
     if (chart) charts.push(chart)
   }
 
   const first = tableResults[0]
-  const numericColumns = (first?.columns || []).filter((column) => numericTypes.has(column.type_name || ''))
-  const kpis = numericColumns.slice(0, 4).map((column) => {
+  const measureColumns = (first?.columns || []).filter(isMeasure)
+  const kpis = measureColumns.slice(0, 4).map((column) => {
     const index = first!.columns.indexOf(column)
-    const value = first!.rows[0]?.[index]
-    return { label: column.name.replaceAll('_', ' '), value: typeof value === 'number' ? value : String(value ?? '—') }
+    const label = column.name.replaceAll('_', ' ')
+    const firstValue = first!.rows[0]?.[index]
+    const values = first!.rows.map((row) => row[index]).filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
+    if (!first!.rows.length) return { label, value: '—', delta: 'Nenhuma linha retornada' }
+    if (first!.rows.length === 1) return { label, value: typeof firstValue === 'number' ? firstValue : String(firstValue ?? '—'), delta: '1 linha retornada' }
+    if (isAdditiveMeasure(column) && values.length) {
+      return {
+        label: `Soma de ${label}`,
+        value: values.reduce((total, value) => total + value, 0),
+        delta: first!.truncated ? `Soma de ${values.length} valores incorporados; resultado truncado` : `Soma de ${values.length} valores em ${first!.rows.length} linhas retornadas`,
+      }
+    }
+    return {
+      label: `${label} · primeira linha`,
+      value: typeof firstValue === 'number' ? firstValue : String(firstValue ?? '—'),
+      delta: 'Valor não agregado; consulte a tabela',
+    }
   })
   const narrativeParts = attachments.map((attachment) => attachment.text?.content).filter((content): content is string => Boolean(content))
   const suggestedQuestions = [...new Set(attachments.flatMap((attachment) => attachment.suggested_questions?.questions || []))].slice(0, 4)

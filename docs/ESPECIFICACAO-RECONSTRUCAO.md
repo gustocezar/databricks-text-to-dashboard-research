@@ -1,8 +1,11 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.5
-**Data de referência:** 16 de dezembro de 2026  
-**Aplicativo:** `app/`, versão `0.1.0`  
+**Versão do documento:** 1.6
+
+**Data de referência:** 17 de dezembro de 2026
+
+**Aplicativo:** `app/`, versão `0.2.0` — MVP controlado
+
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
 
 ## 1. Como usar este documento
@@ -68,6 +71,8 @@ A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenci
 - Perguntas iniciais configuráveis, com quatro sugestões genéricas ou JSON de três a cinco perguntas por Genie Space.
 - Personalização de marca no React e no HTML: nome, logo rasterizado incorporado, quatro cores de interface, seis cores de gráficos e diretrizes em texto.
 - Marca padrão pública por `BRAND_CONFIG`/`brand_config` e personalização manual por navegador em `localStorage`, com validação e restauração do padrão.
+- Normalização visual AF-01 a AF-04: IDs/rankings fora das medidas, ordenação de rankings, KPIs aditivos com soma do recorte, medidas não aditivas rotuladas como primeira linha, dimensões compostas, período ano + trimestre, `seriesField` e fallback de período único para barras.
+- Regressões específicas de apresentação Genie e teste automatizado de abertura do HTML no Chrome via DevTools, sem dependência adicional de automação.
 
 ### Validado em workspace real
 
@@ -79,8 +84,18 @@ A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenci
 - Aceite funcional classificado como **apto com restrições**: IDs entraram como medidas/KPIs, o KPI de receita representa a primeira linha e o gráfico trimestral não separa produtos nem compõe ano e trimestre no eixo. Detalhes e hashes das respostas em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 - Genie One web com Agent Bakehouse explícito respondeu à pergunta dos cinco produtos com os mesmos valores do Apps, fonte, SQL e visualização. O modo Auto escolheu outro domínio e foi cancelado; ele não foi aprovado.
 
+### Validado localmente na v0.2.0
+
+- AF-01 a AF-04 possuem cinco regressões dedicadas com Genie mockado, cobrindo IDs, rankings, KPIs, dimensões compostas, período e séries.
+- **56 testes executados e 56 aprovados** na regressão final; lint e build aprovados, com aviso conhecido do chunk `DashboardChart` de 708,05 kB; `npm audit` com **0 vulnerabilidades conhecidas**.
+- `scripts/validate-offline-chrome.mjs` abriu automaticamente um HTML sintético no Google Chrome headless, renderizou três canvas, pesquisou `1 de 5 linha(s) incorporadas`, aplicou/restaurou filtro e não observou requisições HTTP/HTTPS.
+- O cenário trimestral sintético com seis produtos em Q2/2024 soma **66.471** e usa `bar-horizontal`.
+
+Esses resultados são locais e sintéticos. Eles não alteram a classificação do deploy anterior nem aprovam o novo build no workspace.
+
 ### Implementado ou documentado, mas não validado em workspace/tenant real
 
+- Publicação da v0.2.0 no Databricks Apps, repetição das quatro perguntas reais e download/abertura automática do HTML de um novo resultado real.
 - Login OAuth em um workspace Databricks no modo local.
 - Renovação real de token.
 - Aplicação efetiva das permissões de duas identidades diferentes.
@@ -123,7 +138,9 @@ O aceite real cobriu um workspace, uma identidade e quatro perguntas controladas
 | MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
-| Aceite real | `docs/ACEITE-FUNCIONAL-GOVERNANCA.md` | Evidências das quatro perguntas Bakehouse, restrições visuais/semânticas e testes de governança ainda pendentes. |
+| Aceite real e local | `docs/ACEITE-FUNCIONAL-GOVERNANCA.md` | Evidências das quatro perguntas Bakehouse, restrições originais, correções locais v0.2.0 e governança pendente. |
+| Apresentação v0.2.0 | `apresentacoes/text-to-dashboard-v020/` | Fluxo, correções, evidências, demonstração visual, limites e próximos passos. |
+| Notas da versão | `CHANGELOG.md` | Mudanças, validações e pendências da v0.2.0 e baseline v0.1.0. |
 | Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup local ou Apps via CLI/agentes, login no navegador, Genie e confirmação de recursos. |
 | Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
 | Entrega e Teams | `docs/ENTREGA-E-TEAMS.md`, `app/teams/` | Modalidades de acesso, porta livre, bot externo, Adaptive Card, deep link, manifesto, ícones e limites da fase 1. |
@@ -227,7 +244,7 @@ A decisão de canal é separada da decisão de layout. O mesmo Genie Agent pode 
 | **Apps + React ou React+BFF** | Caminho customizado com seis modelos, gráficos, marca, narrativa, tabela, SQL e HTML | Implementado; Apps validado com uma identidade e restrições; OAuth local e BFF externo ainda pendentes |
 | **Teams customizado** | Adaptive Card + deep link para a experiência customizada | Fase 1 implementada/testada localmente; mensagem real pendente |
 | **Teams Tab/dialog, Apps iframe e AI/BI embedding** | Experiências incorporadas ou AI/BI já publicado | Não implementados/validados; exigem incrementos e critérios próprios |
-| **HTML interativo** | Snapshot offline gerado pelo React | Implementado/testado por contratos; dados, CSP e pesquisa do resultado real confirmados após renderização manual no harness; abertura automática normal/offline do sistema ainda pendente |
+| **HTML interativo** | Snapshot offline gerado pelo React | Implementado; contratos e HTML sintético v0.2.0 aprovados no Chrome offline com abertura automática, três gráficos, pesquisa, filtro e zero requisições HTTP/HTTPS; HTML de novo resultado real depende de deploy |
 
 O **Databricks Genie app oficial no Teams** é a recomendação inicial quando o requisito é apenas Q&A governado no Teams, pois elimina o bot e o BFF próprios para esse recorte. Ele não substitui o MVP quando são necessários escolha de layout, marca, React customizado ou HTML interativo. O app oficial usa OBO, aplica permissões Unity Catalog, permite fixar um Agent e registra a origem `teams` na auditoria. A instalação pelo marketplace e os consentimentos são ações de administradores; e-mails Microsoft/Databricks devem coincidir e a rota pelo serviço central em East US 2 precisa de revisão de segurança.
 
@@ -304,6 +321,7 @@ Verificações:
 npm test
 npm run lint
 npm run build
+npm run test:offline:chrome
 npm audit
 ```
 
@@ -367,6 +385,7 @@ app/
 │   ├── apps-auth.test.ts            Autorização Apps, ausência de persistência e Genie mockado
 │   ├── port.test.ts                 Porta ocupada real, HMR, Apps e origem local
 │   ├── teams.test.ts                Deep link e cartão; teams-integration.test.ts exige JWT
+│   ├── genie-presentation.test.ts    Regressões AF-01 a AF-04 para medidas, KPIs, rankings e séries
 │   └── offline-html.test.ts         Escape, CSP, licença e nome do arquivo
 ├── src/
 │   ├── pages/Home.tsx               Login, pergunta, guia e escolha de modelos
@@ -381,6 +400,7 @@ app/
 │   ├── lib/api.ts                   Cliente HTTP e tratamento de erros
 │   └── index.css                    Design responsivo da aplicação
 ├── scripts/build-offline-runtime.mjs Build IIFE autocontido do exportador
+├── scripts/validate-offline-chrome.mjs Abertura automática, gráficos, filtros, pesquisa e rede no Chrome
 ├── scripts/setup-databricks.mjs      Assistente guiado e modos Apps, OAuth local e HTML
 ├── scripts/setup-databricks.test.mjs Testes locais dos assistentes, sem chamadas reais
 ├── scripts/setup-teams.mjs         Assistente do bot via CLI oficial externo e confirmação CRIAR
@@ -414,6 +434,7 @@ export interface ChartSpec {
   rows: Cell[][]
   xField?: string
   yFields: string[]
+  seriesField?: string // dimensão usada para separar séries, ex.: produto
   note?: string
 }
 
@@ -682,29 +703,38 @@ Links externos assinados não são repassados nem baixados. Se houver resultado 
 - Até três attachments de query; a tabela e os KPIs usam o primeiro resultado.
 - A tabela React exibe no máximo 12 linhas; os gráficos usam o conjunto normalizado recebido.
 
-### Escolha de gráfico
+### Escolha de medidas, dimensões e rankings
 
-1. Sem linhas, colunas ou medidas numéricas: não criar gráfico.
-2. Identificar dimensões não numéricas e uma possível coluna temporal.
-3. Temporal é detectada por tipo `DATE`/`TIMESTAMP` ou nomes como `data`, `date`, `dia`, `mes`, `mês`, `ano`, `periodo`, `período`.
-4. Sem dimensão e com pelo menos duas medidas: `scatter`.
-5. Com tempo: `area` no modelo operacional; caso contrário, `line`.
-6. Texto de consulta com composição/distribuição/participação/mix e até oito linhas: `donut`.
+1. Uma medida precisa ser numérica e não pode ser identificador (`id`, `codigo`, `code`, `key`, `sk`, `pk`, `fk` e sufixos equivalentes), componente temporal ou coluna de ranking (`rank`, `rnk`, `row_number`, `ordem`, `position` etc.).
+2. Sem linhas, colunas ou medidas válidas, não criar gráfico. Um resultado somente com IDs permanece tabular e não inventa KPI.
+3. Dimensões categóricas múltiplas formam um campo composto com ` · `, preservando a distinção entre registros homônimos.
+4. Consultas com “maior”, “maiores”, “melhores”, “top”, “ranking”, “highest” ou “leading” são ordenadas de forma decrescente pela primeira medida válida no BFF. Isso complementa, mas não corrige, o SQL exibido.
+
+### Tempo, séries e demais gráficos
+
+1. Tempo é detectado por tipo `DATE`/`TIMESTAMP` ou nomes de data, ano, trimestre, mês, semana e equivalentes.
+2. Múltiplas partes temporais são compostas em `periodo`; ano + trimestre usa o formato `Qn/AAAA`.
+3. Com mais de um período, o eixo usa o período e `seriesField` separa a dimensão categórica; o modelo operacional usa `area`, os demais usam `line`.
+4. Com um único período e uma categoria, o eixo usa a categoria e o gráfico vira barras (`bar-horizontal` no comercial); `note` explica que não há evolução temporal.
+5. Sem tempo e sem dimensão, com pelo menos duas medidas: `scatter`.
+6. Texto com composição/distribuição/participação/mix e até oito linhas: `donut`.
 7. Comercial ou analítico com duas medidas e pelo menos seis linhas: `scatter`.
-8. Demais casos comerciais: `bar-horizontal`.
-9. Fallback geral: `bar`.
-10. Usar no máximo duas medidas como `yFields`.
+8. Demais casos comerciais: `bar-horizontal`; fallback geral: `bar`.
+9. Fora do ramo temporal, usar no máximo duas medidas como `yFields`; no temporal, usar a primeira medida e `seriesField` quando aplicável.
 
-### Demais campos
+### KPIs e demais campos
 
-- KPIs: primeiras quatro colunas numéricas do primeiro resultado, usando a primeira linha.
+- KPIs: até quatro medidas válidas do primeiro resultado, excluindo IDs, tempos e rankings.
+- Com uma linha: valor da linha e delta `1 linha retornada`.
+- Medida aditiva com múltiplas linhas: `Soma de <medida>`, soma dos valores finitos e delta com quantidade de linhas; se truncado, o delta informa que a soma cobre somente os valores incorporados.
+- Medida não aditiva — por exemplo média, taxa, percentual, margem, mediana, preço unitário ou acumulado — usa `<medida> · primeira linha` e delta `Valor não agregado; consulte a tabela`.
 - Narrativa: concatenação dos textos dos attachments; fallback explicando origem Genie.
 - SQL: título e query de cada attachment processado.
 - Sugestões: remover duplicatas e limitar a quatro.
 - Título: título da primeira query ou `Análise personalizada`.
 - Se não houver estrutura gráfica, a interface apresenta o resultado tabular.
 
-Essas heurísticas são intencionalmente simples e auditáveis; não garantem a melhor visualização para qualquer resultado.
+Essas heurísticas são intencionalmente simples e auditáveis; não garantem a melhor visualização para qualquer resultado, não inferem o calendário fiscal e não substituem a semântica de negócio. A soma de um recorte não deve ser interpretada como total da fonte quando houver truncamento ou filtros.
 
 ## 15. Exportação HTML interativa
 
@@ -804,7 +834,15 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 
 ### Testes automatizados atuais
 
-- Sessão anônima não revela configuração sensível e não gera/exporta.
+A suíte da v0.2.0 contém **56 testes**. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
+
+- IDs fora de medidas/KPIs, nome composto e ranking ordenado pela receita;
+- medida não aditiva rotulada como primeira linha, sem falso total;
+- trimestre + ano no eixo, `seriesField=product` e séries alinhadas;
+- período único convertido em barras, KPI de soma 66.471 e delta com seis linhas;
+- resultado somente com IDs sem KPI ou gráfico inventado.
+
+Além disso:- Sessão anônima não revela configuração sensível e não gera/exporta.
 - Sessões demo são independentes; logout de uma não encerra outra.
 - Origem cruzada é rejeitada.
 - Recomendação retorna três modelos e escolhe financeiro no caso de referência.
@@ -827,6 +865,19 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 - O cartão Teams codifica a pergunta, remove menção, rejeita HTTP externo e não declara geração concluída.
 - O manifesto usa GUIDs e HTTPS público, omite segredos e gera ZIP com somente manifesto/ícones.
 - `POST /api/messages` sem `Authorization` retorna 401 pelo Teams SDK enquanto `/api/health` continua 200.
+
+### Validação do HTML em navegador comum
+
+`npm run test:offline:chrome` usa o Google Chrome via DevTools Protocol, sem adicionar biblioteca de automação. O script gera um dashboard sintético comercial, grava o HTML em `artifacts/`, bloqueia DNS externo e verifica automaticamente:
+
+- `window.OfflineDashboard` e `.offline-shell` presentes sem execução manual de scripts;
+- título, três canvas e cinco linhas iniciais;
+- pesquisa `Leads` com `1 de 5 linha(s) incorporadas`;
+- filtro `Qualificados` aplicado ao gráfico e depois restaurado;
+- nenhuma requisição HTTP/HTTPS nem recurso externo;
+- captura PNG para revisão visual e encerramento do navegador/perfil temporário.
+
+A aprovação cobre o artefato sintético v0.2.0. O HTML do novo resultado real permanece pendente até o deploy e a repetição das quatro perguntas.
 
 ### Aceite funcional mínimo
 
@@ -872,16 +923,17 @@ Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **
 
 | Limitação/risco | Consequência | Ação futura |
 |---|---|---|
-| Cobertura real limitada | Um workspace e uma identidade foram validados com quatro perguntas; governança multiusuário e falhas reais continuam pendentes | Corrigir as restrições registradas e testar segunda identidade, permissões e falhas. |
-| Seleção automática de medidas/KPIs | IDs podem virar série/KPI e o primeiro valor pode parecer total geral | Excluir identificadores das medidas, rotular corretamente e repetir os quatro casos reais. |
-| Eixo e séries temporais | Linha pode repetir um único ano para produtos distintos, sem evolução interpretável | Compor ano + trimestre, separar a dimensão em séries e usar barras quando houver um único período. |
+| Cobertura real limitada | Um workspace e uma identidade foram validados com quatro perguntas; governança multiusuário e falhas reais continuam pendentes | Publicar a v0.2.0, repetir os quatro casos e testar segunda identidade, permissões e falhas. |
+| Correções visuais ainda não publicadas | O Apps anterior pode continuar apresentando IDs, KPIs ambíguos, rankings não ordenados e séries temporais inadequadas | Atualizar o deploy somente com autorização e repetir o aceite real; não confundir testes locais com aprovação no workspace. |
+| Seleção automática de medidas/KPIs | Heurísticas de nome podem classificar incorretamente novos schemas; soma do recorte não é necessariamente total da fonte | Revisar semântica, truncamento e SQL; ampliar regressões com casos reais. |
+| Eixo e séries temporais | Calendário fiscal e regras temporais fora das heurísticas podem continuar incorretos | Validar AF-06 e testar limites de ano, períodos ausentes e múltiplas categorias. |
 | `MemoryStore` | Sessões somem ao reiniciar; não escala em réplicas | Adotar store externo protegido. |
 | Links externos não incorporados | Alguns resultados ficam sem linhas/gráficos | Baixar no BFF com allowlist, limites e autorização. |
 | Recomendação por palavras-chave | Pode sugerir narrativa inadequada | Manter escolha humana; melhorar ranking com testes. |
 | Heurísticas Genie limitadas | Nem todos os 14 tipos são gerados automaticamente | Evoluir adaptador por intenção e schema. |
 | Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
-| Abertura automática do HTML real no harness | O blob permaneceu carregando até execução manual dos scripts incorporados; a causa não foi isolada | Abrir o arquivo em navegador comum e sem rede, revisar console e repetir filtros antes de aprovar completamente. |
+| Abertura do HTML real da versão anterior no harness | O blob antigo permaneceu carregando até execução manual; a v0.2.0 sintética abriu automaticamente no Chrome, mas isso não revalida o deploy anterior | Após publicar a v0.2.0, baixar um novo HTML real e repetir abertura, filtros e rede em navegador comum. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
 | Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
 | Outros deploys do Apps não executados | Runtimes e autorizações podem variar entre workspaces | Repetir o aceite controlado em cada workspace; o host sem protocolo do runtime já é normalizado e testado. |
@@ -939,6 +991,14 @@ Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **
 - Gerar manifesto e ZIP sem segredos; assistente com login, resumo e `CRIAR`.
 - **Verificação:** testes de porta/cartão/manifesto/401, pacote inspecionado e, separadamente, mensagem real no tenant.
 
+### Marco 8 — Normalização visual e release controlado v0.2.0
+
+- Excluir IDs/tempos/rankings das medidas, ordenar rankings e explicitar agregação dos KPIs.
+- Compor dimensões e períodos, adicionar `seriesField` e fallback de período único no React/HTML.
+- Adicionar regressões AF-01 a AF-04 e validação Chrome sem rede.
+- **Verificação local:** 56 testes, lint, build, HTML sintético automático, captura revisada, documentação e apresentação.
+- **Gate real pendente:** deploy autorizado, quatro perguntas repetidas e novo HTML real; não promover a produção sem segunda identidade e demais controles.
+
 ## 21. Referências oficiais
 
 Consultar a versão vigente antes de mudar a integração:
@@ -991,16 +1051,19 @@ Também foram considerados Genie App Builder, Genie Code e AI/BI. Capacidades, r
 
 ## 23. Definição de pronto para este incremento
 
-Este incremento está completo quando:
+A v0.2.0 é considerada um **MVP controlado documentado e validado localmente** quando:
 
-- A especificação e o playbook estão acessíveis no repositório.
-- O guia rápido aparece na interface.
-- O fluxo genérico tem teste automatizado.
-- A exportação HTML funciona offline e com controles de segurança.
-- A seleção de porta local tem testes reais de ocupação e preserva a porta do Apps.
-- O Teams fase 1 tem cartão, deep link, manifesto, pacote e endpoint JWT testados; o aceite no tenant permanece explícito como pendente.
-- A especificação contém a matriz de escolha por ambiente, prós/contras do Genie oficial e plano de teste de todas as modalidades, sem declarar canais pendentes como aprovados.
-- Testes, lint, build, auditoria e validações visuais/produção passam.
-- O estado de cada conexão/canal reflete sua evidência; modalidades sem aceite permanecem pendentes ou bloqueadas.
+- AF-01 a AF-04 têm implementação compartilhada e regressões específicas;
+- a suíte contém 56 testes aprovados, lint e build passam e a auditoria é executada;
+- o HTML sintético abre automaticamente no Chrome, com gráficos, filtros, pesquisa, ausência de rede e captura revisada;
+- especificação, playbook, aceite, README, changelog e apresentação distinguem evidência local, evidência real anterior e pendências;
+- o repositório publicado não contém segredos nem artefatos temporários de teste.
 
-Isso não significa prontidão irrestrita para produção nem conclusão da validação Databricks real.
+A liberação para nova validação real exige, separadamente:
+
+- autorização e deploy da v0.2.0 no Databricks Apps;
+- repetição das quatro perguntas reais e comparação dos resultados;
+- download e abertura automática do HTML do novo resultado real;
+- atualização do aceite sem apagar a rodada histórica.
+
+Isso não significa prontidão irrestrita para produção. Segunda identidade, acesso negado, erros reais, auditoria persistente, store externo, calendário fiscal e canais externos continuam com seus próprios gates.

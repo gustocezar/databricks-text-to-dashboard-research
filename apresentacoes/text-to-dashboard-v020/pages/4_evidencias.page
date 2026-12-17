@@ -1,0 +1,73 @@
+pageType: content
+background: {type: solid, color: "$paper"}
+notes: Evidências observadas localmente em 17 de dezembro de 2026. Não são métricas de desempenho nem aceite do workspace atualizado.
+elements:
+  - elementId: header
+    elementType: text
+    bounds: [52, 28, 500, 16]
+    content: {style: "$small", bold: true, letterSpacing: 1.1, wrap: false, text: "03 · EVIDÊNCIA LOCAL"}
+  - elementId: title
+    elementType: text
+    bounds: [52, 58, 850, 65]
+    content: {style: "$title", text: "A regressão cobre apresentação e exportação — não o novo deploy"}
+  - elementId: big-number
+    elementType: text
+    bounds: [52, 150, 260, 80]
+    content: {fontFamily: Arial, fontSize: 62, bold: true, color: "$green", wrap: false, text: "56 / 56"}
+  - elementId: big-label
+    elementType: text
+    bounds: [55, 235, 260, 44]
+    content: {fontFamily: Arial, fontSize: 17, bold: true, color: "$ink", text: "testes aprovados, incluindo cinco regressões AF-01 a AF-04"}
+  - elementId: scope
+    elementType: text
+    bounds: [55, 320, 255, 90]
+    content:
+      style: "$body"
+      color: "$muted"
+      text: |
+        <p><strong>Ambiente</strong></p><p style="margin-top:7px">Node.js local · Genie mockado · dados sintéticos</p><p style="margin-top:10px">17 de dezembro de 2026</p>
+  - elementId: divider
+    elementType: line
+    bounds: [356, 150, 1, 295]
+    viewBox: [1, 295]
+    points: "0,0 0,295"
+    curve: sharp
+    border: {width: 1, color: "$line"}
+  - elementId: e1-title
+    elementType: text
+    bounds: [397, 150, 500, 24]
+    content: {fontFamily: Arial, fontSize: 18, bold: true, color: "$green", wrap: false, text: "Chrome · abertura automática aprovada"}
+  - elementId: e1-body
+    elementType: text
+    bounds: [397, 181, 500, 52]
+    content: {style: "$body", text: "Três canvas renderizados; nenhum script executado manualmente; nenhuma requisição HTTP/HTTPS observada."}
+  - elementId: er1
+    elementType: shape
+    bounds: [397, 239, 500, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$line"}
+  - elementId: e2-title
+    elementType: text
+    bounds: [397, 258, 500, 24]
+    content: {fontFamily: Arial, fontSize: 18, bold: true, color: "$green", wrap: false, text: "Interações · pesquisa e filtro verificados"}
+  - elementId: e2-body
+    elementType: text
+    bounds: [397, 289, 500, 52]
+    content: {style: "$body", text: "Pesquisa “Leads”: 1 de 5 linhas. Filtro “Qualificados” aplicado ao gráfico e depois restaurado."}
+  - elementId: er2
+    elementType: shape
+    bounds: [397, 347, 500, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$line"}
+  - elementId: e3-title
+    elementType: text
+    bounds: [397, 366, 500, 24]
+    content: {fontFamily: Arial, fontSize: 18, bold: true, color: "$green", wrap: false, text: "Lint + build · aprovados na implementação"}
+  - elementId: e3-body
+    elementType: text
+    bounds: [397, 397, 500, 52]
+    content: {style: "$body", text: "O build mantém aviso conhecido: chunk DashboardChart de 708,05 kB. Não é falha funcional nem medida de performance."}
+  - elementId: footer
+    elementType: text
+    bounds: [52, 500, 856, 26]
+    content: {style: "$small", text: "Cenário sintético trimestral: 6 produtos · Q2/2024 · soma 66.471 · bar-horizontal.                                  04 / 07"}

@@ -1,0 +1,71 @@
+pageType: final
+background: {type: solid, color: "$green"}
+notes: Fechamento do release no Git. O próximo gate é explicitamente condicionado à autorização ATUALIZAR; produção fica fora da decisão atual.
+elements:
+  - elementId: eyebrow
+    elementType: text
+    bounds: [52, 35, 500, 17]
+    content: {fontFamily: Arial, fontSize: 10, bold: true, letterSpacing: 1.2, color: "#D9E4DD", wrap: false, text: "06 · DECISÃO DO RELEASE"}
+  - elementId: title
+    elementType: text
+    bounds: [52, 75, 780, 84]
+    content:
+      fontFamily: Arial
+      fontSize: 34
+      bold: true
+      lineHeight: 1.15
+      color: "$white"
+      text: |
+        <p>Fechar a v0.2.0 como MVP controlado.</p><p>Validar o Apps antes de ampliar o uso.</p>
+  - elementId: release-line
+    elementType: shape
+    bounds: [52, 182, 856, 1]
+    shapeName: rect
+    fill: {type: solid, color: "#87A197"}
+  - elementId: now-label
+    elementType: text
+    bounds: [52, 207, 200, 18]
+    content: {fontFamily: Arial, fontSize: 10, bold: true, letterSpacing: 1, color: "#D9E4DD", wrap: false, text: "AGORA · PUBLICADO NO GIT"}
+  - elementId: now
+    elementType: text
+    bounds: [52, 238, 365, 120]
+    content:
+      fontFamily: Arial
+      fontSize: 16
+      lineHeight: 1.4
+      color: "$white"
+      text: |
+        <p>✓ AF-01 a AF-04 + regressões</p><p>✓ HTML offline validado no Chrome</p><p>✓ Spec 1.6 + playbook + aceite</p><p>✓ README com fluxograma + changelog</p>
+  - elementId: next-label
+    elementType: text
+    bounds: [520, 207, 250, 18]
+    content: {fontFamily: Arial, fontSize: 10, bold: true, letterSpacing: 1, color: "#D9E4DD", wrap: false, text: "PRÓXIMO GATE · AUTORIZAÇÃO"}
+  - elementId: next
+    elementType: text
+    bounds: [520, 238, 388, 120]
+    content:
+      fontFamily: Arial
+      fontSize: 16
+      lineHeight: 1.4
+      color: "$white"
+      text: |
+        <p>1. Responder <strong>ATUALIZAR</strong></p><p>2. Publicar o build no Databricks Apps</p><p>3. Repetir as quatro perguntas reais</p><p>4. Baixar e validar o novo HTML real</p>
+  - elementId: decision-rule
+    elementType: shape
+    bounds: [52, 396, 856, 1]
+    shapeName: rect
+    fill: {type: solid, color: "#87A197"}
+  - elementId: decision
+    elementType: text
+    bounds: [52, 420, 856, 49]
+    content:
+      fontFamily: Arial
+      fontSize: 15
+      lineHeight: 1.35
+      color: "#D9E4DD"
+      text: |
+        <p><strong>Fora desta decisão:</strong> produção ampla, segunda identidade, acesso negado, auditoria persistente, store externo e aceite completo do Teams.</p>
+  - elementId: footer
+    elementType: text
+    bounds: [52, 505, 856, 14]
+    content: {fontFamily: Arial, fontSize: 10, color: "#D9E4DD", wrap: false, text: "Referências: docs/ESPECIFICACAO-RECONSTRUCAO.md · docs/ACEITE-FUNCIONAL-GOVERNANCA.md · CHANGELOG.md                 07 / 07"}

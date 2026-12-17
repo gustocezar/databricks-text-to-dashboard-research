@@ -50,6 +50,7 @@ export interface ChartSpec {
   rows: Cell[][]
   xField?: string
   yFields: string[]
+  seriesField?: string
   note?: string
 }
 

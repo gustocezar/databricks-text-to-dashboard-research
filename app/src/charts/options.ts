@@ -27,11 +27,19 @@ export function optionFor(chart: ChartSpec, brand: BrandConfig = DEFAULT_BRAND):
   const yValue = { ...xValue }
 
   if (['line', 'area', 'bar', 'bar-line'].includes(chart.kind)) {
+    const seriesIndex = chart.seriesField ? index(chart.seriesField) : -1
+    const seriesNames = seriesIndex >= 0 ? [...new Set(chart.rows.map((row) => String(row[seriesIndex] ?? '—')))] : []
+    const definitions = seriesNames.length
+      ? seriesNames.map((name) => ({ name, field: chart.yFields[0], yIndex: yIndexes[0], seriesName: name }))
+      : chart.yFields.map((field, index) => ({ name: field, field, yIndex: yIndexes[index], seriesName: undefined }))
     return { ...base, tooltip: { ...base.tooltip, trigger: 'axis' }, legend, grid, xAxis: xCategory, yAxis: chart.kind === 'bar-line' ? [yValue, { ...yValue, splitLine: { show: false } }] : yValue,
-      series: chart.yFields.map((field, seriesIndex) => ({
-        name: field, type: chart.kind === 'bar' || (chart.kind === 'bar-line' && seriesIndex === 0) ? 'bar' : 'line',
+      series: definitions.map(({ name, yIndex, seriesName }, seriesIndex) => ({
+        name, type: chart.kind === 'bar' || (chart.kind === 'bar-line' && seriesIndex === 0) ? 'bar' : 'line',
         yAxisIndex: chart.kind === 'bar-line' ? seriesIndex : 0,
-        data: chart.rows.map((row) => dataValue(row[yIndexes[seriesIndex]])), smooth: true, symbolSize: 7,
+        data: categories.map((category) => {
+          const row = chart.rows.find((candidate) => String(candidate[xIndex] ?? '') === category && (seriesName === undefined || String(candidate[index(chart.seriesField!)] ?? '—') === seriesName))
+          return row ? dataValue(row[yIndex]) : null
+        }), smooth: true, symbolSize: 7, connectNulls: false,
         lineStyle: { width: 3 }, areaStyle: chart.kind === 'area' ? { opacity: seriesIndex ? 0.07 : 0.15 } : undefined,
         barWidth: 28, itemStyle: { borderRadius: [5, 5, 0, 0] },
       })) as EChartsOption['series'] }

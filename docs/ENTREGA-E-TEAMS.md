@@ -297,6 +297,10 @@ Os problemas AF-01 a AF-06 do aceite atual devem permanecer visíveis na compara
 
 A primeira execução está registrada em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seção 8: baseline automatizado aprovado, um caso Genie One web aprovado com Agent explícito e HTML real parcialmente verificado. As demais modalidades mantêm suas dependências e pendências.
 
+No preflight posterior do Genie oficial no Teams, o workspace já estava com **Allowed collaboration platforms = Allow all**; não houve alteração de configuração. As respostas públicas estavam permitidas no workspace, mas o recorte autorizado continua limitado a DM.
+
+O primeiro login concluído usou uma conta **Personal** em `teams.live.com`, sem o catálogo **Apps** exigido pelo procedimento oficial e com e-mail diferente da identidade Databricks. O teste ficou bloqueado antes do vínculo OAuth/OBO: é necessário um tenant Microsoft 365 corporativo ou de estudante, instalação/consentimento pelo administrador e correspondência entre os e-mails Teams e Databricks. Não se deve contornar essa exigência com PAT ou identidade compartilhada.
+
 ### 9.3 Sequência segura de execução
 
 1. **Baseline automatizado:** testes, lint, build e auditoria do código atual.

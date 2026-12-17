@@ -76,6 +76,7 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }
       {dashboard.charts.length > 0 ? <div className="charts-grid">
         {dashboard.charts.map((chart) => <article className="chart-card" key={chart.id}>
           <div className="chart-title"><h3>{chart.title}</h3><span>{chart.kind}</span></div>
+          {chart.note && <p className="table-note">{chart.note}</p>}
           <Suspense fallback={<div className="chart-loading" role="status">Carregando visualização…</div>}><DashboardChart chart={chart} brand={brand} /></Suspense>
         </article>)}
       </div> : <div className="empty-chart"><TableProperties size={24} /><h3>Resultado tabular</h3><p>O Genie respondeu sem uma estrutura adequada para gráfico. Consulte a tabela abaixo.</p></div>}

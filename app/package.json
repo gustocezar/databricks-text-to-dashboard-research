@@ -1,7 +1,7 @@
 {
   "name": "databricks-text-to-dashboard",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "build:offline": "node scripts/build-offline-runtime.mjs",
@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "pretest": "npm run build:offline",
     "test": "node --import tsx --test server/*.test.ts scripts/*.test.mjs",
+    "test:offline:chrome": "npm run build:offline && node --import tsx scripts/validate-offline-chrome.mjs",
     "setup": "node scripts/setup-databricks.mjs",
     "setup:apps": "node scripts/setup-databricks.mjs --apps",
     "setup:local": "node scripts/setup-databricks.mjs --local",

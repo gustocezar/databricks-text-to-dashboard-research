@@ -85,11 +85,12 @@ Antes de usar os números em uma decisão, confira:
 1. **Título e pergunta:** representam o que você pediu?
 2. **Origem:** demonstração ou Databricks?
 3. **Data de geração:** os dados correspondem ao momento esperado?
-4. **Indicadores principais:** os valores fazem sentido?
-5. **Gráficos:** passe o mouse sobre os elementos para ver detalhes.
-6. **Leitura do resultado:** a explicação é coerente com os números?
+4. **Indicadores principais:** os valores fazem sentido? Verifique se o rótulo informa **soma das linhas retornadas** ou **primeira linha**. Uma soma vale somente para o recorte recebido, especialmente se houver aviso de truncamento; medidas como margem, taxa e média não são somadas automaticamente.
+5. **Gráficos:** passe o mouse sobre os elementos para ver detalhes. Em rankings com “maiores” ou “top”, confira se as barras estão ordenadas pela medida. IDs devem identificar registros, não aparecer como valores de negócio.
+6. **Períodos e categorias:** ano e trimestre devem aparecer juntos, como `Q2/2024`. Vários períodos podem ter uma série por produto ou região; quando houver apenas um período, o sistema usa barras por categoria em vez de uma linha sem evolução.
 7. **Tabela:** os valores conferem com os gráficos?
-8. **SQL gerado:** se você tiver apoio técnico, revise a consulta usada.
+8. **Leitura do resultado:** a explicação é coerente com os números?
+9. **SQL gerado:** se você tiver apoio técnico, revise a consulta usada.
 
 Para decisões críticas, valide os resultados com o responsável pelos dados. Uma resposta automática pode estar incompleta ou usar uma interpretação diferente da esperada.
 
@@ -363,21 +364,33 @@ Antes de compartilhar:
 - O guia técnico está em `app/README.md`; a especificação para reconstrução está em `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
 - A comparação de canais, prós/contras e o plano de testes estão em `docs/ENTREGA-E-TEAMS.md`.
 
-## 14. O que já foi validado com dados reais
+## 14. O que já foi validado
 
-Em 16 de dezembro de 2026, as quatro perguntas iniciais do Bakehouse foram executadas no Databricks Apps com uma identidade. Todas retornaram dados, SQL, narrativa, tabela e gráfico sem truncamento.
+### Dados reais — versão anterior
 
-O resultado foi classificado como **apto com restrições**, não como prontidão empresarial:
+Em 16 de dezembro de 2026, as quatro perguntas iniciais do Bakehouse foram executadas no Databricks Apps com uma identidade. Todas retornaram dados, SQL, narrativa, tabela e gráfico sem truncamento. O resultado foi classificado como **apto com restrições**, não como prontidão empresarial:
 
 - os números da tabela e da narrativa foram coerentes entre si;
 - em franquias e clientes, o identificador numérico também apareceu como medida do gráfico e como KPI;
 - no relatório trimestral, a linha usou somente o ano, sem separar os produtos em séries;
-- alguns KPIs mostraram o primeiro resultado, e não um total geral.
+- alguns KPIs mostraram o primeiro resultado, e não um total geral;
+- rankings baseados em CTE não tinham garantia de ordenação no `SELECT` final.
 
-Enquanto essas restrições não forem corrigidas, confira a tabela e o SQL antes de usar o gráfico em uma decisão. Os valores exatos, consultas e evidências estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+Os valores exatos, consultas e evidências estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+### Correções locais — v0.2.0
+
+Em 17 de dezembro de 2026, essas quatro limitações de apresentação foram corrigidas e testadas localmente com dados sintéticos:
+
+- IDs não são tratados como valores de negócio;
+- medidas aditivas mostram a soma do recorte recebido; medidas não aditivas informam que o valor é da primeira linha;
+- rankings são ordenados pela medida;
+- período completo e séries por categoria são usados quando há evolução; um único período vira barras por categoria.
+
+A suíte local aprovou **56 testes**, e o HTML sintético abriu automaticamente no Chrome, com três gráficos, pesquisa, filtro e nenhuma requisição externa. **Essas correções ainda precisam ser publicadas no Databricks Apps e testadas novamente com as quatro perguntas reais.** Até lá, continue conferindo tabela e SQL antes de usar o gráfico publicado em uma decisão.
 
 O teste com uma segunda identidade e um acesso negado controlado ainda está pendente. Portanto, o funcionamento com uma conta não deve ser interpretado como comprovação de governança para todos os usuários.
 
 No **Genie One oficial web**, a pergunta dos cinco produtos também foi concluída com os mesmos valores quando o Agent Bakehouse foi selecionado explicitamente. No modo Auto, outro domínio foi escolhido; por isso, confira sempre o Agent e a fonte antes de aceitar a resposta.
 
-O HTML real apresentou dados, CSP e pesquisa funcionais após renderização manual no navegador de teste, mas a abertura automática ficou pendente de validação em um navegador comum. O detalhamento está em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seção 8.
+O HTML real da versão anterior apresentou dados, CSP e pesquisa funcionais após renderização manual no navegador de teste. A abertura automática foi aprovada separadamente para o HTML sintético da v0.2.0; falta repetir download e abertura com um novo resultado real após o deploy. O detalhamento está em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 e 9.

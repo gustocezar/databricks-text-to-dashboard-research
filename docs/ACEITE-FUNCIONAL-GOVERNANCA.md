@@ -10,7 +10,9 @@
 
 **Identidade desta etapa:** usuário 1
 
-**Estado geral:** funcional apto com restrições; governança com segunda identidade pendente
+**Estado do aceite real de 16/12:** funcional apto com restrições; governança com segunda identidade pendente
+
+**Estado da v0.2.0 em 17/12:** AF-01 a AF-04 corrigidos e validados localmente com dados sintéticos; nova rodada real depende de deploy autorizado. Consulte a seção 9.
 
 ## 1. Objetivo e limites deste aceite
 
@@ -303,12 +305,22 @@ Esses resultados validam os contratos locais desta versão, não o comportamento
 - A CSP observada foi `default-src 'none'`, com scripts/estilos inline controlados, imagens/fontes somente `data:` e `connect-src 'none'`. `performance.getEntriesByType('resource')` retornou uma lista vazia após a renderização, sem recursos externos observados; isso não substitui um monitor completo de rede.
 - A pasta padrão de Downloads não respondeu à listagem/busca automatizada. A abertura pelo gerenciador de arquivos, o teste sem rede do sistema e uma nova verificação em navegador comum permanecem pendentes.
 
-### 8.4 Estado das demais modalidades
+### 8.4 Preflight do Databricks Genie app oficial no Teams
+
+- Em 16 de dezembro de 2026, o produto **Databricks Genie**, publicado por **Databricks Inc.**, foi localizado no Microsoft Marketplace em `WA200011036`, como gratuito e compatível com Teams e Microsoft 365 Copilot. A página informa envio de dados pela Internet e acesso a informações pessoais da mensagem ativa; o aceite dos termos e a política do fornecedor permanecem uma ação pessoal do usuário/administrador.
+- O usuário autorizou com `CRIAR` um recorte limitado a instalação em ambiente de teste, vínculo OAuth/OBO, Agent Bakehouse fixado e pergunta controlada em DM. Login Microsoft, consentimento administrativo e aceite dos termos não foram delegados ao agente.
+- No workspace `dbc-2fed9633-7fac.cloud.databricks.com`, foi confirmado em **Settings → Security → External access** que **Allowed collaboration platforms = Allow all**. Portanto, não foi necessário habilitar o Teams e nenhuma configuração do workspace foi alterada.
+- **Allow public messages in collaboration platforms** estava habilitado. Esse estado foi apenas observado; o primeiro teste continua restrito a DM e nenhum canal público/privado está autorizado neste recorte.
+- **Estado após o login:** a sessão foi autenticada em uma conta identificada pelo Teams como **Personal**, na superfície `teams.live.com`. A interface não apresentou o item **Apps** na barra lateral exigido pelo procedimento oficial, e a ação **Actions and apps** da conversa consigo mesma ofereceu somente formatação e opções de entrega; nenhuma DM do Databricks Genie foi localizada.
+- O e-mail dessa conta pessoal é diferente do e-mail do usuário Databricks. A documentação oficial exige correspondência para o vínculo OAuth/OBO; os endereços não são reproduzidos aqui por minimização de dados pessoais.
+- **Bloqueio atual:** é necessário usar uma conta Microsoft 365 corporativa ou de estudante em um tenant de teste, com o app instalado/autorizado pelo administrador e o mesmo e-mail da identidade Databricks. Instalação nesse tenant, consentimentos, vínculo de identidade e pergunta controlada permanecem pendentes; nenhum aplicativo foi instalado pelo agente.
+
+### 8.5 Estado das demais modalidades
 
 | Modalidade | Estado após esta execução | Limite/dependência |
 |---|---|---|
 | Genie One web | **Um caso aprovado com Agent explícito** | Demais perguntas, Auto, usuário 2 e outras superfícies pendentes |
-| Databricks Genie app oficial no Teams | **Pendente** | Instalação marketplace, consentimentos e configuração de administradores; não instalado |
+| Databricks Genie app oficial no Teams | **Bloqueado pelo ambiente Microsoft atual** | Workspace permite Teams; conta Personal não expõe o catálogo exigido e e-mail difere do Databricks; tenant Microsoft 365 e instalação/admin consent pendentes |
 | React+BFF local | Contratos aprovados | OAuth real ainda não validado |
 | React+BFF externo | Pendente | Hospedagem HTTPS e store persistente ausentes |
 | Databricks Apps + React | Apto com restrições, usuário 1 | AF-01 a AF-06 e governança multiusuário permanecem |
@@ -318,4 +330,42 @@ Esses resultados validam os contratos locais desta versão, não o comportamento
 | Databricks Apps iframe | Bloqueado para incorporação | CSP atual proíbe framing; aceite específico ausente |
 | AI/BI incorporado | Pendente/bloqueado por configuração | Dashboard publicado e implementação de teste ausentes |
 
-Nenhum aplicativo foi instalado, nenhuma configuração de tenant/workspace foi alterada e nenhum deploy foi realizado nesta execução complementar.
+O agente não instalou aplicativos, não alterou configurações de tenant/workspace e não realizou deploy nesta execução complementar.
+
+## 9. Validação local da v0.2.0 — 17 de dezembro de 2026
+
+Esta seção registra as correções posteriores ao aceite real. Ela **não substitui nem altera retroativamente** as evidências das seções 1 a 8. O app publicado no Databricks Apps não foi atualizado nesta etapa; portanto, AF-01 a AF-04 continuam pendentes de confirmação no ambiente real.
+
+### 9.1 Correções implementadas
+
+| Achado | Correção local | Evidência automatizada |
+|---|---|---|
+| AF-01 | IDs e colunas de ranking deixam de ser medidas e KPIs; dimensões múltiplas formam rótulos como `first_name · last_name` | Clientes com mesmo nome são distinguidos; `customerID` não aparece nos KPIs; resultado somente com IDs não inventa KPI/gráfico |
+| AF-02 | Medidas aditivas mostram soma e quantidade de linhas; medidas não aditivas identificam “primeira linha” e avisam que não houve agregação | Receita de referência soma corretamente; margem não é somada |
+| AF-03 | Ano + trimestre formam `Qn/AAAA`; múltiplos períodos usam `seriesField`; período único usa barras por categoria | Séries alinhadas por produto/período; seis produtos em Q2/2024 usam `bar-horizontal` |
+| AF-04 | Pedidos de maior/maiores/top/ranking são ordenados pela primeira medida válida no BFF | Ranking de clientes fica em ordem decrescente de receita, mesmo sem `ORDER BY` final no SQL |
+
+O contrato `ChartSpec` ganhou `seriesField?: string`. O React e o runtime offline consomem a mesma configuração, e o React passou a apresentar `chart.note`.
+
+### 9.2 Evidências locais
+
+- **56 testes executados e 56 aprovados**, incluindo cinco regressões de apresentação em `app/server/genie-presentation.test.ts`.
+- `npm run lint`: aprovado na regressão final, incluindo o novo script Chrome.
+- `npm run build`: aprovado, mantendo o aviso conhecido de chunk `DashboardChart` de 708,05 kB.
+- `npm audit`: **0 vulnerabilidades conhecidas** nas dependências instaladas nesta execução.
+- `node --import tsx scripts/validate-offline-chrome.mjs`: abertura automática aprovada no **Google Chrome headless**, três canvas renderizados, pesquisa retornando **1 de 5 linha(s) incorporadas**, filtro `Qualificados` aplicado/restaurado e nenhuma requisição HTTP/HTTPS observada.
+- O teste usa dados sintéticos e DNS externo bloqueado. O HTML e a captura são gerados em `artifacts/`, fora do Git; o navegador de teste é encerrado ao final.
+- No caso sintético que reproduz o resultado trimestral, seis produtos em Q2/2024 somam **66.471**, o KPI informa “Soma de 6 valores em 6 linhas retornadas” e o gráfico usa `bar-horizontal`.
+
+Essas evidências resolvem a pendência de abertura automática para o **HTML sintético da v0.2.0**. Elas não comprovam o HTML de um novo resultado real nem o comportamento do build ainda publicado.
+
+### 9.3 Gate para nova aprovação real
+
+1. Obter autorização explícita para atualizar o Databricks Apps.
+2. Publicar o build v0.2.0 sem alterar identidades, Genie, warehouse ou permissões.
+3. Repetir as quatro perguntas das seções 3.1 a 3.4 e comparar SQL, linhas e números.
+4. Confirmar que IDs não viram medidas/KPIs, rankings estão ordenados, KPIs indicam o recorte agregado e o trimestre aparece como barras por produto quando houver somente Q2/2024.
+5. Baixar e abrir automaticamente o HTML desse novo resultado real; repetir pesquisa, filtro e verificação de rede.
+6. Manter AF-05, AF-06, segunda identidade, acesso negado, erros reais, auditoria e store externo como itens separados.
+
+Até a conclusão desse gate, o estado correto é: **correções locais aprovadas; nova validação real pendente**.

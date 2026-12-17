@@ -11,7 +11,7 @@ Aplicativo local que transforma um pedido em texto livre em uma experiência de 
 
 Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLAYBOOK-USUARIO.md). Para reconstruir ou revisar a implementação, consulte a [especificação técnica completa](../docs/ESPECIFICACAO-RECONSTRUCAO.md). As modalidades de acesso, o fluxo e a configuração do Microsoft Teams estão em [Entrega e Teams](../docs/ENTREGA-E-TEAMS.md).
 
-> **Estado atual:** o fluxo de demonstração, os contratos da integração e o modo Databricks Apps estão implementados e testados. O deploy e uma pergunta real foram validados no workspace com o Genie Space `Bakehouse Sales Starter Space`; a consulta usou `samples.bakehouse.sales_transactions`. Ainda é necessário validar outras perguntas, uma segunda identidade e permissões diferentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
+> **Estado atual — v0.2.0, MVP controlado:** o deploy e quatro perguntas reais foram validados no Databricks Apps com uma identidade, no Genie Space `Bakehouse Sales Starter Space` e na tabela `samples.bakehouse.sales_transactions`. A rodada real foi classificada como **apta com restrições**. As correções locais AF-01 a AF-04 agora removem IDs das medidas, explicitam agregação dos KPIs, ordenam rankings e compõem períodos/séries; foram aprovadas em 56 testes e no Chrome offline com dados sintéticos. O app publicado ainda não recebeu essas correções: é necessário atualizar o deploy e repetir as quatro perguntas. Segunda identidade, permissões diferentes e erros reais continuam pendentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
 
 ## Perguntas iniciais configuráveis
 
@@ -37,6 +37,19 @@ Para definir uma marca padrão para todos os usuários de um deploy, configure `
 - **Explorador analítico:** heatmap de coortes, boxplot e treemap.
 - **Relatório financeiro:** waterfall, linha comparativa e rosca.
 - **Qualidade & governança:** radar, barras e combinação barras + linha.
+
+## Normalização de KPIs e gráficos na v0.2.0
+
+A apresentação de resultados Genie segue regras determinísticas e testadas:
+
+- colunas de ID e de ranking são preservadas na tabela, mas não entram em `yFields` ou KPIs;
+- pedidos com “maior”, “maiores”, “top” ou “ranking” são ordenados pela primeira medida válida;
+- medidas aditivas recebem KPI de **soma das linhas retornadas**, com a quantidade de linhas; margens, taxas, médias e outras medidas não aditivas mostram **primeira linha** e um aviso de valor não agregado;
+- múltiplas dimensões textuais formam um rótulo composto, como `first_name · last_name`;
+- ano e trimestre formam um período como `Q2/2024`; com vários períodos, `seriesField` separa produtos/regiões; com um único período, o gráfico usa barras por categoria;
+- `chart.note` explica decisões como o fallback para período único no React e no HTML.
+
+Essas regras melhoram legibilidade, não substituem revisão do SQL, do calendário fiscal nem da semântica das medidas. As correções foram validadas localmente com mocks e dados sintéticos; sua repetição no app publicado depende de novo deploy.
 
 ## Exportar HTML interativo
 
@@ -150,7 +163,7 @@ npm run setup:apps
 
 O assistente abre o navegador para login no workspace, permite escolher ou criar o Genie Agent e apresenta o resumo do app. O deploy só começa depois da confirmação `CRIAR`. O arquivo `databricks.yml`, em `resources.apps.config`, configura o comando de inicialização, as variáveis, o Genie Space e a autorização de usuário com escopo `genie`.
 
-Esse caminho não pede account ID, não chama APIs de conta e não cria OAuth App ou client secret próprio. Ao final, o assistente mostra a URL do Databricks App; o usuário abre a URL e autoriza `genie`. O deploy real continua pendente até ser executado na conta do usuário. As dependências exigidas no build e no start estão em `dependencies`, conforme a documentação do Apps, para também funcionar quando o ambiente omitir `devDependencies`.
+Esse caminho não pede account ID, não chama APIs de conta e não cria OAuth App ou client secret próprio. Ao final, o assistente mostra a URL do Databricks App; o usuário abre a URL e autoriza `genie`. O deploy e quatro perguntas reais foram validados na versão anterior com uma identidade e restrições documentadas. A publicação da v0.2.0 e a nova rodada real continuam pendentes de autorização. As dependências exigidas no build e no start estão em `dependencies`, conforme a documentação do Apps, para também funcionar quando o ambiente omitir `devDependencies`.
 
 Siga o [roteiro de simulação no Free Edition](../docs/SIMULACAO-FREE-EDITION.md).
 
@@ -232,20 +245,24 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test       # sessão, segurança, portas, Teams, modelos e normalização Genie
-npm run lint   # análise estática
-npm run build  # TypeScript + bundle de produção
-npm audit      # vulnerabilidades conhecidas das dependências
+npm test                    # 56 testes: sessão, segurança, Genie, Teams e apresentação
+npm run lint                # análise estática
+npm run build               # TypeScript + bundle de produção
+npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
+npm audit                   # vulnerabilidades conhecidas das dependências
 ```
+
+O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` ou `CHROME_BIN` com outro executável. Ele usa dados sintéticos, gera `artifacts/dashboard-offline-v020.html` e uma captura PNG, e encerra o navegador ao terminar. A pasta `artifacts/` fica fora do Git.
 
 ## Limitações conhecidas
 
-- A integração OAuth/Genie e a autorização por usuário no Databricks Apps ainda não foram exercitadas com um deploy e dados reais.
+- A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
+- As correções locais da v0.2.0 ainda não foram publicadas no Databricks Apps nem repetidas com as quatro perguntas reais.
 - As sessões usam o `MemoryStore` do Express. Isso é adequado ao MVP local, mas não a múltiplas réplicas ou reinícios sem perda de sessão; produção distribuída exige um armazenamento externo e protegido.
 - Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
-- Ainda não há exportação PDF, compartilhamento persistente ou histórico em banco. O deploy em Databricks Apps está implementado, mas não foi executado no workspace do usuário.
+- Ainda não há exportação PDF, compartilhamento persistente ou histórico em banco. O Databricks Apps foi implantado e exercitado na versão anterior; a atualização para v0.2.0 está pendente.
 - O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download.
 - O bundle dos gráficos é carregado sob demanda e permanece relativamente grande devido ao ECharts; o build informa um aviso de chunk acima de 500 kB.
 - Recomendações de modelos usam regras locais por palavras-chave. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
