@@ -513,3 +513,41 @@ Não houve overflow horizontal em 1440 px ou 375 px. O aceite não observou erro
 ### 12.6 Limites que permanecem
 
 A aquisição autônoma de valores exibidos no Power BI, consultas DAX ao modelo original e leitura do DataModel/VertiPaq continuam pendentes. A homologação numérica opera sobre evidências fornecidas e sua aprovação é limitada ao escopo dessas evidências. Não há histórico persistente em banco, conexão de dados na prévia React, avaliação DAX/Power Query, publicação AI/BI ou migração de RLS/OLS. O próximo aceite deve repetir o fluxo com um relatório real do trabalho e evidências obtidas do original e do destino no mesmo contexto de filtros, período, moeda e identidade.
+
+## 13. Publicação do laboratório Power BI no Databricks Apps — 17 de dezembro de 2026
+
+Esta seção registra o deploy posterior às validações locais das seções 11 e 12. Ela não altera retroativamente aqueles resultados nem transforma fixtures públicos e evidências sintéticas em homologação de um relatório empresarial.
+
+### 13.1 Deploy e configuração preservada
+
+- `databricks bundle validate`: **Validation OK**.
+- A validação do projeto pelo CLI concluiu geração de tipos, AST-grep, TypeScript e build. O CLI pulou os testes; a suíte local completa de **74 testes** já havia sido aprovada antes do deploy, junto com lint, build, Chrome offline e `npm audit`.
+- Foram enviados **26 arquivos** e nenhum foi removido. O inventário do bundle reportou **0 recursos criados, 0 alterados, 0 removidos e 1 inalterado**.
+- O app `text-to-dashboard` foi iniciado, o tráfego foi comutado com sucesso e o deploy terminou em `https://text-to-dashboard-7474652013054006.aws.databricksapps.com/`.
+- Permaneceram preservados o workspace, o Genie Space, o escopo de usuário `genie`, a marca padrão vazia e as quatro perguntas Bakehouse. Nenhum outro recurso de nuvem foi criado ou modificado nesta ação.
+
+### 13.2 Verificação individual publicada
+
+Com a identidade já autenticada no Apps, a interface apresentou as quatro perguntas Bakehouse e a opção **Importar Power BI**. O fixture público `BakehouseReport.pbit` foi enviado pela interface publicada e gerou:
+
+- baseline `5b1633268bcb97b8`;
+- **1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida, 5 relacionamentos e 0 papéis RLS**;
+- assessment com oito cartões, **3 indicadores, 2 big numbers, 6 partições e 6 fontes Databricks**;
+- estado inicial **Aguardando evidências**, como esperado para uma baseline sem pares de valores.
+
+A evidência sintética `evidence-corrected.json`, já utilizada no aceite local, foi importada no app publicado e produziu **Escopo homologado**. Isso confirma o funcionamento publicado da comparação e do estado da matriz somente para essa massa de teste. Os números não foram adquiridos do Power BI, de um DataModel ou de um destino conectado e **não comprovam homologação real de valores**.
+
+### 13.3 Verificação de lote publicada
+
+Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` foram enviados juntos pela interface do Apps. O inventário apresentou:
+
+- **2 baselines, 0 grupos de versões e 0 falhas**;
+- totais de **2 páginas, 22 visuais, 12 tabelas, 6 indicadores, 4 big numbers, 10 joins e 0 regras**;
+- baseline PBIT `5b1633268bcb97b8` e baseline PBIP `11a3d43a1cfbcad5`;
+- ambos os relatórios marcados como **Não carregados**, sem dados, corretamente.
+
+### 13.4 Conclusão e limites deste aceite
+
+O laboratório Power BI está **publicado e funcionalmente verificado no Databricks Apps** para upload individual, baseline/assessment, importação de evidências sintéticas e lote de dois fixtures públicos. A cobertura permanece limitada a um workspace, uma identidade e saídas estruturais.
+
+Continuam fora desta homologação: dados conectados, aquisição autônoma de valores do Power BI/DataModel, avaliação DAX/Power Query, publicação AI/BI, migração RLS/OLS, histórico persistente e aceite de um relatório empresarial real. Os fixtures e a evidência permanecem em `artifacts/`, fora do Git.

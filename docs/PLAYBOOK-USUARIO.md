@@ -453,10 +453,12 @@ No **Genie One oficial web**, a pergunta dos cinco produtos também foi concluí
 
 O detalhamento histórico e a nova rodada estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 a 10.
 
-### Laboratório Power BI — somente local
+### Laboratório Power BI — validação local e no Databricks Apps
 
 Os exemplos públicos PBIT e PBIP foram importados e navegados. A prévia React, os sete planos de destino e os downloads JSON/HTML foram verificados em desktop e celular. Os dois arquivos apresentaram 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos, sem dados incorporados. A especificação baixada confirmou `containsData=false`, e o blueprint bloqueia conexões externas.
 
 O aceite do assessment também verificou baseline/fingerprint, oito cartões de inventário e três indicadores. Uma divergência sintética de 100 × 50 foi diagnosticada e, depois da nova evidência, a matriz foi baixada como `approved-scope`, com três tentativas. O lote com três arquivos manteve duas fingerprints e um grupo de possíveis versões; a pasta PBIP válida gerou zero falhas e ignorou um arquivo auxiliar. Esses números de homologação são massa de teste, não valores extraídos do Power BI.
 
-Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências e o tratamento de lotes, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 e 12 do aceite.
+Em 17 de dezembro de 2026, o laboratório também foi publicado e verificado no Databricks Apps. O PBIT gerou a baseline `5b1633268bcb97b8`, começou em **Aguardando evidências** e passou a **Escopo homologado** depois da importação da mesma evidência sintética de teste. O lote com PBIT e PBIP gerou duas baselines e zero falhas, sem dados carregados. Isso confirma o funcionamento da interface publicada, não a homologação de números reais.
+
+Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências e o tratamento de lotes, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 a 13 do aceite.

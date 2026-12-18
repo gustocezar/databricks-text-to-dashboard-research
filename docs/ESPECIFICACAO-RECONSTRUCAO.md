@@ -1,10 +1,10 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.8
+**Versão do documento:** 1.9
 
 **Data de referência:** 17 de dezembro de 2026
 
-**Aplicativo:** `app/`, versão `0.2.0` + laboratório Power BI local não publicado — MVP controlado
+**Aplicativo:** `app/`, versão `0.2.0` + laboratório Power BI publicado e verificado no Databricks Apps — MVP controlado
 
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
 
@@ -102,7 +102,7 @@ Esses resultados locais e sintéticos foram complementados pela nova rodada real
 - Downloads JSON e HTML foram executados e inspecionados. O blueprint confirmou CSP `connect-src 'none'` e ausência de dados/DAX avaliado.
 - Aceite visual em 1440, 1024, 768 e 375 px sem overflow horizontal. Link online retornou a pendência explícita de OAuth Microsoft, sem simular acesso.
 - O aceite ampliado cobriu assessment com oito cartões, evidências numéricas sintéticas, divergência 100 × 50 diagnosticada, reconciliação em três tentativas e download da matriz homologada. Um lote com três arquivos preservou duas fingerprints e um grupo de versões; uma pasta PBIP válida gerou zero falhas e ignorou somente um auxiliar local.
-- Não houve deploy deste laboratório, PBIX do usuário, conexão Microsoft, aquisição autônoma de valores, dados conectados, conversão DAX ou publicação AI/BI. Evidências completas nas seções 11 e 12 do aceite.
+- Nesta etapa local, ainda não havia deploy do laboratório, PBIX do usuário, conexão Microsoft, aquisição autônoma de valores, dados conectados, conversão DAX ou publicação AI/BI. O deploy e a verificação posterior no Apps estão registrados abaixo e na seção 13 do aceite.
 
 ### Nova validação real da v0.2.0 no Databricks Apps
 
@@ -113,6 +113,15 @@ Esses resultados locais e sintéticos foram complementados pela nova rodada real
 - O trimestre de período único usou `bar-horizontal` por produto e exibiu nota explicando que Q2 não representa evolução temporal. A consulta nova não retornou ano, portanto não foi inventado um rótulo `Q2/2024`.
 - O HTML real desse resultado foi baixado e abriu automaticamente no Chrome headless: um canvas, seis linhas, pesquisa `1 de 6 linha(s) incorporadas`, filtro `Tokyo Tidbits` aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
 - AF-01 a AF-04 estão aprovados somente nesses quatro casos controlados. A narrativa do HTML apresentou marcadores Markdown `**` como texto, limitação cosmética registrada no aceite.
+
+### Publicação e verificação do laboratório Power BI no Databricks Apps
+
+- Bundle validado e incremento publicado no mesmo app em 17 de dezembro de 2026; 26 arquivos enviados, nenhum removido e recursos de nuvem preservados. O app iniciou e o tráfego foi comutado com sucesso.
+- Workspace, Genie Space, escopo `genie`, marca padrão e quatro sugestões Bakehouse permaneceram preservados.
+- O PBIT público importado pela interface publicada gerou baseline `5b1633268bcb97b8`, 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida, 5 relacionamentos e 0 papéis RLS; o assessment exibiu oito cartões, 3 indicadores, 2 big numbers, 6 partições e 6 fontes Databricks.
+- A matriz começou em **Aguardando evidências** e passou a **Escopo homologado** após a importação de evidência sintética. Isso valida o comportamento publicado da comparação, não valores reais adquiridos do Power BI ou de um destino.
+- O lote PBIT + PBIP produziu duas baselines (`5b1633268bcb97b8` e `11a3d43a1cfbcad5`), zero grupos de versões e zero falhas, sem dados carregados.
+- Evidências e limites completos estão na seção 13 do aceite. A cobertura não inclui segunda identidade, dados conectados, aquisição autônoma de valores, DAX/Power Query, publicação AI/BI, RLS/OLS ou histórico persistente.
 
 ### Implementado ou documentado, mas não validado em workspace/tenant real
 
@@ -125,7 +134,7 @@ Esses resultados locais e sintéticos foram complementados pela nova rodada real
 - Genie One oficial em desktop e mobile; no web, demais perguntas, usuário 2 e roteamento Auto continuam pendentes.
 - Compatibilidade de Databricks Apps/AI/BI incorporados em Teams ou iframes de terceiros.
 
-A cobertura real continua limitada a um workspace, uma identidade e quatro perguntas controladas. Ela não substitui testes com outras identidades, permissões, resultados vazios, acesso negado e timeouts. A coerência foi verificada entre pedido, SQL, dados, narrativa e especificação visual; não houve reconciliação independente por SQL fora do Genie.
+A cobertura real continua limitada a um workspace e uma identidade: quatro perguntas controladas no fluxo Genie e fixtures públicos no laboratório Power BI. Ela não substitui testes com outras identidades, permissões, resultados vazios, acesso negado e timeouts. A coerência foi verificada entre pedido, SQL, dados, narrativa e especificação visual; não houve reconciliação independente por SQL fora do Genie.
 
 ### Fora do escopo atual
 
@@ -1091,7 +1100,7 @@ Esses gates foram concluídos em 17 de dezembro de 2026 e estão registrados na 
 
 ## 24. Laboratório Power BI → análise → reconstrução
 
-Esta seção descreve o incremento local posterior à v0.2.0. Ele não estava no build validado no Databricks Apps e não deve herdar os aceites Genie/HTML anteriores. A pesquisa, os projetos reutilizáveis, as referências e a matriz detalhada estão em `docs/POWERBI-PARA-DATABRICKS.md`.
+Esta seção descreve o incremento posterior à v0.2.0, inicialmente validado localmente e depois publicado e verificado no Databricks Apps em 17 de dezembro de 2026. Os aceites Genie/HTML anteriores não são evidência de equivalência Power BI; o laboratório possui cobertura e limites próprios. A pesquisa, os projetos reutilizáveis, as referências e a matriz detalhada estão em `docs/POWERBI-PARA-DATABRICKS.md`.
 
 ### 24.1 Objetivo e fronteira
 
@@ -1219,5 +1228,7 @@ Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` fora
 A regressão atual executou **74 testes aprovados**, lint e build; os testes Power BI cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, RLS, DAX, linhagem, ZIP inválido, autenticação, link pendente, blueprint, escape, baseline determinística, cobertura e valores, diagnóstico de divergências, correção em ciclos e planejamento/falhas de lotes e pastas.
 
 O aceite visual real no app local cobriu upload PBIT e PBIP, páginas/visuais, cobertura, sete destinos, modelo/linhagem, downloads JSON/HTML, link online pendente e viewports 1440/1024/768/375 sem overflow. Os downloads foram inspecionados: `containsData=false`, sete targets e CSP `connect-src 'none'`. O aceite ampliado também cobriu assessment com oito cartões, evidências sintéticas, divergência 100 × 50 diagnosticada, reconciliação em três tentativas, matriz `approved-scope`, lote com duas fingerprints e pasta PBIP sem falhas. Evidências e capturas ficam em `artifacts/acceptance/`, fora do Git, e estão resumidas nas seções 11 e 12 do aceite.
+
+Depois do deploy de 17 de dezembro de 2026, a interface do Apps repetiu o upload PBIT com a mesma baseline `5b1633268bcb97b8`, assessment e estado inicial `awaiting-evidence`; uma evidência sintética produziu `approved-scope`. O lote PBIT + PBIP gerou as baselines `5b1633268bcb97b8` e `11a3d43a1cfbcad5`, zero grupos de versões e zero falhas, sem dados. A configuração do app e os recursos de nuvem foram preservados. Essa verificação publicada comprova o fluxo estrutural e a matriz com massa de teste, não a aquisição ou homologação de valores reais; detalhes na seção 13 do aceite.
 
 Antes de chamar uma futura versão de conversora completa, são gates obrigatórios: PBIX real do usuário; tenant Microsoft e link autorizado; extração de modelo binário quando necessária; DAX convertido e reconciliado; publicação AI/BI aceita; dados React com RLS/OLS e duas identidades; screenshots/diferenças por página; bookmarks, drill-through, custom visuals e interações classificados individualmente.

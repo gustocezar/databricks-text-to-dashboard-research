@@ -13,7 +13,7 @@ Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLA
 
 > **Estado atual — v0.2.0, MVP controlado:** o build foi publicado no Databricks Apps e as quatro perguntas reais foram repetidas com uma identidade, no Genie Space `Bakehouse Sales Starter Space` e nas tabelas `samples.bakehouse`. AF-01 a AF-04 foram confirmados como corrigidos nesses casos: IDs ficam fora das medidas/KPIs, rankings são ordenados, KPIs aditivos mostram a soma do recorte e o resultado trimestral de período único usa barras por produto. O HTML real baixado abriu automaticamente no Chrome e passou em pesquisa, filtro e verificação de ausência de rede. A aprovação continua limitada a um workspace, uma identidade e quatro perguntas; segunda identidade, permissões diferentes, calendário fiscal e erros reais continuam pendentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
 
-## Importar Power BI — laboratório local não publicado
+## Importar Power BI — laboratório publicado no Databricks Apps
 
 A opção **Importar Power BI** na tela inicial analisa um arquivo ou uma pasta com vários PBIX/PBIT/PBIP e gera uma baseline estrutural para orientar reconstrução e homologação. Ela é independente do fluxo Genie e não herda o aceite real da v0.2.0.
 
@@ -31,6 +31,8 @@ A opção **Importar Power BI** na tela inicial analisa um arquivo ou uma pasta 
 O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites individuais: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado; rate limit de 24 importações por IP a cada 5 minutos. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
 
 **Validação local concluída:** 74 testes, lint, build e `npm audit` aprovados; fixtures PBIT/PBIP navegados, downloads JSON/HTML inspecionados e viewports de 1440 a 375 px sem overflow horizontal. O aceite do assessment cobriu divergência 100 × 50, diagnóstico, reconciliação em três tentativas, matriz baixada, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+**Verificação no Databricks Apps em 17/12/2026:** o incremento foi publicado no app existente, com configuração e recursos preservados. O PBIT público gerou baseline `5b1633268bcb97b8`, o inventário estrutural esperado e estado inicial **Aguardando evidências**. Uma evidência sintética produziu **Escopo homologado**, validando o motor publicado, não números reais. O lote PBIT + PBIP gerou duas baselines e zero falhas. Detalhes e limites na seção 13 do aceite.
 
 **Não é um conversor completo:** a prévia e o blueprint têm `containsData=false`, não avaliam DAX/Power Query, não conectam datasets e não migram RLS/OLS. A reconciliação numérica é executada sobre evidências fornecidas; a aquisição autônoma desses valores via Power BI online ou DataModel binário ainda não existe. Publicação AI/BI, tradução DAX→SQL e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
 
@@ -277,7 +279,7 @@ O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Content
 
 ## Limitações conhecidas
 
-- O laboratório Power BI é local e estrutural: não houve PBIX real do usuário, OAuth Microsoft, conversão DAX, conexão de dados ou publicação AI/BI. PBIX binário, RLS/OLS e interações avançadas têm cobertura explícita e exigem adaptadores/aceite próprios.
+- O laboratório Power BI foi publicado e verificado no Apps com uma identidade e fixtures públicos, mas continua estrutural: não houve PBIX real do usuário, OAuth Microsoft, aquisição autônoma de valores, conversão DAX, conexão de dados ou publicação AI/BI. PBIX binário, RLS/OLS e interações avançadas têm cobertura explícita e exigem adaptadores/aceite próprios.
 - A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
 - A v0.2.0 foi publicada no Databricks Apps e revalidada com as quatro perguntas reais e uma identidade; outras identidades, permissões e formatos/erros permanecem fora dessa cobertura.
 - As sessões usam o `MemoryStore` do Express. Isso é adequado ao MVP local, mas não a múltiplas réplicas ou reinícios sem perda de sessão; produção distribuída exige um armazenamento externo e protegido.

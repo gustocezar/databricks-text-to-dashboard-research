@@ -1,7 +1,7 @@
 # Power BI → Databricks: análise e reconstrução agêntica
 
 **Data de referência:** 17 de dezembro de 2026
-**Estado:** laboratório de migração estrutural implementado localmente; ainda não publicado no Databricks Apps
+**Estado:** laboratório de migração estrutural implementado, publicado e verificado no Databricks Apps em 17 de dezembro de 2026; continua sendo um MVP controlado
 **Escopo:** arquivo único ou lote por pasta com PBIX, PBIT e PBIP; análise por link depende de OAuth Microsoft e consentimento no tenant
 
 ## 1. Resposta direta
@@ -205,6 +205,12 @@ No app local, os uploads PBIT e PBIP foram navegados em páginas/visuais, cobert
 O aceite ampliado do assessment gerou oito cartões e três indicadores, baixou o modelo de valores, detectou uma divergência sintética 100 × 50 e apresentou diagnóstico de perda de registros/filtro/relacionamento. Uma nova evidência produziu `approved-scope` e três tentativas no download da matriz. Um lote PBIT + cópia + PBIP apresentou três entradas, duas fingerprints e um grupo de duas possíveis versões. Uma pasta PBIP com 25 definições e um `localSettings.json` gerou uma baseline, zero falhas e um auxiliar ignorado. Os valores usados na homologação são sintéticos e não foram adquiridos do Power BI.
 
 Viewports de 1440, 1024, 768 e 375 px não apresentaram overflow horizontal. O novo fluxo não gerou erros JavaScript nem respostas HTTP ≥400. Capturas e downloads estão em `artifacts/acceptance/`, fora do Git, e o aceite completo está nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+### Publicação e verificação no Databricks Apps
+
+Em 17 de dezembro de 2026, o bundle foi validado e o incremento foi publicado no app `text-to-dashboard` existente. Foram enviados 26 arquivos, sem remoções e sem criar, alterar ou remover recursos de nuvem. O app iniciou, o tráfego foi comutado e workspace, Genie Space, escopo `genie`, marca padrão e quatro perguntas Bakehouse foram preservados.
+
+Pela interface publicada, o PBIT gerou baseline `5b1633268bcb97b8`, o inventário estrutural esperado e estado **Aguardando evidências**. A importação de uma evidência sintética resultou em **Escopo homologado**, validando a matriz publicada somente para essa massa de teste. O lote PBIT + PBIP gerou duas baselines, zero grupos de versões e zero falhas; ambos permaneceram sem dados. Os detalhes e os limites estão na seção 13 do aceite. Não houve aquisição autônoma de números, conexão de dados ou homologação de um relatório empresarial real.
 
 ## 9. Próximos incrementos recomendados
 
