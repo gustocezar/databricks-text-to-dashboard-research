@@ -26,11 +26,13 @@ Na parte superior da tela, escolha **Importar Power BI** em vez de **Pergunta em
 2. No lote, use **Escolher arquivos** ou **Escolher pasta**. O limite é 12 relatórios/projetos e 300 MB por vez. Um arquivo com erro não impede os demais; a tela mostrará o problema por item.
 3. Selecione **Criar assessment e baseline** ou **Criar baselines do lote**. Os arquivos são lidos em memória e não ficam salvos no aplicativo.
 4. No lote, confira quantos relatórios, páginas, visuais, tabelas, indicadores, big numbers, joins e regras foram encontrados. Possíveis versões do mesmo relatório ficam agrupadas, mas cada baseline mantém sua própria impressão digital.
-5. Abra um relatório e comece em **Assessment e homologação**. Essa é a fotografia do original antes da migração: revise os big numbers, indicadores, tabelas, joins, regras, RLS, partições e fontes.
-6. Em **Páginas e visuais**, navegue pelo esqueleto recuperado. Os blocos mostram posição e tipo, mas não contêm números.
-7. Em **Cobertura e destinos**, veja o que foi extraído, o que está parcial e o que depende de conexão. Compare as sete opções abaixo.
-8. Em **Modelo e linhagem**, revise tabelas, medidas, relacionamentos, regras RLS e fontes quando disponíveis.
-9. Baixe a **especificação JSON**, o **inventário do lote**, a **matriz de homologação** ou o **blueprint HTML**, conforme a revisão desejada.
+5. Abra um relatório e comece em **Assessment e homologação**. Essa é a fotografia do original antes da migração: revise os big numbers, indicadores, tabelas, joins, regras, RLS, partições e fontes. Leia também as recomendações de performance, governança, ontologia e segurança; elas orientam o trabalho, mas não fazem alterações no ambiente.
+6. Abra **Planejar e simular** para escolher como migrar, quais artefatos levar e, se quiser, gerar uma prévia com números fictícios. Essa etapa também funciona quando você não tem acesso às tabelas de origem.
+7. Em **Páginas e visuais**, navegue pelo esqueleto recuperado. Os blocos mostram posição e tipo, mas não contêm números.
+8. Em **Cobertura e destinos**, veja o que foi extraído, o que está parcial e o que depende de conexão. Compare as sete opções abaixo.
+9. Em **Modelo e linhagem**, revise tabelas, medidas, relacionamentos, regras RLS e fontes. Na seção **Power BI ↔ Databricks**, confira o objeto `catalogo.schema.tabela` associado a cada tabela. **Mapeado no arquivo** significa que o caminho foi recuperado; **UC não verificado** significa que a ferramenta ainda não confirmou esse objeto nem suas permissões no Unity Catalog.
+10. Em **Performance · baseline × destino**, baixe o modelo de tempos para comparar a abertura do relatório e de cada visual depois da migração.
+11. Baixe a **especificação JSON**, o **inventário do lote**, a **matriz de homologação**, o **comparativo de performance** ou o **blueprint HTML**, conforme a revisão desejada.
 
 #### Como homologar os números
 
@@ -41,7 +43,41 @@ Na parte superior da tela, escolha **Importar Power BI** em vez de **Pergunta em
 5. Se um número divergir, leia o diagnóstico. Ele indicará hipóteses como filtro diferente, join duplicado, perda de registros, escala/proporção ou sinal. Corrija a consulta/regra do destino, gere o relatório novamente e importe uma nova evidência.
 6. Use **Revalidar e reconciliar** para registrar outra tentativa e **Baixar matriz** para guardar o resultado. O histórico fica na tela e no download; ainda não fica salvo em um banco.
 
-**Importante:** a ferramenta automatiza a comparação, mas ainda não busca sozinha os números exibidos pelo Power BI nem lê os dados do DataModel binário. “Estrutura sem divergências” não significa “valores homologados”.
+**Importante:** a ferramenta automatiza a comparação, mas ainda não busca sozinha os números exibidos pelo Power BI nem lê os dados do DataModel binário. “Estrutura sem divergências” não significa “valores homologados”. Os números da simulação abaixo não devem ser usados como evidência nessa matriz.
+
+#### Como planejar e simular sem acesso às fontes
+
+1. Abra **Planejar e simular** e escolha o acesso disponível. **Somente arquivos e metadados** não consulta nenhuma origem. **Tentar dados Import embutidos** apenas registra o candidato: a extração ainda não está implementada. As opções online registram uma necessidade futura e não fazem login automaticamente.
+2. Escolha **Migrar como está**, **Migração seletiva**, **Migrar e aprimorar** ou **Redesenhar com modelos**. Na migração seletiva/redesenho, marque páginas, visuais ou medidas. A ferramenta acrescenta dependências necessárias e mostra referências que precisam de revisão.
+3. Escolha o destino: React no Apps, React+BFF, HTML, AI/BI ou cópia PBIP/TMDL. Nesta versão, a prévia React e o HTML sintético são gerados; AI/BI e a cópia Power BI continuam como plano. O arquivo original nunca é regravado.
+4. Em **Migrar e aprimorar**, você pode declarar uma medida ou coluna nova, por exemplo `SUM(Vendas[Valor])`. A alteração vale para a cópia/destino planejado; não muda seu PBIX.
+5. Compare os seis modelos visuais. Isso muda a apresentação da simulação, não a baseline original.
+6. Deixe **Gerar gêmeo sintético** ligado para criar dados fictícios. Use uma seed para repetir a amostra, revise o período e escolha o perfil funcional ou de carga. O navegador mostra no máximo 200 linhas por tabela; o plano Spark conserva separadamente o volume solicitado.
+7. Selecione **Gerar plano e prévia sintética**. Confira tabelas, linhas, medidas avaliadas/não avaliadas e joins íntegros. DAX complexo fica sem valor em vez de receber um número inventado.
+8. Baixe o **Plano JSON**, a **Amostra sintética**, o **Script dbldatagen** ou o **HTML interativo**. O script não grava nada enquanto `WRITE_TO_UC = False`; peça revisão técnica antes de executá-lo ou alterá-lo.
+
+**A prévia é para testar layout, navegação, integridade e carga fictícia.** Ela não comprova os números reais, as permissões nem a velocidade do relatório de produção. A seed é repetível dentro de cada motor, mas a amostra TypeScript e o Spark podem gerar valores diferentes. Para homologar, você ainda precisará das evidências reais descritas acima.
+
+#### Como interpretar as recomendações
+
+As recomendações usam somente o que ficou legível no arquivo. Cada cartão informa categoria, prioridade, motivo, ação sugerida e evidências:
+
+- **Performance:** medir consulta e apresentação antes de otimizar warehouse, layout físico ou quantidade de visuais.
+- **Governança:** confirmar objetos e owners no Unity Catalog, completar lacunas de extração e formalizar o aceite por versão.
+- **Ontologia:** reconciliar medidas e contexto de filtro antes de criar metric views ou conceitos reutilizáveis no Genie.
+- **Segurança:** reprojetar RLS/OLS e identidades, aplicar menor privilégio e testar também um acesso que deve ser negado.
+
+Essas ações são propostas. A ferramenta não cria métricas, não muda permissões e não configura a integração oficial sozinha. A integração de metadados Power BI pode complementar a linhagem no Unity Catalog, mas não substitui a identidade do usuário nas consultas deste aplicativo.
+
+#### Como comparar o desempenho das versões
+
+1. Em **Performance · baseline × destino**, selecione **Baixar modelo de tempos**. O JSON terá uma linha `report:open` para a abertura do relatório e uma linha para cada visual identificado.
+2. Meça o Power BI original com o [Performance Analyzer](https://learn.microsoft.com/en-us/power-bi/create-reports/performance-analyzer). Meça o novo relatório em condição equivalente: mesmos dados, filtros, período, identidade e contexto de execução.
+3. Copie as durações para `sourceDurationMs` e `targetDurationMs`, em milissegundos. Se disponíveis, preencha também `sourceDaxMs` e `targetDaxMs`. Deixe `null` quando não houver medição.
+4. Escolha **Importar tempos**. A tela mostrará **Mais rápido**, **Mais lento**, **Equivalente** ou **Pendente**. Um percentual positivo significa ganho de tempo.
+5. Revise primeiro os visuais mais lentos e selecione **Baixar comparativo** para anexar o resultado ao aceite.
+
+O tempo exibido em **analisar esta estrutura no BFF** mede apenas a importação do arquivo; não é a abertura do relatório. O export gerado diretamente pelo Performance Analyzer ainda não é lido automaticamente: copie os tempos para o modelo da ferramenta. A soma dos visuais não representa necessariamente a abertura total, pois visuais podem executar em paralelo. Performance e valores são evidências diferentes: um relatório mais rápido ainda precisa homologar seus números.
 
 #### Qual destino escolher?
 
@@ -50,14 +86,14 @@ Na parte superior da tela, escolha **Importar Power BI** em vez de **Pergunta em
 | **Manter Power BI + Databricks SQL** | Você quer conservar o relatório, o DAX e as interações, melhorando apenas a fonte ou o desempenho. | Plano de continuidade e otimização; não altera seu workspace. |
 | **Databricks AI/BI + metric views** | Você quer um dashboard nativo Databricks e métricas reutilizáveis. | Plano e orientação de importação; PBIT com modelo legível é o melhor ponto de partida. |
 | **AI/BI publicado ou incorporado** | O dashboard nativo será aberto por link ou dentro de um portal. | Plano de publicação/integração; o dashboard AI/BI ainda precisa ser criado e validado. |
-| **React interativo + BFF** | Marca, navegação e interações personalizadas são prioritárias. | Prévia estrutural navegável, sem números. |
-| **HTML interativo autocontido** | Você quer revisar a estrutura offline em um único arquivo. | Blueprint para download, sem números ou medidas calculadas. |
+| **React interativo + BFF** | Marca, navegação e interações personalizadas são prioritárias. | Prévia estrutural e, separadamente, prévia local com dados sintéticos; dados reais ainda não conectados. |
+| **HTML interativo autocontido** | Você quer revisar a estrutura ou uma simulação offline em um único arquivo. | Blueprint estrutural e snapshot sintético para download, sempre identificados. |
 | **Genie + ontologia Power BI** | Você quer fazer perguntas usando a terminologia do modelo original. | Plano semântico; não recria as páginas do relatório. |
 | **Transição híbrida** | Você prefere migrar por partes sem desligar o Power BI imediatamente. | Plano de etapas e critérios de aceite. |
 
-A recomendação automática ajuda a começar, mas não toma a decisão por você. Somente **React estrutural**, **blueprint HTML** e **JSON** já são gerados nesta versão. As outras opções mostram o caminho, os prós, os contras e os requisitos; nenhuma publica recursos automaticamente.
+A recomendação automática ajuda a começar, mas não toma a decisão por você. **React estrutural**, **blueprint HTML**, **JSON** e a **simulação sintética React/HTML** já são gerados nesta versão. As outras opções mostram o caminho, os prós, os contras e os requisitos; nenhuma publica recursos automaticamente.
 
-**Importante:** nesta primeira versão, o resultado é um blueprint estrutural, não uma cópia pronta do relatório. Nenhum dado é carregado, nenhuma medida DAX é calculada e nenhuma permissão é migrada. Um PBIX pode mostrar as páginas, mas deixar o modelo indisponível; nesse caso, abra-o no Power BI Desktop e exporte PBIT ou salve como PBIP para ampliar a análise.
+**Importante:** a baseline é estrutural, não uma cópia pronta do relatório. Ela não carrega dados reais nem migra permissões. A simulação avalia somente DAX simples sobre dados fictícios e não homologa produção. Um PBIX pode mostrar as páginas, mas deixar o modelo indisponível; nesse caso, abra-o no Power BI Desktop e exporte PBIT ou salve como PBIP para ampliar a análise.
 
 Se você tiver somente um link, use **Link do Power BI**. A ferramenta verificará o endereço e informará se o acesso online ainda precisa ser configurado pela empresa. Um link privado não concede acesso por si só; nunca envie senha ou token junto com ele. Para avançar imediatamente, prefira baixar o arquivo e usar a opção de upload.
 
@@ -85,6 +121,22 @@ Use para consultar os dados permitidos à sua conta.
 Se o botão de entrada estiver desativado ou a conexão ainda não tiver sido validada, peça ajuda ao responsável pelo ambiente. Não envie senhas, tokens ou segredos pela pergunta.
 
 **No Databricks Apps:** abra a URL oficial fornecida após o deploy. A plataforma conduz o login e pode pedir autorização para o escopo `genie`; não existe um botão separado de entrada ou saída no aplicativo. Se aparecer a orientação de configuração, peça ao responsável para habilitar **User authorization → Genie** no app. Para sair completamente, use o logout da própria plataforma Databricks.
+
+### Se o computador não puder instalar CLIs
+
+Você não precisa instalar Azure CLI, Databricks CLI ou Teams CLI para usar um aplicativo já publicado. Peça ao responsável uma destas rotas:
+
+1. **Melhor padrão, quando existir:** URL HTTPS do Databricks Apps ou do portal React+BFF. Abra o endereço e faça login no navegador.
+2. **Avaliação local com OAuth pronto:** o responsável configura o acesso no servidor; você abre o portal local e entra com Databricks. Não copie segredos para o terminal ou chat.
+3. **Sem configuração:** execute a demonstração HTML com dados fictícios. Ela não consulta dados da empresa.
+
+Para preparar essas opções, o responsável executa `cd app && npm run setup:no-cli`. O assistente escolhe como padrão a melhor rota já configurada, mas permite selecionar outra. O comando `npm run setup` também oferece esse fallback se não encontrar o Databricks CLI. Nenhum desses caminhos cria recursos ou comprova permissões automaticamente.
+
+### Processo automático
+
+O responsável pode executar `cd app && npm run setup:auto`. A ferramenta verifica as opções na ordem acima, testa a URL publicada ou o servidor local, evita abrir uma segunda instância e abre o navegador. Se uma rota falhar tecnicamente, a próxima é tentada com um aviso; se o acesso for negado, não há tentativa de contornar a permissão.
+
+Quando um servidor local for iniciado, ele fica vinculado ao assistente e pode ser encerrado com `Ctrl+C`. Para uma demonstração automática com números fictícios, o comando é `npm run setup:auto -- --demo`. O login e a revisão dos números continuam sendo seus; nenhum recurso da empresa é criado automaticamente.
 
 ## 3. Criar seu primeiro dashboard
 
@@ -362,7 +414,7 @@ Esse é um limite conhecido de alguns arquivos PBIX: o modelo fica em formato bi
 
 ### O blueprint Power BI abriu sem números
 
-Esse é o comportamento esperado desta etapa. Ele serve para revisar páginas, tipos e posições, sem inventar dados. A ligação aos dados, a conversão das medidas e a validação das permissões são etapas posteriores da reconstrução.
+O **blueprint estrutural** serve para revisar páginas, tipos e posições e permanece sem dados. Se quiser testar gráficos antes de ter acesso às fontes, abra **Planejar e simular** e gere explicitamente o gêmeo sintético. Os números dessa prévia são fictícios; a ligação aos dados reais, a conversão completa das medidas e a validação das permissões continuam sendo etapas posteriores.
 
 ### O link do Power BI não foi importado
 
@@ -461,4 +513,10 @@ O aceite do assessment também verificou baseline/fingerprint, oito cartões de 
 
 Em 17 de dezembro de 2026, o laboratório também foi publicado e verificado no Databricks Apps. O PBIT gerou a baseline `5b1633268bcb97b8`, começou em **Aguardando evidências** e passou a **Escopo homologado** depois da importação da mesma evidência sintética de teste. O lote com PBIT e PBIP gerou duas baselines e zero falhas, sem dados carregados. Isso confirma o funcionamento da interface publicada, não a homologação de números reais.
 
-Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências e o tratamento de lotes, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 a 13 do aceite.
+Em 18 de dezembro de 2026, o incremento **local** de assessment v2 foi verificado com PBIT e PBIP. Cada arquivo apresentou seis recomendações, seis objetos Databricks mapeados e 12 observações de performance. Uma evidência de tempos explicitamente sintética produziu dois ganhos, uma regressão, uma equivalência e oito pendências; os dados permaneceram ao alternar entre abas. A página não teve overflow em 1440/375 px, a importação respondeu HTTP 200 e o console não registrou erros. O Unity Catalog não foi consultado e nenhum ganho real de performance foi medido. Detalhes na seção 14 do aceite.
+
+Em 18 de dezembro de 2026, o novo estúdio **Planejar e simular** também foi verificado localmente com o PBIT. Foram percorridos migração completa, seletiva, aprimoramento e redesenho, além do perfil de carga. Os quatro downloads — plano, amostra, script `dbldatagen` e HTML — foram gerados; o script passou na verificação de sintaxe e o HTML abriu offline com gráfico. A suíte registrou **93 testes**, lint, build, auditoria sem vulnerabilidades conhecidas e nenhum erro de console/HTTP no aceite. Desktop 1440 px e celular 375 px não tiveram overflow da página. Detalhes na seção 15 do aceite.
+
+Na sequência, o caminho **Sem CLI** foi validado com processos reais sem o executável Databricks no `PATH`: acesso direto, HTML e fallback do setup geral. O `setup:auto --demo` também iniciou uma instância real sem CLI, confirmou HTTP 200 no health check e encerrou sem servidor remanescente. A regressão final passou a **102 testes**, mantendo lint, build, auditoria e Chrome offline aprovados. Isso valida os roteiros locais e a orquestração automática, não uma URL publicada ou conexão OAuth real. Detalhes nas seções 16 e 17 do aceite.
+
+Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências, o planejamento e a simulação, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 a 15 do aceite.

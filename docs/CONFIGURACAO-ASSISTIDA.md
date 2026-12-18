@@ -7,9 +7,46 @@ Este guia reduz a configuração a algumas informações e autorizações no nav
 - **Assistente guiado:** use `npm run setup`. Após o login, consulta Apps, Genie Spaces/Agents e SQL warehouses somente para leitura e marca uma recomendação. Todas as opções continuam disponíveis: você pode escolher outra modalidade mesmo quando Apps estiver disponível.
 - **Free Edition ou Databricks Apps:** use `npm run setup:apps` para ir direto a esse modo. Não exige account console, account ID, OAuth App personalizado nem client secret próprio. O login e o token por requisição são gerenciados pela plataforma. Siga também [Simulação no Free Edition](SIMULACAO-FREE-EDITION.md).
 - **React + BFF local/externo com OAuth personalizado:** use `npm run setup:local`. Exige account console e administrador da conta quando for necessário criar o OAuth App. O segredo fica somente em `app/.env`.
-- **HTML interativo/demonstração:** use `npm run setup:html`. Não faz login nem deploy e não cria recursos. Para HTML com dados reais, primeiro consulte por Apps ou React+BFF; o HTML continua sendo um snapshot offline.
+- **HTML interativo/demonstração:** use `npm run setup:html`. Não chama CLI, não faz login nem deploy e não cria recursos. Para HTML com dados reais, primeiro consulte por Apps ou React+BFF; o HTML continua sendo um snapshot offline.
+- **Sem CLI:** use `npm run setup:no-cli`. Reutiliza um aplicativo publicado ou OAuth pronto e, se nenhum estiver configurado, prepara a demonstração HTML. Não chama Azure CLI, Databricks CLI ou Teams CLI.
 
-Os caminhos conectados permitem escolher ou criar um Genie Agent e exigem a confirmação `CRIAR` antes da criação ou atualização de recursos. A detecção do modo guiado usa `databricks apps list`, `/api/2.0/genie/spaces?page_size=100` e `/api/2.0/sql/warehouses`, sem criar recursos. Apps confirmado leva à recomendação Apps; sem Apps, mas com Genie/warehouse, a recomendação é React+BFF; sem esses recursos, HTML/demonstração. Falha de detecção significa “não confirmado”, não que o recurso seja impossível. Listar também não comprova permissão de criação.
+Os caminhos conectados permitem escolher ou criar um Genie Agent e exigem a confirmação `CRIAR` antes da criação ou atualização de recursos. A detecção do modo guiado usa `databricks apps list`, `/api/2.0/genie/spaces?page_size=100` e `/api/2.0/sql/warehouses`, sem criar recursos. Apps confirmado leva à recomendação Apps; sem Apps, mas com Genie/warehouse, a recomendação é React+BFF; sem esses recursos, HTML/demonstração. Falha de detecção significa “não confirmado”, não que o recurso seja impossível. Listar também não comprova permissão de criação. Se o executável `databricks` não existir, o assistente entra automaticamente no caminho Sem CLI em vez de exigir instalação.
+
+## Caminho Sem CLI: padrão recomendado e rotas alternativas
+
+Execute:
+
+```bash
+cd app
+npm run setup:no-cli
+```
+
+Esse assistente examina somente a versão do Node.js e a presença de configurações locais. Ele não consulta o workspace e não mostra valores secretos. A melhor rota conhecida aparece como **RECOMENDADO**, mas todas continuam disponíveis:
+
+1. **Apps ou React+BFF já publicado — padrão preferencial.** Informe ou reutilize uma URL HTTPS de `PUBLISHED_APP_URL`, `DATABRICKS_APP_URL`, `TEAMS_DASHBOARD_URL` ou `APP_BASE_URL`. A URL escolhida é salva como `PUBLISHED_APP_URL` em `app/.env`; nenhum token é gravado. Abra o endereço e faça login no navegador. O deploy precisa ter sido feito previamente por outra máquina autorizada ou CI/CD.
+2. **React+BFF com OAuth já configurado.** Reutiliza `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET` e `DATABRICKS_GENIE_SPACE_ID` de `app/.env`. Se faltar algo, o assistente lista somente os nomes das variáveis pendentes. Peça ao administrador para provisionar OAuth/Genie e configurar o arquivo por um canal seguro; o assistente não solicita client secret nem tokens.
+3. **HTML/demonstração.** Prepara a experiência local com dados sintéticos, sem login ou deploy. Não vira uma conexão real nem consulta tabelas da empresa.
+
+“Configurado” não significa “conectado” ou “autorizado”. O aceite com login, pergunta simples, números e permissões continua obrigatório. Nenhuma dessas opções cria OAuth App, Genie, Databricks App ou registro Teams.
+
+### Execução agêntica e automática
+
+```bash
+cd app
+npm run setup:auto
+```
+
+O modo automático não faz perguntas. Ele executa:
+
+1. **Detecção:** monta os candidatos publicado → OAuth pronto → HTML.
+2. **Verificação publicada:** faz `GET` na URL com timeout de 8 segundos e sem seguir redirect. HTTP 200–399 abre o navegador. HTTP 401/403 abre para login/revisão de acesso, sem tentar outra identidade ou contornar a permissão. Falha de rede/timeout ou outro status passa explicitamente à rota seguinte.
+3. **Reutilização local:** consulta `/api/health` na porta configurada antes de iniciar o estúdio. Uma instância saudável é reutilizada, evitando processos duplicados.
+4. **Inicialização:** se necessário, executa `npm ci` somente quando o `tsx` local está ausente, inicia `server/index.ts` com Node, acompanha a porta escolhida e aguarda até 30 segundos pelo health check.
+5. **Abertura e fallback:** abre o navegador no macOS, Windows ou Linux. Se o React+BFF falhar tecnicamente, informa e tenta a demonstração; se a demonstração também falhar, apresenta o erro. Dados reais nunca são convertidos silenciosamente em fictícios.
+
+O servidor iniciado fica vinculado ao processo do assistente e recebe `SIGTERM` quando você usa `Ctrl+C`. Para forçar uma demonstração sem avaliar URL publicada/OAuth, execute `npm run setup:auto -- --demo`. Para testes automatizados sem abrir o navegador, existe `DTD_SETUP_NO_BROWSER=1`; não é necessário no uso normal.
+
+A automação não cria recursos, não valida números e não confirma permissões. O usuário ainda conclui login/consentimento e a primeira pergunta de aceite.
 
 ## O que você precisa fornecer
 
@@ -153,9 +190,11 @@ Não marque a integração como validada antes dessas evidências.
 
 ## Se algo falhar
 
-### Databricks CLI não encontrado
+### Databricks CLI não encontrado ou proibido no computador
 
-Peça ao agente para instalar a versão oficial atual. Depois confirme:
+Use `npm run setup:no-cli` e escolha um Apps/BFF já publicado, um OAuth local previamente configurado ou a demonstração HTML. O setup geral também oferece esse fallback automaticamente. Nenhuma instalação é obrigatória para essas alternativas.
+
+Se você precisar especificamente criar recursos ou implantar pelo assistente conectado, peça ao agente para instalar a versão oficial atual mediante confirmação, execute o deploy em outra máquina autorizada ou use CI/CD. Depois confirme a instalação somente quando ela for realmente necessária:
 
 ```bash
 databricks --version

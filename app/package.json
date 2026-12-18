@@ -17,6 +17,8 @@
     "setup:apps": "node scripts/setup-databricks.mjs --apps",
     "setup:local": "node scripts/setup-databricks.mjs --local",
     "setup:html": "node scripts/setup-databricks.mjs --html",
+    "setup:no-cli": "node scripts/setup-databricks.mjs --no-cli",
+    "setup:auto": "node scripts/setup-databricks.mjs --no-cli --auto",
     "teams:package": "node scripts/build-teams-app.mjs",
     "teams:setup": "node scripts/setup-teams.mjs",
     "start": "NODE_ENV=production node --import tsx server/index.ts",

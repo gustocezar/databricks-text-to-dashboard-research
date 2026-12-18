@@ -551,3 +551,142 @@ Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` fora
 O laboratório Power BI está **publicado e funcionalmente verificado no Databricks Apps** para upload individual, baseline/assessment, importação de evidências sintéticas e lote de dois fixtures públicos. A cobertura permanece limitada a um workspace, uma identidade e saídas estruturais.
 
 Continuam fora desta homologação: dados conectados, aquisição autônoma de valores do Power BI/DataModel, avaliação DAX/Power Query, publicação AI/BI, migração RLS/OLS, histórico persistente e aceite de um relatório empresarial real. Os fixtures e a evidência permanecem em `artifacts/`, fora do Git.
+
+
+## 14. Assessment v2, recomendações, linhagem e performance — validação local em 18 de dezembro de 2026
+
+Esta seção registra somente o incremento local posterior ao deploy descrito na seção 13. Não houve novo deploy, commit ou push, consulta ao Unity Catalog ou aceite com relatório empresarial real.
+
+### 14.1 Fixtures, recomendações e linhagem
+
+Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` foram importados pela interface local. Foram preservadas as baselines `5b1633268bcb97b8` e `11a3d43a1cfbcad5`, respectivamente. Cada análise apresentou:
+
+- seis recomendações distribuídas entre performance, governança, ontologia e segurança;
+- 12 observações no modelo de performance: abertura do relatório e 11 visuais;
+- seis relações Power BI ↔ Databricks, todas com caminho completo e estado **UC não verificado**.
+
+Os objetos exibidos foram `samples.bakehouse.media_gold_reviews_chunked`, `media_customer_reviews`, `sales_customers`, `sales_franchises`, `sales_suppliers` e `sales_transactions`. A interface informa que os caminhos vieram das definições M/SQL e que existência, owner e permissões no Unity Catalog não foram consultados.
+
+### 14.2 Comparativo de desempenho com massa sintética
+
+Foi importado `performance-synthetic.json`, vinculado à baseline PBIT e identificado na interface como **evidência sintética**. Quatro pares receberam tempos fictícios; os outros oito permaneceram `null`. O resultado observado foi:
+
+- **2 mais rápidos, 1 mais lento, 1 equivalente e 8 pendentes**;
+- tempo somado dos pares preenchidos: **3.500 ms → 2.740 ms**, variação calculada de **+21,7%**;
+- DAX origem/destino exibido somente nas linhas preenchidas;
+- nenhum valor ausente tratado como zero ou como equivalência.
+
+Esses números verificam somente o motor e a apresentação do comparativo. **Não representam ganho real de performance**, não vieram do Performance Analyzer e não homologam valores ou segurança.
+
+O aceite também detectou que trocar de aba desmontava o assessment e apagava os tempos importados. O painel passou a permanecer montado quando oculto. Na repetição, os quatro pares e o resumo permaneceram após **Assessment → Modelo e linhagem → Assessment**. A mesma mudança preserva o estado da homologação durante a navegação entre abas, sem criar persistência após recarregar a página.
+
+### 14.3 Responsividade, downloads, rede e console
+
+- Em 1440 px, recomendações, comparativo e linhagem foram revisados visualmente.
+- Em 375 px, recomendações usaram uma coluna; os três botões de performance ocuparam 301 px, a largura disponível do painel; `document.body.scrollWidth=375`.
+- A tabela de performance manteve rolagem somente no contêiner interno: 301 px visíveis e 1.120 px de conteúdo.
+- Os downloads do comparativo e do blueprint foram acionados pela interface sem alertas; o blueprint também passou na regressão de CSP/escape e na ausência de URLs externas.
+- Na passagem monitorada, foram registradas 40 requisições locais concluídas com HTTP 200, incluindo `POST /api/powerbi/import?filename=BakehouseReport.pbit`.
+- Nenhum erro JavaScript, rejeição não tratada, `console.error` ou alerta de interface foi observado nessa passagem.
+
+Capturas e massa de teste em `artifacts/acceptance/powerbi-insights/`, fora do Git: `recommendations-desktop-1440.png`, `lineage-desktop-1440.png`, `performance-mobile-375.png` e `performance-synthetic.json`.
+
+### 14.4 Regressão final e limites
+
+A regressão final após a correção de estado concluiu **81/81 testes**, lint, build, `npm audit` com **0 vulnerabilidades conhecidas** e Chrome offline. O HTML offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Continuam pendentes: validação autenticada dos objetos e permissões no Unity Catalog, importação direta do JSON bruto do Performance Analyzer, automação da coleta de tempos no destino, aquisição de valores do Power BI/DataModel, avaliação DAX/Power Query, dados conectados, publicação AI/BI, migração RLS/OLS, histórico persistente e aceite com relatório empresarial real. O incremento desta seção não está no Databricks Apps nem foi enviado ao GitHub.
+
+
+## 15. Aceite local — migração sem origem e gêmeo sintético
+
+**Data:** 18 de dezembro de 2026
+
+**Escopo:** incremento local, não publicado no Databricks Apps e sem execução Spark.
+
+**Entrada:** fixture público `BakehouseReport.pbit`, baseline `5b1633268bcb97b8`.
+
+### 15.1 Fluxos exercitados no navegador
+
+O aceite automatizado em Google Chrome entrou na demonstração, importou o PBIT e abriu **Planejar e simular**. Foram geradas e renderizadas prévias para:
+
+1. **Migrar como está:** escopo legível completo, plano React no Apps e gráfico sintético de fallback identificado.
+2. **Migração seletiva:** seleção limpa seguida de um visual `donutChart`; uma página, um visual e uma tabela, com dependências registradas.
+3. **Migrar e aprimorar:** medida `Receita sintética adicional` declarada em uma cópia planejada; a baseline não foi alterada.
+4. **Redesenhar com modelos:** seleção de visual e aplicação do sexto layout; a `DashboardSpec` conservou `strategy=redesign` e `source=synthetic`.
+5. **Performance:** volume de 10.000 linhas/tabela no plano e 200 na amostra local. O aviso correto informou amostra limitada, sem atribuir a limitação ao BFF.
+
+O fixture possui medida DAX fora do subconjunto suportado e visuais sem campos totalmente resolvidos. Esses itens ficaram como **Não avaliado**/avisos, sem números inventados. O fallback de exploração foi identificado como não equivalente ao visual original.
+
+### 15.2 Downloads e script `dbldatagen`
+
+Foram baixados de fato:
+
+- `...-plano-migracao.json`: estratégia `redesign`, perfil `performance`, `destination.writeToUnityCatalog=false` e `productionPerformanceComparison=false`;
+- `...-dados-sinteticos.json`: `kind=PowerBISyntheticDataset` e até 200 linhas materializadas por tabela;
+- `...-dbldatagen.py`: `python -m py_compile` aprovado;
+- `...-previa-sintetica.html`: aberto diretamente por `file://`, com um canvas, etiqueta **Dados sintéticos**, sem overflow e sem novas respostas HTTP de erro.
+
+O script não foi executado no Databricks. Não houve instalação de PySpark/`dbldatagen`, criação de catálogo/schema/tabela, carga ou benchmark. A sintaxe aprovada não comprova compatibilidade de runtime nem desempenho.
+
+### 15.3 Desktop, mobile, HTML e erros
+
+- Desktop 1440 px: todas as etapas e a prévia renderizaram; captura `as-is-desktop-1440.png` revisada.
+- Mobile 375 px: `document.documentElement.scrollWidth > innerWidth` foi `false`; captura `performance-mobile-375.png` revisada.
+- HTML sintético: gráfico, narrativa, tabela, filtros incorporados e etiqueta fictícia; captura `html-sintetico-offline-1440.png` revisada.
+- A inspeção visual detectou texto genérico de truncamento no HTML; `src/offline/runtime.ts` foi corrigido para diferenciar amostra sintética de resultado BFF. A repetição do aceite confirmou a nova mensagem no React e no download offline.
+- Console JavaScript: nenhum erro.
+- Respostas HTTP ≥400: nenhuma.
+
+Artefatos e downloads ficam em `artifacts/acceptance/powerbi-migration/`, fora do Git.
+
+### 15.4 Regressão final e fronteira
+
+A suíte executou **93/93 testes**, incluindo 12 casos do novo núcleo de migração. Lint, TypeScript React/servidor, build e `npm audit` passaram; auditoria com **0 vulnerabilidades conhecidas**. O teste Chrome offline existente manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e ausência de rede. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Este aceite comprova planejamento, seleção/dependências, aprimoramentos declarados, geração sintética, prévias React/HTML e downloads. **Não comprova** extração VertiPaq, números reais, DAX completo, Power Query, RLS/OLS de produção, desempenho real, publicação AI/BI, escrita PBIP/TMDL ou deploy. O Git não foi atualizado neste incremento.
+
+
+## 16. Aceite local — configuração Sem CLI
+
+**Data:** 18 de dezembro de 2026
+
+**Escopo:** rotas locais de configuração, sem deploy, provisionamento ou chamada a workspace.
+
+### 16.1 Fluxos exercitados
+
+- `npm run setup:no-cli -- --help` confirmou o comando público e suas opções.
+- Processos reais executaram o script com `PATH` vazio, sem o executável `databricks`:
+  - `setup --html` chegou ao modo HTML sem verificar o CLI e sem instalar dependências automaticamente;
+  - o setup geral detectou a ausência do executável e ofereceu o fallback Sem CLI, permitindo concluir em HTML;
+  - `setup --no-cli` entrou diretamente no caminho alternativo e concluiu em HTML.
+- Testes de contrato confirmaram a prioridade **Apps/BFF publicado → OAuth local completo → HTML**, a escolha manual divergente, a detecção das quatro variáveis OAuth/Genie e a rejeição de URL publicada sem HTTPS.
+
+A recomendação usa somente presença de configuração local. Não houve teste de URL publicada, login OAuth real, consulta Genie ou validação de permissões; esses itens continuam exigindo aceite separado.
+
+### 16.2 Regressão e fronteira
+
+A suíte executou **99/99 testes**, incluindo seis novos casos Sem CLI. Lint, build e `npm audit` passaram, com **0 vulnerabilidades conhecidas**. O teste Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e ausência de rede. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Nenhum Azure CLI, Databricks CLI ou Teams CLI é chamado pela rota Sem CLI. Ela não cria OAuth App, Genie, Databricks App ou registro Teams, não solicita segredos no terminal e não transforma a demonstração HTML em conexão real. O incremento está somente no workspace; não houve commit, push ou deploy.
+
+
+## 17. Aceite local — configuração agêntica e automática
+
+**Data:** 18 de dezembro de 2026
+
+**Escopo:** orquestração local Sem CLI, com detecção, health checks, fallback explícito e abertura do navegador, sem provisionamento ou deploy.
+
+### 17.1 Fluxo automático exercitado
+
+Três novos testes cobriram a ordenação dos candidatos, a classificação das respostas HTTP publicadas e uma execução real de `npm run setup:auto -- --demo` com `PATH` vazio, sem o executável Databricks. A ordem implementada é **Apps/BFF publicado → React+BFF com OAuth pronto → demonstração HTML**.
+
+Na execução real, o assistente iniciou a demonstração em uma porta livre controlada, aguardou `GET /api/health` e recebeu **HTTP 200** com `{status:'ok'}`. As mensagens identificaram corretamente o health check e o uso de dados sintéticos. A abertura do navegador foi desativada somente nesse teste por `DTD_SETUP_NO_BROWSER=1`; portanto, a integração real com o navegador não foi exercitada neste aceite.
+
+O teste enviou `SIGTERM`, confirmou encerramento controlado com código 0 e não deixou servidor remanescente. O comando público `npm run setup:auto -- --help` também foi verificado. O assistente reutiliza uma instância local saudável quando ela já existe e mantém o servidor iniciado vinculado ao próprio processo.
+
+### 17.2 Regressão e fronteira
+
+A suíte executou **102/102 testes**. Lint, build e `npm audit` passaram, com **0 vulnerabilidades conhecidas**. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS da página. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Não houve teste real de URL publicada, autenticação OAuth ou permissões de workspace. Respostas 401/403 foram verificadas somente por contrato: a rota prevê abrir o navegador para login/revisão de acesso, nunca contornar autorização. Nenhum recurso de nuvem foi criado, e não houve commit, push ou deploy neste incremento.

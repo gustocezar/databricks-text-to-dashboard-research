@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { readFile, writeFile, chmod } from 'node:fs/promises'
+import { access, readFile, writeFile, chmod } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import readline from 'node:readline/promises'
@@ -10,7 +10,8 @@ const appRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const envPath = path.join(appRoot, '.env')
 const workspaceProfile = 'dtd-workspace'
 const accountProfile = 'dtd-account'
-const explicitMode = process.argv.includes('--apps') ? 'apps' : process.argv.includes('--local') ? 'local' : process.argv.includes('--html') ? 'html' : undefined
+const explicitMode = process.argv.includes('--auto') ? 'auto' : process.argv.includes('--apps') ? 'apps' : process.argv.includes('--local') ? 'local' : process.argv.includes('--html') ? 'html' : process.argv.includes('--no-cli') ? 'no-cli' : undefined
+const forceDemo = process.argv.includes('--demo')
 const scopes = ['genie', 'offline_access', 'openid', 'email', 'profile']
 
 export function normalizeDatabricksHost(value) {
@@ -48,6 +49,73 @@ export function recommendedSetupMode(capabilities) {
   if (capabilities.appsDetected) return 'apps'
   if (capabilities.genieCount > 0 || capabilities.warehouseCount > 0) return 'local'
   return 'html'
+}
+
+export function normalizePublishedAppUrl(value) {
+  const origin = normalizeAppBaseUrl(value)
+  if (new URL(origin).protocol !== 'https:') throw new Error('A URL do aplicativo publicado deve usar HTTPS.')
+  return origin
+}
+
+export function configuredPublishedAppUrl(values) {
+  const candidates = [values.PUBLISHED_APP_URL, values.DATABRICKS_APP_URL, values.TEAMS_DASHBOARD_URL, values.APP_BASE_URL]
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    try { return normalizePublishedAppUrl(candidate) } catch { /* Ignora URL local ou inválida na detecção. */ }
+  }
+  return ''
+}
+
+export function missingLocalConfiguration(values) {
+  return ['DATABRICKS_HOST', 'DATABRICKS_CLIENT_ID', 'DATABRICKS_CLIENT_SECRET', 'DATABRICKS_GENIE_SPACE_ID']
+    .filter((key) => !values[key]?.trim())
+}
+
+export function recommendedNoCliMode(values) {
+  if (configuredPublishedAppUrl(values)) return 'published'
+  if (!missingLocalConfiguration(values).length) return 'local'
+  return 'html'
+}
+
+export function resolveNoCliChoice(answer, recommended = 'html') {
+  const choice = answer.trim().toLowerCase()
+  if (!choice) return recommended
+  const modes = {
+    '1': 'published', published: 'published', apps: 'published',
+    '2': 'local', local: 'local',
+    '3': 'html', html: 'html',
+  }
+  if (!modes[choice]) throw new Error('Escolha 1 para aplicativo publicado, 2 para React+BFF configurado ou 3 para HTML.')
+  return modes[choice]
+}
+
+export function automaticNoCliCandidates(values) {
+  const candidates = []
+  const url = configuredPublishedAppUrl(values)
+  if (url) candidates.push({ mode: 'published', url })
+  if (!missingLocalConfiguration(values).length) candidates.push({ mode: 'local' })
+  candidates.push({ mode: 'html' })
+  return candidates
+}
+
+export function publishedProbeDecision(status) {
+  if (status === 401 || status === 403) return 'authentication'
+  if (status >= 200 && status < 400) return 'ready'
+  return 'fallback'
+}
+
+export async function probePublishedApp(url, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8_000),
+      headers: { 'user-agent': 'Databricks-Text-to-Dashboard-Setup/0.2' },
+    })
+    await response.body?.cancel()
+    return { decision: publishedProbeDecision(response.status), status: response.status }
+  } catch {
+    return { decision: 'fallback', status: 0 }
+  }
 }
 
 export function resolveModeChoice(answer, appsDetected, recommended = appsDetected ? 'apps' : 'local') {
@@ -152,7 +220,9 @@ function databricks(args, { inherit = false } = {}) {
     }
     child.on('error', (error) => {
       if (error.code === 'ENOENT') {
-        reject(new Error('Databricks CLI não encontrado. Peça ao agente para instalar a versão atual e tente novamente.'))
+        const missing = new Error('Databricks CLI não encontrado. Use o caminho Sem CLI ou instale a versão oficial atual mediante confirmação.')
+        missing.code = 'DATABRICKS_CLI_NOT_FOUND'
+        reject(missing)
       } else reject(error)
     })
     child.on('close', (code) => {
@@ -325,6 +395,195 @@ async function htmlSetup(rl) {
   console.log('Para HTML com dados reais, configure Apps ou React+BFF e use a mesma exportação depois da consulta.')
 }
 
+async function ensureDependenciesAutomatic() {
+  const tsxCli = path.join(appRoot, 'node_modules', 'tsx', 'dist', 'cli.mjs')
+  try {
+    await access(tsxCli)
+    return tsxCli
+  } catch { /* Instala somente as dependências já fixadas no lockfile. */ }
+  console.log('Dependências locais ausentes; executando npm ci com o lockfile do projeto...')
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['ci'], { cwd: appRoot, stdio: 'inherit' })
+    child.on('error', reject)
+    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`npm ci terminou com código ${code}.`)))
+  })
+  return tsxCli
+}
+
+async function openBrowser(url) {
+  if (process.env.DTD_SETUP_NO_BROWSER === '1') {
+    console.log(`Abertura automática do navegador desativada nesta execução. Acesse: ${url}`)
+    return false
+  }
+  const command = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open'
+  const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url]
+  const opened = await new Promise((resolve) => {
+    const child = spawn(command, args, { detached: true, stdio: 'ignore' })
+    child.once('error', () => resolve(false))
+    child.once('spawn', () => { child.unref(); resolve(true) })
+  })
+  if (!opened) console.log(`Não foi possível abrir o navegador automaticamente. Acesse: ${url}`)
+  return opened
+}
+
+async function localHealth(baseUrl) {
+  try {
+    const response = await fetch(`${baseUrl}/api/health`, { signal: AbortSignal.timeout(1_500) })
+    await response.body?.cancel()
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+async function startLocalExperience(mode, configuredPort) {
+  const tsxCli = await ensureDependenciesAutomatic()
+  const port = process.env.DTD_SETUP_PORT || configuredPort || '7100'
+  const existingUrl = `http://localhost:${port}`
+  if (await localHealth(existingUrl)) {
+    console.log(`Instância local saudável encontrada em ${existingUrl}; nenhum processo duplicado será iniciado.`)
+    await openBrowser(existingUrl)
+    return
+  }
+
+  console.log(`Iniciando o estúdio ${mode === 'local' ? 'React+BFF com OAuth configurado' : 'de demonstração com dados sintéticos'}...`)
+  const child = spawn(process.execPath, [tsxCli, 'server/index.ts', '--host', '127.0.0.1', '--port', String(port)], {
+    cwd: appRoot,
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  let exited = false
+  let exitCode
+  let output = ''
+  child.once('close', (code) => { exited = true; exitCode = code })
+  child.stdout.on('data', (chunk) => {
+    const text = String(chunk)
+    output = `${output}${text}`.slice(-8_000)
+    process.stdout.write(text)
+  })
+  child.stderr.on('data', (chunk) => process.stderr.write(chunk))
+  const stop = () => { if (!exited) child.kill('SIGTERM') }
+  process.once('SIGINT', stop)
+  process.once('SIGTERM', stop)
+
+  try {
+    const deadline = Date.now() + 30_000
+    let url = ''
+    while (Date.now() < deadline) {
+      if (exited) throw new Error(`O servidor encerrou antes do health check (código ${exitCode}).`)
+      const match = output.match(/Databricks Text to Dashboard em (http:\/\/localhost:\d+)/)
+      if (match) {
+        url = match[1]
+        if (await localHealth(url)) break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    if (!url || !(await localHealth(url))) throw new Error('O servidor não respondeu ao health check em 30 segundos.')
+    console.log(`Health check aprovado em ${url}.`)
+    if (mode === 'local') console.log('Abra “Entrar com Databricks” e valide uma pergunta simples, SQL, números e permissões.')
+    else console.log('Modo demonstração: selecione “Explorar demonstração”. Todos os números são sintéticos.')
+    await openBrowser(url)
+    console.log('O estúdio permanecerá vinculado a este assistente. Use Ctrl+C para encerrar.')
+    if (!exited) await new Promise((resolve) => { child.once('close', resolve) })
+  } catch (error) {
+    stop()
+    throw error
+  } finally {
+    process.removeListener('SIGINT', stop)
+    process.removeListener('SIGTERM', stop)
+  }
+}
+
+async function automaticNoCliSetup(env) {
+  console.log('\nModo automático Sem CLI: detectar → escolher → verificar → abrir; sem criar recursos ou solicitar segredos.')
+  const candidates = forceDemo ? [{ mode: 'html' }] : automaticNoCliCandidates(env.values)
+  for (const candidate of candidates) {
+    if (candidate.mode === 'published') {
+      console.log(`Verificando o aplicativo publicado configurado (${candidate.url})...`)
+      const probe = await probePublishedApp(candidate.url)
+      if (probe.decision === 'fallback') {
+        console.log(`A URL não ficou disponível para uso (${probe.status ? `HTTP ${probe.status}` : 'falha de rede/timeout'}). Tentando a próxima rota.`)
+        continue
+      }
+      console.log(probe.decision === 'authentication'
+        ? `O serviço respondeu HTTP ${probe.status}; o navegador será aberto para login ou revisão de acesso, sem contornar permissões.`
+        : `O serviço respondeu HTTP ${probe.status}; abrindo o navegador.`)
+      await openBrowser(candidate.url)
+      return
+    }
+    try {
+      await startLocalExperience(candidate.mode, env.values.PORT)
+      return
+    } catch (error) {
+      if (candidate.mode === 'html') throw error
+      console.log(`Não foi possível iniciar o React+BFF: ${error.message}`)
+      console.log('Tentando a demonstração HTML como fallback técnico; dados reais não serão substituídos silenciosamente.')
+    }
+  }
+}
+
+async function noCliSetup(rl, env, { automatic = false } = {}) {
+  console.log('\nCaminho Sem CLI: Azure CLI, Databricks CLI e Teams CLI não são necessários.')
+  console.log('Nenhum recurso será criado ou alterado. O navegador será usado para login quando a modalidade escolhida oferecer essa autenticação.')
+  console.log(`Node.js detectado: ${process.version}. Este caminho reutiliza configuração existente; não solicita tokens nem client secret.`)
+  if (automatic) {
+    await automaticNoCliSetup(env)
+    return
+  }
+
+  const publishedUrl = configuredPublishedAppUrl(env.values)
+  const missing = missingLocalConfiguration(env.values)
+  const recommended = recommendedNoCliMode(env.values)
+  console.log('\nDetecção local, sem consultar o workspace:')
+  console.log(`  Aplicativo Apps/BFF publicado: ${publishedUrl ? 'URL HTTPS configurada' : 'não configurado; você pode informar a URL'}`)
+  console.log(`  OAuth React+BFF: ${missing.length ? `configuração incompleta (${missing.join(', ')})` : 'parâmetros necessários presentes; conexão ainda não validada'}`)
+  console.log('  HTML/demonstração: disponível sem login e sem consultar dados reais')
+  console.log('\nA melhor rota conhecida fica como padrão; as alternativas continuam disponíveis:')
+  console.log(`  1. Abrir Databricks Apps ou React+BFF já publicado ${recommended === 'published' ? '(RECOMENDADO)' : ''}`)
+  console.log('     Não exige instalação local; a publicação precisa ter sido feita por outra máquina ou CI/CD.')
+  console.log(`  2. Executar React+BFF com OAuth já configurado ${recommended === 'local' ? '(RECOMENDADO)' : ''}`)
+  console.log('     Reutiliza app/.env; segredos permanecem no BFF e não são exibidos.')
+  console.log(`  3. Preparar HTML/demonstração local ${recommended === 'html' ? '(RECOMENDADO)' : ''}`)
+  console.log('     Funciona sem CLI; nesta rota isolada, os dados são sintéticos.')
+  const defaults = { published: '1', local: '2', html: '3' }
+
+  while (true) {
+    const answer = await rl.question(`Escolha 1, 2 ou 3 [${defaults[recommended]}]: `)
+    let mode
+    try { mode = resolveNoCliChoice(answer, recommended) } catch (error) { console.log(error.message); continue }
+    if (mode === 'html') {
+      await htmlSetup(rl)
+      return
+    }
+    if (mode === 'local') {
+      if (missing.length) {
+        console.log(`\nAinda faltam: ${missing.join(', ')}.`)
+        console.log('Peça ao administrador para provisionar o OAuth App e o Genie e configurar app/.env por um canal seguro. Não cole segredos aqui.')
+        console.log('Depois execute npm run setup:no-cli novamente ou escolha outra rota agora.')
+        continue
+      }
+      console.log('\nConfiguração local encontrada, mas a conexão real ainda precisa de aceite. Execute:')
+      console.log('  cd app && npm run dev -- --host 127.0.0.1 --port 7100')
+      console.log(`Abra ${env.values.APP_BASE_URL || 'http://localhost:7100'} e selecione “Entrar com Databricks”.`)
+      console.log('Faça uma pergunta simples e confira SQL, números e permissões antes de usar relatórios empresariais.')
+      return
+    }
+
+    const urlInput = (await rl.question(`URL HTTPS do aplicativo publicado${publishedUrl ? ` [${publishedUrl}]` : ''}: `)).trim()
+    try {
+      const url = normalizePublishedAppUrl(urlInput || publishedUrl)
+      env.content = await saveEnv(env.content, { PUBLISHED_APP_URL: url })
+      env.values.PUBLISHED_APP_URL = url
+      console.log('\nAplicativo pronto para uso sem CLI. Abra esta URL e conclua o login no navegador:')
+      console.log(url)
+      console.log('A URL foi preservada em app/.env; nenhuma conexão ou permissão foi presumida.')
+      return
+    } catch (error) {
+      console.log(error.message)
+    }
+  }
+}
+
 async function installDependencies(rl) {
   const install = (await rl.question('Instalar/validar dependências com npm ci agora? [S/n]: ')).trim().toLowerCase()
   if (install && !['s', 'sim', 'y', 'yes'].includes(install)) return
@@ -386,10 +645,12 @@ async function createOAuthApp(rl, appBaseUrl) {
 
 async function main() {
   if (process.argv.includes('--help')) {
-    console.log('Uso: npm run setup        Assistente guiado; detecta e recomenda, mas permite escolher qualquer modo.')
+    console.log('Uso: npm run setup        Assistente guiado; se faltar o Databricks CLI, oferece a rota Sem CLI.')
     console.log('     npm run setup:apps   Vai direto ao Databricks Apps, incluindo Free Edition.')
     console.log('     npm run setup:local  Vai direto ao React+BFF local/externo com OAuth personalizado.')
-    console.log('     npm run setup:html   Prepara somente a demonstração e a exportação HTML, sem login ou deploy.')
+    console.log('     npm run setup:html   Prepara somente a demonstração e a exportação HTML, sem CLI, login ou deploy.')
+    console.log('     npm run setup:no-cli Reutiliza app publicado/OAuth pronto ou prepara HTML, sem chamar CLIs.')
+    console.log('     npm run setup:auto   Detecta, verifica, escolhe fallback e abre o estúdio automaticamente.')
     console.log('O assistente abre o navegador para login nos modos conectados. Segredos locais são gravados somente em app/.env; o modo Apps não grava tokens.')
     return
   }
@@ -397,11 +658,22 @@ async function main() {
   try {
     console.log('Databricks Text-to-Dashboard · configuração assistida')
     console.log('Nenhum token ou client secret será exibido neste terminal.\n')
-    const version = await databricks(['--version'])
-    console.log(`CLI detectado: ${version.trim().split('\n')[0]}`)
-    let env = await readEnv()
+    const env = await readEnv()
     if (explicitMode === 'html') {
       await htmlSetup(rl)
+      return
+    }
+    if (explicitMode === 'no-cli' || explicitMode === 'auto') {
+      await noCliSetup(rl, env, { automatic: explicitMode === 'auto' })
+      return
+    }
+    try {
+      const version = await databricks(['--version'])
+      console.log(`CLI detectado: ${version.trim().split('\n')[0]}`)
+    } catch (error) {
+      if (error.code !== 'DATABRICKS_CLI_NOT_FOUND') throw error
+      console.log('Databricks CLI não encontrado. A configuração seguirá pela alternativa Sem CLI, sem instalar nada.')
+      await noCliSetup(rl, env)
       return
     }
     const hostInput = (await rl.question(`URL do workspace${env.values.DATABRICKS_HOST ? ` [${env.values.DATABRICKS_HOST}]` : ''}: `)).trim()

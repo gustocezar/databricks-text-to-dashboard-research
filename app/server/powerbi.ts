@@ -1,4 +1,5 @@
 import { unzipSync } from 'fflate'
+import { performance } from 'node:perf_hooks'
 import { POWERBI_MAX_FILE_BYTES, type PowerBICoverage, type PowerBIInputKind, type PowerBIReportSpec } from '../shared/powerbi'
 import { decodePowerBIText, parsePowerBIJson, safeFileName, uniqueStrings } from './powerbi-ast'
 import { mergeModelResults, parseDataModelSchema, parseTmdlFiles, type PowerBIModelResult } from './powerbi-model'
@@ -61,6 +62,7 @@ function detectInputKind(fileName: string, paths: string[], hasBinaryDataModel: 
 }
 
 export function analyzePowerBIArchive(input: Uint8Array, requestedFileName: string): PowerBIReportSpec {
+  const analysisStartedAt = performance.now()
   if (!input.length) throw new PowerBIImportError('O arquivo está vazio.', 400, 'POWERBI_FILE_EMPTY')
   if (input.byteLength > POWERBI_MAX_FILE_BYTES) throw new PowerBIImportError('O arquivo excede o limite de 100 MB.', 413, 'POWERBI_FILE_TOO_LARGE')
   const fileName = safeFileName(requestedFileName)
@@ -132,5 +134,6 @@ export function analyzePowerBIArchive(input: Uint8Array, requestedFileName: stri
   }
   if (!summary.pages && !summary.tables) throw new PowerBIImportError('O pacote não contém um relatório ou modelo compatível. Para PBIP, compacte a pasta que contém os projetos .Report e .SemanticModel.', 422, 'POWERBI_DEFINITION_NOT_FOUND')
   const complete = { ...withCoverage, targets: buildPowerBITargetPlans(withCoverage), summary }
-  return { ...complete, assessment: buildPowerBIAssessment(complete) }
+  const analysisDurationMs = Math.max(0, Math.round(performance.now() - analysisStartedAt))
+  return { ...complete, assessment: buildPowerBIAssessment({ ...complete, analysisDurationMs }) }
 }

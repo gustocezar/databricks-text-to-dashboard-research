@@ -1,16 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
+import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
 import {
+  automaticNoCliCandidates,
   buildAgentDefinition,
+  configuredPublishedAppUrl,
   extractAgentId,
+  missingLocalConfiguration,
   normalizeAppBaseUrl,
   normalizeAppName,
   normalizeDatabricksHost,
+  normalizePublishedAppUrl,
   parseCliJson,
   parseEnvContent,
   parseTableIdentifiers,
+  probePublishedApp,
+  publishedProbeDecision,
+  recommendedNoCliMode,
   recommendedSetupMode,
   resolveModeChoice,
+  resolveNoCliChoice,
   upsertEnvContent,
 } from './setup-databricks.mjs'
 
@@ -58,6 +69,150 @@ test('usuário pode escolher qualquer modalidade independentemente da detecção
   assert.equal(resolveModeChoice('2', true, 'apps'), 'local')
   assert.equal(resolveModeChoice('3', true, 'apps'), 'html')
   assert.throws(() => resolveModeChoice('4', true), /Escolha 1/)
+})
+
+test('Sem CLI aceita somente URL HTTPS publicada e ignora URL local na detecção', () => {
+  assert.equal(normalizePublishedAppUrl('https://dashboards.example.com/'), 'https://dashboards.example.com')
+  assert.throws(() => normalizePublishedAppUrl('http://localhost:7100'), /HTTPS/)
+  assert.equal(configuredPublishedAppUrl({ APP_BASE_URL: 'http://localhost:7100' }), '')
+  assert.equal(configuredPublishedAppUrl({ APP_BASE_URL: 'https://dashboards.example.com' }), 'https://dashboards.example.com')
+  assert.equal(configuredPublishedAppUrl({ PUBLISHED_APP_URL: 'https://apps.example.com', APP_BASE_URL: 'https://outra.example.com' }), 'https://apps.example.com')
+})
+
+test('Sem CLI recomenda publicado, OAuth pronto ou HTML como melhor padrão disponível', () => {
+  const oauth = {
+    DATABRICKS_HOST: 'https://workspace.example.com',
+    DATABRICKS_CLIENT_ID: 'client-id',
+    DATABRICKS_CLIENT_SECRET: 'secret',
+    DATABRICKS_GENIE_SPACE_ID: 'space-id',
+  }
+  assert.equal(recommendedNoCliMode({ ...oauth, PUBLISHED_APP_URL: 'https://apps.example.com' }), 'published')
+  assert.equal(recommendedNoCliMode(oauth), 'local')
+  assert.equal(recommendedNoCliMode({}), 'html')
+  assert.equal(recommendedNoCliMode({ ...oauth, DATABRICKS_CLIENT_SECRET: '' }), 'html')
+  assert.deepEqual(missingLocalConfiguration({ DATABRICKS_HOST: 'https://workspace.example.com' }), [
+    'DATABRICKS_CLIENT_ID', 'DATABRICKS_CLIENT_SECRET', 'DATABRICKS_GENIE_SPACE_ID',
+  ])
+})
+
+test('Sem CLI preserva escolha manual entre publicado, React+BFF e HTML', () => {
+  assert.equal(resolveNoCliChoice('', 'published'), 'published')
+  assert.equal(resolveNoCliChoice('', 'local'), 'local')
+  assert.equal(resolveNoCliChoice('', 'html'), 'html')
+  assert.equal(resolveNoCliChoice('1', 'html'), 'published')
+  assert.equal(resolveNoCliChoice('apps', 'html'), 'published')
+  assert.equal(resolveNoCliChoice('2', 'published'), 'local')
+  assert.equal(resolveNoCliChoice('3', 'local'), 'html')
+  assert.throws(() => resolveNoCliChoice('4'), /Escolha 1/)
+})
+
+test('modo automático ordena candidatos e sempre conserva HTML como última rota', () => {
+  const oauth = {
+    DATABRICKS_HOST: 'https://workspace.example.com',
+    DATABRICKS_CLIENT_ID: 'client-id',
+    DATABRICKS_CLIENT_SECRET: 'secret',
+    DATABRICKS_GENIE_SPACE_ID: 'space-id',
+  }
+  assert.deepEqual(automaticNoCliCandidates({ ...oauth, PUBLISHED_APP_URL: 'https://apps.example.com' }), [
+    { mode: 'published', url: 'https://apps.example.com' }, { mode: 'local' }, { mode: 'html' },
+  ])
+  assert.deepEqual(automaticNoCliCandidates(oauth), [{ mode: 'local' }, { mode: 'html' }])
+  assert.deepEqual(automaticNoCliCandidates({}), [{ mode: 'html' }])
+})
+
+test('health check publico diferencia pronto, autenticação e fallback técnico', async () => {
+  assert.equal(publishedProbeDecision(200), 'ready')
+  assert.equal(publishedProbeDecision(302), 'ready')
+  assert.equal(publishedProbeDecision(401), 'authentication')
+  assert.equal(publishedProbeDecision(403), 'authentication')
+  assert.equal(publishedProbeDecision(404), 'fallback')
+  assert.equal(publishedProbeDecision(503), 'fallback')
+  assert.deepEqual(await probePublishedApp('https://apps.example.com', async () => ({ status: 302, body: null })), {
+    decision: 'ready', status: 302,
+  })
+  assert.deepEqual(await probePublishedApp('https://apps.example.com', async () => { throw new Error('offline') }), {
+    decision: 'fallback', status: 0,
+  })
+})
+
+const setupScript = fileURLToPath(new URL('./setup-databricks.mjs', import.meta.url))
+const withoutCli = { ...process.env, PATH: '' }
+
+async function availablePort() {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const port = 20_000 + Math.floor(Math.random() * 20_000)
+    const available = await new Promise((resolve, reject) => {
+      const server = createServer()
+      server.once('error', (error) => error.code === 'EADDRINUSE' ? resolve(false) : reject(error))
+      server.listen(port, '127.0.0.1', () => server.close(() => resolve(true)))
+    })
+    if (available) return port
+  }
+  throw new Error('Não foi possível reservar uma porta para o aceite automático.')
+}
+
+test('setup:html executa sem Databricks CLI e sem instalar dependências automaticamente', () => {
+  const result = spawnSync(process.execPath, [setupScript, '--html'], {
+    input: 'n\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
+  })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Modo HTML\/demonstração selecionado/)
+  assert.doesNotMatch(result.stdout, /CLI detectado/)
+})
+
+test('setup geral oferece fallback Sem CLI quando o executável não existe', () => {
+  const result = spawnSync(process.execPath, [setupScript], {
+    input: '3\nn\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
+  })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Databricks CLI não encontrado/)
+  assert.match(result.stdout, /Caminho Sem CLI/)
+  assert.match(result.stdout, /HTML\/demonstração local \(RECOMENDADO\)/)
+  assert.match(result.stdout, /Modo HTML\/demonstração selecionado/)
+})
+
+test('setup:no-cli direto nunca exige o executável Databricks', () => {
+  const result = spawnSync(process.execPath, [setupScript, '--no-cli'], {
+    input: '3\nn\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
+  })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Caminho Sem CLI/)
+  assert.match(result.stdout, /Azure CLI, Databricks CLI e Teams CLI não são necessários/)
+  assert.match(result.stdout, /Modo HTML\/demonstração selecionado/)
+})
+
+test('setup:auto inicia demonstração, verifica saúde e encerra sem deixar servidor', async (t) => {
+  const port = await availablePort()
+  const child = spawn(process.execPath, [setupScript, '--no-cli', '--auto', '--demo'], {
+    env: { ...withoutCli, DTD_SETUP_NO_BROWSER: '1', DTD_SETUP_PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  t.after(() => { if (child.exitCode === null) child.kill('SIGKILL') })
+  let stdout = ''
+  let stderr = ''
+  child.stdout.on('data', (chunk) => { stdout += chunk })
+  child.stderr.on('data', (chunk) => { stderr += chunk })
+  const closed = new Promise((resolve) => child.once('close', resolve))
+  let timer
+  try {
+    await Promise.race([
+      new Promise((resolve, reject) => {
+        child.stdout.on('data', (chunk) => { if (String(chunk).includes('O estúdio permanecerá vinculado')) resolve() })
+        child.once('close', (code) => reject(new Error(`Setup encerrou antes do aceite (${code}): ${stdout}\n${stderr}`)))
+      }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Timeout do aceite automático: ${stdout}\n${stderr}`)), 30_000) }),
+    ])
+    clearTimeout(timer)
+    const response = await fetch(`http://localhost:${port}/api/health`)
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { status: 'ok' })
+    assert.match(stdout, /Health check aprovado/)
+    assert.match(stdout, /Todos os números são sintéticos/)
+    child.kill('SIGTERM')
+    assert.equal(await closed, 0, stderr)
+  } finally {
+    clearTimeout(timer)
+  }
 })
 
 test('valida, ordena e remove tabelas duplicadas', () => {

@@ -42,6 +42,8 @@ A recomendação segue esta regra:
 
 Falha de leitura significa **não confirmado**, não “recurso inexistente”. Listar Apps não comprova permissão para criar ou atualizar um app. Criar recursos continua dependendo do resumo e da confirmação `CRIAR`. Permissões de account admin/OAuth são verificadas somente se o usuário escolher React+BFF e precisar criar o OAuth App.
 
+Quando o Databricks CLI não estiver disponível ou não puder ser instalado, `npm run setup` entra no caminho **Sem CLI** e `npm run setup:no-cli` o seleciona diretamente. A recomendação passa a usar somente evidências locais: URL HTTPS publicada → OAuth local completo → HTML/demonstração. A primeira opção reutiliza Apps/BFF publicado por outra máquina ou CI/CD; a segunda não provisiona OAuth nem Genie; a terceira usa dados sintéticos. Nenhuma chama Azure CLI ou Teams CLI, cria recursos ou declara conexão validada. As três opções continuam disponíveis para o usuário. `npm run setup:auto` percorre essas rotas sem perguntas, testa saúde, reutiliza servidor local existente, aplica fallback técnico explícito e abre o navegador; 401/403 são tratados como autenticação/autorização, nunca como motivo para contornar acesso.
+
 ### 1.2 Genie oficial no Teams versus bot customizado
 
 | Critério | Databricks Genie app oficial | Nosso bot customizado |

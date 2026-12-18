@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
-import type { PowerBIAssessment, PowerBIIndicatorBaseline, PowerBIReportSpec, PowerBIVisual } from '../shared/powerbi'
+import type { PowerBIAssessment, PowerBIDatabricksLineage, PowerBIIndicatorBaseline, PowerBIReportSpec, PowerBIVisual } from '../shared/powerbi'
 import { filterCount } from './powerbi-report'
+import { buildPowerBIRecommendations } from './powerbi-recommendations'
 
-type AssessmentSource = Pick<PowerBIReportSpec, 'generatedAt' | 'report' | 'model'>
+type AssessmentSource = Pick<PowerBIReportSpec, 'generatedAt' | 'source' | 'report' | 'model'> & { analysisDurationMs?: number }
 
 function visualKey(pageId: string, visual: PowerBIVisual) {
   return `${pageId}/${visual.id}`
@@ -48,14 +49,35 @@ export function buildPowerBIAssessment(spec: AssessmentSource): PowerBIAssessmen
   const rlsRules = spec.model.roles.reduce((total, role) => total + role.permissions.length, 0)
   const filters = filterCount(spec)
   const sources = tables.flatMap((table) => table.sources)
+  const databricksLineage: PowerBIDatabricksLineage[] = tables.flatMap((table) => table.sources
+    .filter((source) => source.connector === 'Databricks')
+    .map((source, index): PowerBIDatabricksLineage => {
+      const complete = Boolean(source.catalog && source.schema && source.table)
+      return {
+        id: `${table.name}:${source.catalog || ''}.${source.schema || ''}.${source.table || ''}:${index}`,
+        powerBITable: table.name,
+        connector: 'Databricks',
+        catalog: source.catalog,
+        schema: source.schema,
+        table: source.table,
+        fullyQualifiedName: complete ? `${source.catalog}.${source.schema}.${source.table}` : null,
+        mappingStatus: complete ? 'complete' : 'incomplete',
+        unityCatalogStatus: 'not-verified',
+        verificationDetail: complete
+          ? 'Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados.'
+          : 'Conector Databricks identificado, mas o caminho catalogo.schema.tabela está incompleto; Unity Catalog não consultado.',
+      }
+    }))
+  const databricksTables = new Set(databricksLineage.map((item) => item.fullyQualifiedName).filter((name): name is string => Boolean(name))).size
   const fingerprint = createHash('sha256').update(JSON.stringify({ report: spec.report, model: spec.model })).digest('hex')
 
   return {
     kind: 'PowerBIMigrationAssessment',
-    version: 1,
+    version: 2,
     baselineId: fingerprint.slice(0, 16),
     sourceFingerprint: fingerprint,
     createdAt: spec.generatedAt,
+    analysisDurationMs: Math.max(0, Math.round(spec.analysisDurationMs || 0)),
     metrics: {
       pages: spec.report.pages.length,
       visuals: visuals.length,
@@ -76,13 +98,18 @@ export function buildPowerBIAssessment(spec: AssessmentSource): PowerBIAssessmen
       partitions: tables.reduce((total, table) => total + table.partitions.length, 0),
       sources: sources.length,
       databricksSources: sources.filter((source) => source.connector === 'Databricks').length,
+      databricksTables,
     },
     indicators,
     visualDescriptions: visuals.map(({ page, visual }) => ({ id: visualKey(page.id, visual), page: page.name, title: visual.title || '', visualType: visual.type })),
+    databricksLineage,
+    recommendations: buildPowerBIRecommendations(spec, databricksLineage),
     limitations: [
       'A baseline contém definições e contagens estruturais; valores exibidos pelo Power BI não foram lidos.',
       'DAX, Power Query, interações e regras RLS foram preservados quando legíveis, mas não executados.',
       'A homologação de números exige evidências do original e do destino no mesmo contexto de filtro e período.',
+      'A linhagem Databricks é um mapa candidato extraído do arquivo; existência e permissões no Unity Catalog exigem validação autenticada.',
+      'O tempo de análise mede somente a importação estrutural no BFF, não a abertura do Power BI ou do destino.',
     ],
   }
 }

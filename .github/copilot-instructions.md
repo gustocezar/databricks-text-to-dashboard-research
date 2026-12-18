@@ -2,7 +2,7 @@
 
 Leia também `AGENTS.md` e `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
 
-- Para comparar modalidades, execute `cd app && npm run setup`: consulte Apps, Genie e warehouses por leitura e recomende, mas deixe todas as opções selecionáveis. Listar não comprova permissão de criação; falha significa “não confirmado”. Use `setup:apps`, `setup:local` ou `setup:html` para ir direto ao modo escolhido. Siga `docs/CONFIGURACAO-ASSISTIDA.md` e `docs/SIMULACAO-FREE-EDITION.md`.
+- Para comparar modalidades, execute `cd app && npm run setup`: consulte Apps, Genie e warehouses por leitura e recomende, mas deixe todas as opções selecionáveis. Listar não comprova permissão de criação; falha significa “não confirmado”. Use `setup:apps`, `setup:local`, `setup:html` ou `setup:no-cli` para ir direto ao modo escolhido. Sem Databricks CLI, ofereça automaticamente Apps/BFF publicado, OAuth local pronto ou HTML, sem criar recursos nem pedir segredos. Para orquestrar health check, fallback e abertura do navegador, use `setup:auto` e encerre o servidor temporário após o aceite. Siga `docs/CONFIGURACAO-ASSISTIDA.md` e `docs/SIMULACAO-FREE-EDITION.md`.
 - No Free Edition, não tente account console, APIs de conta nem criação de OAuth App personalizado; use a autorização de usuário do Databricks Apps com escopo `genie`.
 - O usuário fará login e consentimento no navegador. Não peça tokens ou client secret no chat.
 - Nunca mostre `.env`, `.env.teams` ou segredos em prompts, respostas, logs ou commits; o pacote Teams contém somente manifesto e ícones.

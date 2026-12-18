@@ -117,12 +117,39 @@ export interface PowerBIIndicatorBaseline {
   visuals: string[]
 }
 
+export type PowerBIRecommendationCategory = 'performance' | 'governance' | 'ontology' | 'security'
+
+export interface PowerBIRecommendation {
+  id: string
+  category: PowerBIRecommendationCategory
+  priority: 'high' | 'medium' | 'low'
+  title: string
+  rationale: string
+  action: string
+  evidence: string[]
+  reference?: { label: string; url: string }
+}
+
+export interface PowerBIDatabricksLineage {
+  id: string
+  powerBITable: string
+  connector: 'Databricks'
+  catalog?: string
+  schema?: string
+  table?: string
+  fullyQualifiedName: string | null
+  mappingStatus: 'complete' | 'incomplete'
+  unityCatalogStatus: 'not-verified'
+  verificationDetail: string
+}
+
 export interface PowerBIAssessment {
   kind: 'PowerBIMigrationAssessment'
-  version: 1
+  version: 2
   baselineId: string
   sourceFingerprint: string
   createdAt: string
+  analysisDurationMs: number
   metrics: {
     pages: number
     visuals: number
@@ -143,9 +170,12 @@ export interface PowerBIAssessment {
     partitions: number
     sources: number
     databricksSources: number
+    databricksTables: number
   }
   indicators: PowerBIIndicatorBaseline[]
   visualDescriptions: { id: string; page: string; title: string; visualType: string }[]
+  databricksLineage: PowerBIDatabricksLineage[]
+  recommendations: PowerBIRecommendation[]
   limitations: string[]
 }
 

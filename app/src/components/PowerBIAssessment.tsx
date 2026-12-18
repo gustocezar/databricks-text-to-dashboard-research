@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, ClipboardCheck, Clock3, Download, FileUp, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import type { PowerBIReportSpec } from '../../shared/powerbi'
 import { createPowerBIValueEvidenceTemplate, parsePowerBIValueEvidence, runPowerBIHomologation, type PowerBIValidationStatus, type PowerBIValueObservation } from '../../shared/powerbi-validation'
+import { PowerBIRecommendations } from './PowerBIRecommendations'
+import { PowerBIPerformance } from './PowerBIPerformance'
 
 interface Props {
   spec: PowerBIReportSpec
@@ -51,7 +53,7 @@ export function PowerBIAssessment({ spec }: Props) {
     ['Regras', metrics.rules, `${metrics.filters} filtros · ${metrics.rlsRules} regras RLS`],
     ['Papéis RLS', metrics.roles, 'Associação de usuários ainda não migrada'],
     ['Partições', metrics.partitions, `${metrics.sources} fonte(s) de linhagem`],
-    ['Databricks', metrics.databricksSources, 'Fonte(s) Databricks identificada(s)'],
+    ['Databricks', metrics.databricksSources, `${metrics.databricksTables} objeto(s) com nome triplo · UC não verificado`],
   ] as const
 
   const rerun = (nextEvidence = evidence) => {
@@ -77,6 +79,8 @@ export function PowerBIAssessment({ spec }: Props) {
     <section className="powerbi-baseline-heading"><div><p className="overline">ASSESSMENT · BASELINE {spec.assessment.baselineId}</p><h3>O original antes da migração</h3><p>Inventário criado em {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(spec.assessment.createdAt))} · impressão digital {spec.assessment.sourceFingerprint.slice(0, 12)}…</p></div><ClipboardCheck size={30} /></section>
     <div className="powerbi-assessment-grid">{cards.map(([label, value, detail]) => <article key={label}><span>{label}</span><strong>{value}</strong><small>{detail}</small></article>)}</div>
 
+    <PowerBIRecommendations spec={spec} />
+
     <section className="powerbi-indicators"><div className="section-heading"><div><p className="overline">BIG NUMBERS E INDICADORES</p><h3>Baseline para reconciliação</h3></div><p>{homologation.coveredIndicators} de {homologation.totalIndicators} com valores de origem e destino.</p></div>
       {spec.assessment.indicators.length ? <div className="table-scroll"><table><thead><tr><th>Indicador</th><th>Origem / tipo</th><th>Formato</th><th>Power BI</th><th>Destino</th><th>Situação</th></tr></thead><tbody>{spec.assessment.indicators.map((indicator) => {
         const observation = observations.get(indicator.id.toLocaleLowerCase())
@@ -85,6 +89,8 @@ export function PowerBIAssessment({ spec }: Props) {
         return <tr key={indicator.id}><td><strong>{indicator.name}</strong><small>{indicator.id}</small></td><td>{indicator.table || 'Visual do relatório'}<small>{indicator.kind === 'measure' ? 'Medida DAX' : 'Big number visual'} · {indicator.visuals.length} uso(s)</small></td><td>{indicator.formatString || 'Não recuperado'}</td><td>{valueText(observation?.sourceValue)}</td><td>{valueText(observation?.targetValue)}</td><td><span className={`validation-status status-${status}`}><StatusIcon status={status} />{statusLabels[status]}</span></td></tr>
       })}</tbody></table></div> : <div className="powerbi-empty">Nenhuma medida ou big number foi identificado na definição legível. A homologação numérica depende de outra fonte de evidência.</div>}
     </section>
+
+    <PowerBIPerformance spec={spec} />
 
     <section className="powerbi-homologation"><div className="section-heading"><div><p className="overline">HOMOLOGAÇÃO AGÊNTICA</p><h3>Validar, diagnosticar e reexecutar</h3></div><div className={`homologation-badge status-${latest.status}`}><strong>{latest.status === 'approved-scope' ? 'Escopo homologado' : latest.status === 'divergent' ? 'Divergências encontradas' : 'Aguardando evidências'}</strong><span>{latest.structuralApproved ? 'Estrutura sem divergências' : 'Estrutura divergente'}</span></div></div>
       <div className="powerbi-validation-notice" role="note"><AlertTriangle size={19} /><div><strong>A aprovação é limitada às evidências disponíveis.</strong><p>A estrutura é comparada automaticamente. Para valores, baixe o modelo, preencha os números observados no Power BI e no destino no mesmo contexto e importe o JSON. Valores ausentes nunca são tratados como zero ou aprovados.</p></div></div>

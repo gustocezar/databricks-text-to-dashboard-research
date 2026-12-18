@@ -15,6 +15,13 @@ export function powerBIFileName(title: string, extension: 'html' | 'json') {
 }
 
 export function generatePowerBIBlueprint(spec: PowerBIReportSpec): string {
+  const offlineSpec: PowerBIReportSpec = {
+    ...spec,
+    assessment: {
+      ...spec.assessment,
+      recommendations: spec.assessment.recommendations.map((recommendation) => ({ ...recommendation, reference: undefined })),
+    },
+  }
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -28,7 +35,7 @@ export function generatePowerBIBlueprint(spec: PowerBIReportSpec): string {
 </style>
 </head>
 <body><main class="shell" id="app"><p>Carregando blueprint…</p></main>
-<script id="powerbi-spec" type="application/json">${safeJson(spec)}</script>
+<script id="powerbi-spec" type="application/json">${safeJson(offlineSpec)}</script>
 <script>
 (()=>{
 const spec=JSON.parse(document.getElementById('powerbi-spec').textContent);const app=document.getElementById('app');app.textContent='';

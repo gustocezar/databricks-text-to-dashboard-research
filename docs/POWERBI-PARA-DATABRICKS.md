@@ -1,7 +1,7 @@
 # Power BI → Databricks: análise e reconstrução agêntica
 
-**Data de referência:** 17 de dezembro de 2026
-**Estado:** laboratório de migração estrutural implementado, publicado e verificado no Databricks Apps em 17 de dezembro de 2026; continua sendo um MVP controlado
+**Data de referência:** 18 de dezembro de 2026
+**Estado:** laboratório estrutural publicado em 17 de dezembro de 2026; recomendações, linhagem, performance e o estúdio de migração/gêmeo sintético são incrementos locais ainda não publicados
 **Escopo:** arquivo único ou lote por pasta com PBIX, PBIT e PBIP; análise por link depende de OAuth Microsoft e consentimento no tenant
 
 ## 1. Resposta direta
@@ -10,7 +10,7 @@ Sim, existem projetos e recursos na base Databricks que resolvem partes importan
 
 > PBIX/PBIT/PBIP ou link → análise de relatório, modelo e linhagem → especificação canônica → escolha entre sete rotas de coexistência/migração → reconstrução reconciliada com o original.
 
-A opção adicionada à fábrica combina os caminhos existentes sem copiar indiscriminadamente código de terceiros. Nesta primeira etapa, ela produz um **inventário e uma prévia estrutural**, não um relatório com dados convertidos.
+A opção adicionada à fábrica combina os caminhos existentes sem copiar indiscriminadamente código de terceiros. Ela produz um **inventário, uma prévia estrutural e, separadamente, um plano com gêmeo sintético**. Nenhuma dessas saídas é apresentada como relatório de produção convertido.
 
 ### O que já funciona neste laboratório
 
@@ -24,9 +24,13 @@ A opção adicionada à fábrica combina os caminhos existentes sem copiar indis
 - Layout legado de PBIX: seções e `visualContainers`.
 - `DataModelSchema` e `model.bim`: tabelas, colunas, medidas, partições, relacionamentos e papéis.
 - TMDL: tabelas, colunas, medidas, partições, relacionamentos e papéis por parser de leitura.
-- Linhagem de conectores e caminhos catalog/schema/table recuperáveis de M ou SQL nativo.
+- Linhagem de conectores e caminhos catalog/schema/table recuperáveis de M ou SQL nativo, apresentada como mapa Power BI ↔ Databricks com estado de caminho e aviso `UC não verificado`.
+- Recomendações determinísticas e priorizadas de performance, governança, ontologia e segurança, com evidências, ação sugerida e referências oficiais; nenhuma alteração é aplicada automaticamente.
+- Tempo da análise estrutural no BFF e contrato `PowerBIPerformanceEvidence` para comparar abertura do relatório e visuais entre original e destino, com ganho, regressão, equivalência e pendências.
 - Contrato `PowerBIReportSpec`, cobertura por componente e avisos explícitos.
-- Prévia React por páginas e posições, sem dados ou valores inventados.
+- Prévia React por páginas e posições, sem dados na baseline estrutural.
+- Aba **Planejar e simular** com quatro modos de acesso, quatro estratégias, cinco destinos, seleção de artefatos com fechamento de dependências, seis layouts e aprimoramentos planejados.
+- Gêmeo sintético reproduzível no navegador, amostra JSON, script Python para `dbldatagen`, prévia React e HTML interativo com a mesma `DashboardSpec` sintética; nenhuma escrita automática no Unity Catalog.
 - Download do contrato JSON e de blueprint HTML offline, com navegação por páginas.
 - Matriz com **sete rotas de migração ou coexistência**, prós, contras, requisitos e próximos passos.
 - Rota de link que valida o endereço, mas responde `501 POWERBI_ONLINE_NOT_CONFIGURED` até existir OAuth Microsoft real.
@@ -40,6 +44,7 @@ A opção adicionada à fábrica combina os caminhos existentes sem copiar indis
 | [aibi-migration-map](https://github.com/databricks-solutions/technical-services-solutions/tree/main/aibi-migration/aibi-migration-map) | Aceita PBIT/PBIX e produz `mapping.yaml` e HTML de desenho-alto; roteia para Lakeview, Genie, App ou SQL Alert | Ajuda a planejar o destino antes da conversão | Referência para nossa matriz de destino e blueprint | Em PBIX com `DataModel` binário, não recupera todo o modelo/DAX; não mede fidelidade ou esforço completo |
 | [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer) | Executa 42 regras sobre PBIX, PBIP, workspace e Databricks; gera Markdown/HTML | Auditoria de prontidão e riscos de migração | Fonte para futuras regras de avaliação | É auditoria, não reconstrução |
 | [powerbi-on-databricks-migration-accelerator](https://github.com/databricks-solutions/powerbi-on-databricks-migration-accelerator) | Repoint de fontes Power BI para Databricks SQL | Mantém relatórios no Power BI usando Databricks como origem | Alternativa quando o objetivo é trocar a fonte, não sair do Power BI | Declara explicitamente que não converte para metric views ou AI/BI |
+| [databrickslabs/dbldatagen](https://github.com/databrickslabs/dbldatagen) | Geração Spark determinística de dados sintéticos, distribuições, relacionamentos e grandes volumes | Testar modelo, joins e carga sem dados sensíveis | Adaptador gerado a partir da seleção Power BI, com volume separado da amostra local e `WRITE_TO_UC=False` | Script gerado e sintaxe validada; execução no Databricks, custos e desempenho não foram medidos; Databricks Labs não oferece SLA |
 | [pbixray](https://github.com/Hugoberry/pbixray) | Biblioteca MIT multiplataforma para modelo, DAX, M, relacionamentos, RLS/OLS e dados VertiPaq | Extrai modelo de PBIX sem Power BI Desktop | Candidato a adaptador opcional para ampliar PBIX legado | Não lê a camada de relatório/visuais, não avalia DAX e não suporta PBIT/PBIP; dados exigem tratamento de sensibilidade |
 | [pbi-tools](https://github.com/MAQSoftware/pbi-tools) | Extrai e trabalha com artefatos Power BI e projetos | Engenharia e automação de arquivos Power BI | Alternativa de extração em ambientes compatíveis | Modelo PBIX depende de Windows/Desktop e APIs não documentadas; não é a base multiplataforma deste MVP |
 | [Power BI Desktop Projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview) | Formato PBIP com PBIR e TMDL legíveis | Preserva relatório e modelo em formato aberto de projeto | Entrada preferida para análise determinística | Exige exportação/salvamento pelo Power BI Desktop ou API |
@@ -82,7 +87,7 @@ flowchart LR
 
 ### Separação entre estrutura e dados
 
-`PowerBIReportSpec` possui `analysisMode: 'structural'` e `containsData: false`. O contrato inclui definições e expressões, mas não linhas do relatório. Não se cria um `DashboardSpec` com números artificiais. Isso evita confundir uma miniatura convincente com uma migração concluída.
+`PowerBIReportSpec` possui `analysisMode: 'structural'` e `containsData: false`. O contrato inclui definições e expressões, mas não linhas do relatório. Opcionalmente, **Planejar e simular** cria uma `PowerBIMigrationPlan` e uma `DashboardSpec` distinta, marcada `source: 'synthetic'`, somente com massa fictícia. A produção governada nunca reutiliza esses números como evidência real; a separação evita confundir uma prévia convincente com uma migração homologada.
 
 ### Assessment, baseline e homologação
 
@@ -101,6 +106,24 @@ Para valores, a interface gera `PowerBIValueEvidence` com uma observação por i
 Divergências estruturais disparam reconstrução do candidato a partir da baseline e nova matriz, limitada a três tentativas por execução. Para divergência numérica, o sistema classifica hipóteses — filtro, join, duplicidade, escala, sinal, agregação ou perda de registros — e aguarda nova execução do destino e nova evidência. Não é permitido copiar `sourceValue` para `targetValue` como correção.
 
 O histórico conserva até 20 tentativas na tela e no JSON de homologação baixado. Não há persistência em banco nesta etapa; recarregar a página encerra essa memória. A aquisição autônoma dos valores via Power BI online, DAX ou VertiPaq continua pendente.
+
+### Linhagem Power BI ↔ Databricks e recomendações
+
+`PowerBIMigrationAssessment` v2 transforma as fontes Databricks já extraídas de M/SQL em `databricksLineage`. Cada item relaciona a tabela do Power BI a `catalog`, `schema`, `table` e, quando os três existem, `fullyQualifiedName`. `mappingStatus=complete` significa somente que o nome triplo foi recuperado do arquivo. Todo item começa com `unityCatalogStatus=not-verified`: o laboratório não consulta o Unity Catalog e não declara existência, owner, certificação ou privilégio.
+
+A recomendação de governança orienta validar esses objetos com identidade autorizada e, se couber, configurar a integração oficial de metadados Power BI para representar relatórios downstream. Essa integração usa seu próprio modelo de autenticação para metadados e não substitui OAuth/OBO por usuário nas consultas deste app.
+
+`buildPowerBIRecommendations()` gera propostas determinísticas, sem chamada a LLM e sem executar mudanças. Performance considera DirectQuery, fontes Databricks e densidade de visuais; governança cobre lacunas, UC e aceite; ontologia trata medidas, relacionamentos, metric views e conceitos; segurança trata RLS/OLS, grupos, menor privilégio e acesso negado. Cada recomendação contém prioridade, justificativa, ação, evidências e referência oficial.
+
+### Comparativo de desempenho por evidências
+
+O BFF registra `analysisDurationMs`, que mede somente a análise estrutural do arquivo. Esse valor não é apresentado como ganho nem como abertura do Power BI/destino.
+
+`shared/powerbi-performance.ts` gera `PowerBIPerformanceEvidence` com `baselineId`, rótulos das versões e observações para `report:open` e cada visual. Cada observação aceita duração total de origem/destino, DAX opcional, contexto e tolerâncias. O parser limita a entrada a 1.000 observações, exige IDs conhecidos e únicos, durações finitas entre 0 e 86.400.000 ms e a baseline correta. Ausência é `null`, nunca zero.
+
+A tolerância padrão é `max(20 ms, 2% da maior duração)`. O comparativo classifica `improved`, `regressed`, `unchanged` e `pending`; `(origem - destino) / origem` produz percentual positivo quando o destino é mais rápido. Origem zero não gera percentual. A soma inclui somente pares preenchidos e não deve ser interpretada como tempo total de abertura quando há paralelismo.
+
+Nesta etapa, o JSON exportado diretamente pelo Performance Analyzer não é interpretado. Os tempos devem ser transcritos para o modelo canônico e medidos no destino em contexto equivalente. O comparativo de performance não altera nem substitui a homologação de valores, estrutura ou segurança.
 
 ### Cobertura por componente
 
@@ -170,10 +193,10 @@ Erros específicos incluem arquivo vazio, extensão inválida, ZIP inválido, ex
 
 1. OAuth Microsoft, consentimento e chamadas `getDefinition`/Export para links privados.
 2. Extração VertiPaq por `pbixray` ou automação Windows/Desktop.
-3. Conversão DAX → SQL/metric views e aquisição autônoma de resultados para reconciliação; a matriz atual compara evidências fornecidas, sem consultar o Power BI ou avaliar DAX.
+3. Conversão DAX → SQL/metric views e aquisição autônoma de resultados para reconciliação; a matriz atual compara evidências fornecidas. O simulador avalia somente agregações DAX simples sobre massa sintética e não consulta o Power BI.
 4. Execução de Power Query e resolução de credenciais/fontes.
 5. Geração/publicação AI/BI a partir desta interface.
-6. Consultas React governadas ligando campos e medidas a datasets.
+6. Consultas React governadas ligando campos e medidas a datasets reais; a prévia sintética já funciona localmente e não é um adaptador de produção.
 7. Equivalência de RLS/OLS e mapeamento de membros para identidades Databricks.
 8. Bookmarks, drill-through, tooltip pages, cross-filtering, visuais customizados e formatação avançada.
 9. Aceite com um PBIX real fornecido pelo usuário e com um tenant Microsoft real.
@@ -196,7 +219,7 @@ Os arquivos ficam em `artifacts/powerbi/`, ignorados pelo Git, e não são apres
 
 ### Testes automatizados e aceite visual
 
-A regressão final executou **74 testes aprovados**, lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS. O build conserva o aviso conhecido de chunk ECharts acima de 500 kB.
+A regressão atual executou **93 testes aprovados**, lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS. O build conserva o aviso conhecido de chunk ECharts acima de 500 kB.
 
 Os testes cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, DAX, RLS, relacionamentos, linhagem sem endpoint, ZIP inválido, extensão incorreta, autenticação da API, link não configurado, escape e CSP do blueprint. Os novos casos verificam baseline determinística, big numbers, cobertura pendente, valores aprovados/divergentes, diagnóstico de escala e perda de registros, correção estrutural em dois ciclos, evidência inválida/desconhecida, agrupamento de pasta PBIP e limites/falhas do lote.
 
@@ -205,6 +228,8 @@ No app local, os uploads PBIT e PBIP foram navegados em páginas/visuais, cobert
 O aceite ampliado do assessment gerou oito cartões e três indicadores, baixou o modelo de valores, detectou uma divergência sintética 100 × 50 e apresentou diagnóstico de perda de registros/filtro/relacionamento. Uma nova evidência produziu `approved-scope` e três tentativas no download da matriz. Um lote PBIT + cópia + PBIP apresentou três entradas, duas fingerprints e um grupo de duas possíveis versões. Uma pasta PBIP com 25 definições e um `localSettings.json` gerou uma baseline, zero falhas e um auxiliar ignorado. Os valores usados na homologação são sintéticos e não foram adquiridos do Power BI.
 
 Viewports de 1440, 1024, 768 e 375 px não apresentaram overflow horizontal. O novo fluxo não gerou erros JavaScript nem respostas HTTP ≥400. Capturas e downloads estão em `artifacts/acceptance/`, fora do Git, e o aceite completo está nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+O incremento local de assessment v2 foi verificado separadamente em 18 de dezembro de 2026. PBIT e PBIP exibiram seis recomendações, seis linhagens Databricks com **UC não verificado** e 12 observações de performance. Uma evidência sintética classificou 2 ganhos, 1 regressão, 1 equivalência e 8 pendências (3.500 ms → 2.740 ms; +21,7% somente na massa fictícia), sem preencher ausências com zero. O aceite detectou e corrigiu a perda de estado ao trocar de abas; na repetição, tempos e resumo permaneceram. Em 1440/375 px não houve overflow da página, a importação monitorada respondeu HTTP 200 e o console ficou sem erros. Detalhes na seção 14 do aceite. Este incremento não foi publicado no Apps e não mediu desempenho real.
 
 ### Publicação e verificação no Databricks Apps
 
@@ -230,3 +255,61 @@ Pela interface publicada, o PBIT gerou baseline `5b1633268bcb97b8`, o inventári
 - [Repositório `@pbip-tools/tmdl-parser`](https://github.com/iamahlramz/pbip-tools)
 
 As capacidades de produtos e APIs mudam. Antes de uma implantação futura, revisar as páginas oficiais e as versões efetivamente disponíveis no workspace/tenant.
+
+
+## 11. Migração sem fontes, aprimoramento e gêmeo sintético
+
+A aba **Planejar e simular** amplia o laboratório sem alterar o `PowerBIReportSpec` original. O usuário pode trabalhar somente com PBIX/PBIT/PBIP e metadados; não é necessário possuir acesso às tabelas de origem para planejar, selecionar artefatos e testar a apresentação.
+
+### 11.1 Acesso declarado, sem conexão silenciosa
+
+| Modo | Capacidade atual |
+|---|---|
+| `metadata_only` | Engenharia reversa das definições legíveis; nenhuma origem consultada. |
+| `embedded_data` | `DataModel` é tratado apenas como candidato a dados Import; não há extração VertiPaq nem confirmação de dados utilizáveis. |
+| `live_readonly` | Registra necessidade de OAuth e conector online; nenhuma conexão foi configurada ou aberta. |
+| `live_full` | Registra plano de leitura/escrita controlada; exige autorização separada e não executa publicação. |
+
+Escolher um modo não concede acesso nem muda permissões. A evidência do plano permanece `syntheticOnly: true` enquanto não houver um adaptador real validado.
+
+### 11.2 Estratégias e destinos
+
+| Estratégia | Comportamento |
+|---|---|
+| **Migrar como está** | Conserva todo o escopo legível e a baseline; o layout da simulação não altera o original. |
+| **Migração seletiva** | Permite escolher páginas, visuais e medidas. O fechamento inclui DAX referenciado, colunas, tabelas, filtros, joins e RLS aplicável. |
+| **Migrar e aprimorar** | Mantém o original e declara novas medidas/colunas para uma cópia PBIP/TMDL ou para o destino. |
+| **Redesenhar com modelos** | Aplica um dos seis layouts existentes a uma seleção de artefatos. |
+
+Destinos selecionáveis: React no Databricks Apps, React+BFF local/externo, HTML interativo offline, Databricks AI/BI e cópia Power BI em PBIP/TMDL. **A prévia React e o download HTML sintético estão implementados; AI/BI e alterações PBIP/TMDL continuam somente planejados.** Não existe regravação genérica de PBIX/PBIT binário.
+
+### 11.3 Seleção e observabilidade
+
+`shared/powerbi-migration.ts` gera `PowerBIMigrationPlan`, vinculado à `baselineId` e ao `sourceFingerprint`. A seleção registra itens automáticos, referências não resolvidas e avisos. Filtros do relatório acompanham qualquer seleção com páginas; dependências de novas colunas calculadas são analisadas antes dos joins. Aprimoramentos validam tabela, nome, expressão e colisões, sem mutar a baseline.
+
+A amostra informa tabelas materializadas, linhas locais, medidas calculadas/não avaliadas e joins íntegros. Ausência de campo ou DAX não suportado permanece explícita; não se inventa um número para preencher o indicador.
+
+### 11.4 Motor sintético e adaptador `dbldatagen`
+
+`shared/powerbi-synthetic.ts` oferece dois níveis independentes:
+
+1. **Amostra TypeScript local:** seed reproduzível dentro desse motor, no máximo 200 linhas por tabela, valores numéricos/categóricos/booleanos/datas, nulos e casos-limite. Relacionamentos selecionados recebem chaves compatíveis e verificação de órfãos.
+2. **Plano Spark com `dbldatagen`:** script Python separado, volume configurável de 1 a 1 bilhão de linhas por tabela, quatro partições no artefato atual, catálogo/schema isolados e `WRITE_TO_UC = False`. A escrita exige mudança manual consciente pelo operador; o app não cria recursos.
+
+A seed é repetível **dentro de cada motor**. A amostra TypeScript e o Spark não prometem gerar valores idênticos entre si. O volume de performance no plano não é materializado integralmente no navegador. O script teve somente a sintaxe validada localmente com `python -m py_compile`; PySpark/`dbldatagen` não foram instalados e nenhuma carga foi executada no Databricks.
+
+O avaliador local reconhece apenas `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `DISTINCTCOUNT` e `COUNTROWS` sem filtros. `CALCULATE`, contexto de filtro, time intelligence e DAX complexo ficam preservados e marcados para revisão. Novas colunas calculadas recebem valores fictícios para visualização, sem executar sua expressão. Esses resultados não constituem tradução DAX→SQL.
+
+### 11.5 Evidência e limites de homologação
+
+- Estrutura, layout, seleção, integridade referencial sintética e testes funcionais podem ser exercitados sem as fontes.
+- Valores reais, RLS/OLS de produção e desempenho real **não podem ser homologados** sem dados/serviço original e identidades autorizadas.
+- O perfil de carga permite benchmark sintético controlado, não comprova ganho sobre produção.
+- O HTML sintético é offline, copiável e sem revogação; sua etiqueta de dados fictícios não o torna apropriado para decisão empresarial.
+- Para homologar depois, usar a matriz existente com origem/destino no mesmo filtro, período, moeda e identidade. Nunca copiar números sintéticos para `sourceValue` ou `targetValue` como se fossem evidências reais.
+
+### 11.6 Verificação local deste incremento
+
+A regressão executou **93 testes aprovados**, lint, build, `npm audit` com 0 vulnerabilidades conhecidas e Chrome offline. Os novos testes cobrem estratégias, seleção recursiva, filtros, joins/RLS, colisões de campos, modos de acesso, reprodutibilidade, DAX suportado/não suportado, volume, script e entradas inválidas.
+
+No Chrome, o fixture PBIT percorreu migração completa, seletiva, aprimoramento, redesenho e performance. Foram baixados plano JSON, amostra JSON, script Python e HTML interativo; o HTML abriu offline com gráfico e etiqueta sintética. Desktop 1440 px e mobile 375 px não apresentaram overflow da página, console ou respostas HTTP com erro. A captura do HTML revelou e corrigiu a mensagem genérica de truncamento para distinguir amostra local de limite do BFF. Evidências estão em `artifacts/acceptance/powerbi-migration/`, fora do Git. Não houve deploy, execução Spark, publicação AI/BI ou alteração de PBIP.

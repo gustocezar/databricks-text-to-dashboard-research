@@ -6,13 +6,25 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 
 ### Adicionado
 
+- Caminho `npm run setup:no-cli` com recomendação da melhor rota localmente configurada: Apps/BFF HTTPS já publicado, React+BFF com OAuth pronto ou HTML/demonstração. As alternativas permanecem disponíveis e nenhum recurso é criado.
+- Fallback automático para o caminho Sem CLI quando `npm run setup` não encontra o Databricks CLI; `setup:html` agora também independe desse executável. Azure CLI e Teams CLI não são chamados.
+- `npm run setup:auto`: orquestração sem perguntas com health check publicado/local, fallback técnico explícito, abertura do navegador, reutilização de instância saudável e servidor local vinculado ao assistente. `setup:auto -- --demo` força a demonstração sintética; 401/403 nunca acionam bypass de permissões.
+- Testes de recomendação, escolha manual, validação HTTPS e execução real dos fluxos HTML/fallback com `PATH` sem o Databricks CLI.
+
 - Laboratório **Importar Power BI** na fábrica agêntica, com upload autenticado de PBIX, PBIT e ZIP de PBIP.
 - Importação em lote por múltiplos arquivos ou pasta PBIP, com até 12 relatórios/projetos, agrupamento de possíveis versões, observabilidade agregada e falhas isoladas por item.
-- `PowerBIMigrationAssessment` com baseline/fingerprint SHA-256, métricas de tabelas, joins, regras, indicadores e big numbers, além de partições, RLS e linhagem.
+- `PowerBIMigrationAssessment` v2 com baseline/fingerprint SHA-256, métricas de tabelas, joins, regras, indicadores e big numbers, além de partições, RLS, linhagem e objetos Databricks com nome triplo.
+- Mapa Power BI ↔ Databricks por tabela, com caminho completo/incompleto e estado explícito `not-verified` para o Unity Catalog; nenhuma existência ou permissão é presumida.
+- Recomendações determinísticas de performance, governança, ontologia e segurança, priorizadas por evidências e acompanhadas de referências oficiais.
+- `PowerBIPerformanceEvidence` e comparativo por baseline para abertura do relatório e visuais, durações DAX opcionais, tolerâncias, ganhos/regressões/equivalências/pendências e download do resultado; o JSON bruto do Performance Analyzer ainda não é importado diretamente.
+- Tempo real da análise estrutural no BFF, apresentado separadamente do tempo de abertura do Power BI e do destino.
 - Matriz de homologação com evidências Power BI/destino, tolerâncias, diagnóstico de divergências, até três ciclos de correção estrutural e histórico de até 20 tentativas no download; números ausentes nunca viram zero e divergências não são mascaradas copiando o original.
 - Contrato `PowerBIReportSpec` para páginas, visuais, posições, campos, filtros, tema, tabelas, colunas, medidas DAX, partições, relacionamentos, RLS e linhagem quando legíveis.
 - Leitura seletiva em memória com limites de arquivo/ZIP, sem descompactar dados ou `DataModel` binário e sem persistir o arquivo.
-- Prévia React estrutural por página, cobertura por componente, download JSON e blueprint HTML offline navegável.
+- Estúdio **Planejar e simular** para Power BI sem acesso às origens: quatro modos de acesso declarados, estratégias as-is/seletiva/aprimoramento/redesenho e destinos React Apps, React+BFF, HTML, AI/BI e cópia PBIP/TMDL.
+- Seleção de páginas, visuais e medidas com fechamento de dependências DAX, filtros, tabelas, colunas, joins e RLS; novas medidas/colunas planejadas sem mutar a baseline nem regravar PBIX.
+- Gêmeo sintético local reproduzível, amostra JSON, seis layouts, prévia React e HTML interativo, integridade referencial e observabilidade de medidas avaliadas/não avaliadas. DAX simples é calculado apenas sobre a massa fictícia; expressões não suportadas permanecem sem valor.
+- Script Python para `databrickslabs/dbldatagen`, com volume de carga separado da amostra, PK/FK e `WRITE_TO_UC = False`; nenhuma execução Spark ou gravação UC faz parte deste incremento.
 - Matriz com **sete rotas**: manter Power BI + Databricks SQL, AI/BI + metric views, AI/BI publicado/incorporado, React + BFF, HTML offline, Genie + ontologia Power BI e transição híbrida.
 - Endpoint de link Power BI/Fabric com validação e resposta explícita `501 POWERBI_ONLINE_NOT_CONFIGURED`; OAuth Microsoft não é simulado.
 - Documento `docs/POWERBI-PARA-DATABRICKS.md` com projetos reutilizáveis, arquitetura, matriz, limites e referências; especificação e playbook atualizados.
@@ -20,11 +32,19 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 - Inventário GitHub atualizado para **205 repositórios** (194 ativos e 11 arquivados), incluindo `databricks-solutions/unity-gateway-budgets`; a triagem documental original de 204 projetos foi preservada e o novo README foi lido.
 - Testes de PBIT/PBIR, PBIX legado, PBIP/TMDL, DAX, RLS, linhagem, API, blueprint, CSP e escape; validação local dos fixtures públicos Bakehouse.
 
+### Corrigido
+
+- O assessment permanece montado quando sua aba está oculta; tempos importados e estado da homologação não são mais descartados ao alternar para modelo/linhagem e voltar.
+- O blueprint offline remove URLs das referências de recomendações na cópia incorporada, preservando a política sem rede.
+- O React e o runtime HTML distinguem amostra sintética limitada de resultado real limitado pelo BFF; seleção com páginas conserva filtros do relatório e colunas calculadas entre tabelas fecham os joins necessários.
+
 ### Validação local
 
-- **74 testes aprovados** na regressão que inclui o laboratório Power BI; lint, build e `npm audit` com 0 vulnerabilidades conhecidas.
+- **102 testes aprovados** na regressão que inclui o laboratório Power BI, o comparativo de desempenho, o estúdio de migração/gêmeo sintético e os fluxos Sem CLI/automáticos; lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O `setup:auto --demo` foi executado sem Databricks CLI, respondeu HTTP 200 no health check e encerrou sem servidor remanescente.
 - Chrome offline: três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
-- Aceite visual local dos fixtures PBIT/PBIP, sete destinos, downloads e quatro viewports sem overflow horizontal; assessment com oito cartões, divergência numérica sintética diagnosticada, reconciliação em três tentativas, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 do aceite.
+- Aceite do estúdio com PBIT: migração completa, seletiva, aprimoramento, redesenho e performance; downloads de plano/amostra/script/HTML, sintaxe Python aprovada e HTML sintético aberto offline. Desktop 1440 px e mobile 375 px sem overflow da página, console e HTTP sem erros. Detalhes na seção 15 do aceite.
+- Aceite local do assessment v2 com PBIT e PBIP: seis recomendações, seis linhagens Databricks e 12 observações de performance por arquivo; evidência sintética com 2 ganhos, 1 regressão, 1 equivalência e 8 pendências, preservada ao alternar abas. Viewports 1440/375 px sem overflow da página, importação HTTP 200 e console sem erros. Detalhes na seção 14 do aceite.
+- Aceite visual local anterior dos fixtures PBIT/PBIP, sete destinos, downloads e quatro viewports sem overflow horizontal; assessment com oito cartões, divergência numérica sintética diagnosticada, reconciliação em três tentativas, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 do aceite.
 
 ### Validação no Databricks Apps
 
@@ -37,7 +57,10 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 ### Limites explícitos
 
 - O laboratório não estava no deploy v0.2.0; seu incremento posterior foi publicado e verificado no Databricks Apps em 17 de dezembro de 2026, com uma identidade e fixtures públicos.
-- Não há dados conectados, avaliação DAX/Power Query, publicação AI/BI ou migração de permissões. A reconciliação numérica usa evidências fornecidas; ainda não busca valores autonomamente no Power BI/DataModel e não persiste tentativas em banco.
+- O incremento de recomendações, linhagem ampliada e comparativo de performance é local e ainda não foi publicado no Databricks Apps.
+- Recomendações são propostas determinísticas, não mudanças executadas. O mapa Databricks não consulta o Unity Catalog e permanece `not-verified` até validação autenticada.
+- O comparativo de performance depende de tempos fornecidos para origem e destino. O export bruto do Performance Analyzer ainda exige transcrição para o modelo canônico; tempo de análise estrutural não é tempo de abertura e ganho de performance não homologa valores.
+- Não há dados reais conectados, tradução DAX completa/Power Query, publicação AI/BI ou migração de permissões. A avaliação local limita-se a agregações DAX simples sobre dados fictícios e não homologa produção. A reconciliação numérica usa evidências fornecidas; ainda não busca valores autonomamente no Power BI/DataModel e não persiste tentativas em banco.
 - PBIX binário exige PBIT/PBIP, `pbixray` ou API para ampliar a extração; link privado exige OAuth Microsoft/consentimento.
 - `@pbip-tools/tmdl-parser` é usado somente para leitura; seus serializers não são utilizados.
 

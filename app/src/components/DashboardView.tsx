@@ -61,7 +61,7 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }
 
       {exportError && <div className="error-banner" role="alert">{exportError}</div>}
 
-      {dashboard.truncated && <div className="truncation-note" role="note">O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.</div>}
+      {dashboard.truncated && <div className="truncation-note" role="note">{dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.'}</div>}
 
       {brand.guidelines && <section className="brand-guidelines" aria-labelledby="brand-guidelines-title"><Palette size={19} /><div><h3 id="brand-guidelines-title">Diretrizes da marca{brand.organization ? ` · ${brand.organization}` : ''}</h3><p>{brand.guidelines}</p></div></section>}
 
@@ -79,7 +79,7 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }
           {chart.note && <p className="table-note">{chart.note}</p>}
           <Suspense fallback={<div className="chart-loading" role="status">Carregando visualização…</div>}><DashboardChart chart={chart} brand={brand} /></Suspense>
         </article>)}
-      </div> : <div className="empty-chart"><TableProperties size={24} /><h3>Resultado tabular</h3><p>O Genie respondeu sem uma estrutura adequada para gráfico. Consulte a tabela abaixo.</p></div>}
+      </div> : <div className="empty-chart"><TableProperties size={24} /><h3>Resultado tabular</h3><p>{dashboard.source === 'synthetic' ? 'A amostra não possui campos suficientes para um gráfico avaliado. Revise as dependências e consulte a tabela ou as medidas preservadas.' : 'O Genie respondeu sem uma estrutura adequada para gráfico. Consulte a tabela abaixo.'}</p></div>}
 
       <article className="narrative-card">
         <div className="narrative-icon"><ShieldCheck size={20} /></div>

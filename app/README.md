@@ -21,20 +21,27 @@ A opção **Importar Power BI** na tela inicial analisa um arquivo ou uma pasta 
 - **PBIT:** lê PBIR e `DataModelSchema` quando presentes.
 - **PBIP:** aceita ZIP ou seleção da pasta; somente definições `.Report`/`.SemanticModel` compatíveis entram no pacote em memória.
 - **Lote:** até 12 relatórios/projetos, 6.000 arquivos e 300 MB por seleção. Versões são agrupadas por nome sem apagar diferenças de baseline; falhas são isoladas por item.
-- **Assessment:** cada relatório recebe `PowerBIMigrationAssessment`, ID de baseline e fingerprint SHA-256 de relatório+modelo. Métricas incluem páginas, visuais, tabelas, colunas, joins, indicadores, big numbers, filtros, regras, RLS, partições e linhagem.
+- **Assessment:** cada relatório recebe `PowerBIMigrationAssessment` v2, ID de baseline e fingerprint SHA-256 de relatório+modelo. Métricas incluem páginas, visuais, tabelas, colunas, joins, indicadores, big numbers, filtros, regras, RLS, partições, fontes e objetos Databricks com nome triplo.
+- **Linhagem Databricks:** a aba **Modelo e linhagem** mostra tabela Power BI → `catalogo.schema.tabela`, caminho completo/incompleto e `UC não verificado`. O mapa vem das definições M/SQL; não consulta nem comprova objetos, owners ou permissões no Unity Catalog.
+- **Recomendações:** regras determinísticas priorizam ações de performance, governança, ontologia e segurança com justificativa, evidências e referências oficiais. São propostas, não mudanças executadas.
+- **Performance:** o assessment mede a própria análise estrutural no BFF e gera modelo/comparativo JSON para abertura do relatório e visuais. Tempos de origem/destino e DAX são opcionais, vinculados à baseline; o export bruto do Performance Analyzer ainda precisa ser transcrito para o modelo canônico.
 - **Homologação:** a matriz compara estrutura, descrições, modelo, governança e evidências de valores com estados `passed`, `divergent`, `pending` e `not-applicable`.
 - **Ciclos de correção:** divergências estruturais disparam até três tentativas de reconstrução a partir da baseline. Divergências numéricas recebem diagnóstico de provável filtro/join/escala/agregação e exigem reexecução do destino mais nova evidência; números nunca são sobrescritos para simular acerto.
 - **Evidências:** o usuário baixa um JSON com os indicadores, preenche valores Power BI/destino no mesmo contexto e importa o arquivo. A cobertura e as tolerâncias absoluta/relativa são validadas automaticamente.
-- **Destinos:** sete rotas comparadas — manter Power BI sobre Databricks SQL, AI/BI, AI/BI publicado/incorporado, React, HTML, Genie/ontologia e transição híbrida. Somente a prévia React, o blueprint HTML e os JSONs estruturais/de homologação já são gerados; as demais saídas são planos.
+- **Planejar e simular:** a nova aba permite migrar sem acessar as fontes usando quatro modos declarados (`metadata_only`, `embedded_data`, `live_readonly`, `live_full`), quatro estratégias (as-is, seletiva, aprimoramento, redesenho) e cinco destinos (React Apps, React+BFF, HTML, AI/BI e cópia PBIP/TMDL).
+- **Seleção e aprimoramento:** páginas, visuais e medidas recebem fechamento de DAX, colunas, tabelas, filtros, joins e RLS. Novas medidas/colunas são planejadas sem alterar a baseline; colisões e referências não resolvidas são informadas.
+- **Gêmeo sintético:** seed, casos-limite, integridade referencial e amostra local de até 200 linhas/tabela. O subconjunto DAX `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `DISTINCTCOUNT` e `COUNTROWS` sem filtros é avaliado somente sobre essa massa; demais expressões ficam sem valor inventado.
+- **Modelos e downloads:** os seis layouts existentes produzem prévia React e HTML interativo com `DashboardSpec` `source: 'synthetic'`. Também são baixados plano JSON, amostra JSON e script Python `dbldatagen`, com volume de carga separado e `WRITE_TO_UC = False`.
+- **Destinos:** sete rotas comparadas — manter Power BI sobre Databricks SQL, AI/BI, AI/BI publicado/incorporado, React, HTML, Genie/ontologia e transição híbrida. A prévia estrutural, a simulação React/HTML e os JSONs estão implementados; dados reais, publicação AI/BI e escrita PBIP/TMDL exigem adaptadores e aceites separados.
 - **Link Power BI:** a rota valida o endereço, mas retorna `501 POWERBI_ONLINE_NOT_CONFIGURED` até OAuth Microsoft e consentimento serem implementados. Não há simulação de acesso.
 
 O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites individuais: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado; rate limit de 24 importações por IP a cada 5 minutos. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
 
-**Validação local concluída:** 74 testes, lint, build e `npm audit` aprovados; fixtures PBIT/PBIP navegados, downloads JSON/HTML inspecionados e viewports de 1440 a 375 px sem overflow horizontal. O aceite do assessment cobriu divergência 100 × 50, diagnóstico, reconciliação em três tentativas, matriz baixada, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+**Validação local concluída:** 102 testes, lint, build e `npm audit` aprovados. Além do aceite anterior de recomendações/performance, o estúdio percorreu as quatro estratégias e o perfil de carga com PBIT; plano, amostra, script e HTML foram baixados, o Python passou em `py_compile` e o HTML abriu offline. Viewports de 1440/375 px não tiveram overflow da página; rede e console ficaram sem erros. O caminho Sem CLI foi executado com `PATH` sem o Databricks CLI nos modos direto, HTML e fallback automático. O `setup:auto --demo` iniciou uma instância real sem CLI, respondeu HTTP 200 no health check e encerrou sem deixar servidor. Detalhes nas seções 14 a 17 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
 **Verificação no Databricks Apps em 17/12/2026:** o incremento foi publicado no app existente, com configuração e recursos preservados. O PBIT público gerou baseline `5b1633268bcb97b8`, o inventário estrutural esperado e estado inicial **Aguardando evidências**. Uma evidência sintética produziu **Escopo homologado**, validando o motor publicado, não números reais. O lote PBIT + PBIP gerou duas baselines e zero falhas. Detalhes e limites na seção 13 do aceite.
 
-**Não é um conversor completo:** a prévia e o blueprint têm `containsData=false`, não avaliam DAX/Power Query, não conectam datasets e não migram RLS/OLS. A reconciliação numérica é executada sobre evidências fornecidas; a aquisição autônoma desses valores via Power BI online ou DataModel binário ainda não existe. Publicação AI/BI, tradução DAX→SQL e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
+**Não é um conversor completo:** a baseline tem `containsData=false` e não conecta datasets ou migra RLS/OLS. O estúdio pode gerar separadamente uma prévia sintética e avaliar apenas DAX simples nessa massa, sem homologar números reais. A reconciliação numérica de produção usa evidências fornecidas; a aquisição autônoma via Power BI online ou DataModel binário ainda não existe. Publicação AI/BI, tradução DAX→SQL, escrita PBIP/TMDL e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
 
 ## Perguntas iniciais configuráveis
 
@@ -146,7 +153,7 @@ cd app
 npm run setup
 ```
 
-Depois do login no workspace, ele faz consultas somente de leitura a `databricks apps list`, Genie Spaces/Agents e SQL warehouses. Se o Apps responder, recomenda **Databricks Apps + React**. Sem Apps confirmado, mas com recursos de dados encontrados, recomenda **React + BFF local/externo**; sem esses recursos, recomenda **HTML/demonstração**. A detecção não bloqueia a escolha: o menu sempre apresenta as três modalidades.
+Depois do login no workspace, ele faz consultas somente de leitura a `databricks apps list`, Genie Spaces/Agents e SQL warehouses. Se o Apps responder, recomenda **Databricks Apps + React**. Sem Apps confirmado, mas com recursos de dados encontrados, recomenda **React + BFF local/externo**; sem esses recursos, recomenda **HTML/demonstração**. A detecção não bloqueia a escolha: o menu sempre apresenta as três modalidades. Se o Databricks CLI não existir, o assistente oferece automaticamente o caminho **Sem CLI**, sem instalar nada.
 
 “Recurso listado” não significa “permissão de criação”. Falha de leitura aparece como **não confirmado**, não como prova de indisponibilidade. OAuth/account admin só é verificado no modo local quando necessário.
 
@@ -154,7 +161,34 @@ Comandos diretos, sem o menu:
 
 - `npm run setup:apps`: Databricks Apps/Free Edition.
 - `npm run setup:local`: React+BFF com OAuth personalizado.
-- `npm run setup:html`: somente demonstração/exportação HTML, sem login ou deploy.
+- `npm run setup:html`: somente demonstração/exportação HTML, sem CLI, login ou deploy.
+- `npm run setup:no-cli`: reutiliza uma URL HTTPS de Apps/BFF publicado ou um OAuth local já configurado; sem essas opções, prepara HTML.
+
+### Sem CLI: melhor rota como padrão e alternativas
+
+O caminho Sem CLI não chama Azure CLI, Databricks CLI ou Teams CLI e não cria recursos. Ele recomenda, nesta ordem:
+
+1. **Apps ou React+BFF já publicado:** usa `PUBLISHED_APP_URL`, `DATABRICKS_APP_URL`, `TEAMS_DASHBOARD_URL` ou uma `APP_BASE_URL` HTTPS; também permite informar a URL. O usuário só abre o endereço e faz login no navegador.
+2. **React+BFF com OAuth pronto:** reutiliza `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET` e `DATABRICKS_GENIE_SPACE_ID` já presentes em `app/.env`. Se faltar algum item, o assistente informa o que o administrador deve provisionar, sem pedir segredo no terminal.
+3. **HTML/demonstração:** rota local com dados sintéticos, sem login ou deploy.
+
+A recomendação detecta somente configuração local; não comprova conexão, permissão ou saúde da URL publicada. Todas as alternativas continuam selecionáveis. A URL escolhida é preservada como `PUBLISHED_APP_URL` em `app/.env`, sem tokens.
+
+### Execução automática, com fallback e abertura do navegador
+
+```bash
+npm run setup:auto
+```
+
+Esse comando executa o fluxo **detectar → escolher → verificar → abrir**, sem perguntas e sem chamar CLIs:
+
+1. Monta os candidatos na ordem publicado → OAuth local pronto → HTML.
+2. Se houver URL publicada, faz uma leitura HTTP com timeout de 8 segundos. Respostas 200–399 abrem o navegador; 401/403 também abrem para login/revisão de acesso, sem fallback para contornar permissão. Falha de rede ou outro status leva à próxima rota, com aviso explícito.
+3. Para React+BFF ou demonstração, verifica `GET /api/health` na porta configurada antes de iniciar outro processo. Se já houver instância saudável, reutiliza essa URL e evita duplicação.
+4. Se precisar iniciar, instala as dependências fixadas somente quando `tsx` estiver ausente, aguarda o health check por até 30 segundos e abre o navegador. O servidor fica vinculado ao assistente e é encerrado com `Ctrl+C`.
+5. Se o React+BFF falhar tecnicamente, informa a mudança e tenta a demonstração. Números reais nunca são substituídos silenciosamente por fictícios.
+
+Para forçar a demonstração automática sem consultar uma URL publicada, use `npm run setup:auto -- --demo`. A automação não cria recursos, não coleta segredos e não comprova que OAuth, Genie ou permissões estejam corretos; o aceite com uma pergunta simples continua obrigatório.
 
 O HTML com dados reais é gerado depois de uma consulta por Apps ou React+BFF. Sozinho, o modo HTML usa dados sintéticos e produz snapshots offline, sem autenticação ou atualização.
 
@@ -268,7 +302,7 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test                    # 74 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
+npm test                    # 93 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
 npm run lint                # análise estática
 npm run build               # TypeScript + bundle de produção
 npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
@@ -279,7 +313,7 @@ O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Content
 
 ## Limitações conhecidas
 
-- O laboratório Power BI foi publicado e verificado no Apps com uma identidade e fixtures públicos, mas continua estrutural: não houve PBIX real do usuário, OAuth Microsoft, aquisição autônoma de valores, conversão DAX, conexão de dados ou publicação AI/BI. PBIX binário, RLS/OLS e interações avançadas têm cobertura explícita e exigem adaptadores/aceite próprios.
+- O laboratório Power BI foi publicado e verificado no Apps com uma identidade e fixtures públicos, mas continua sem dados reais conectados: não houve PBIX real do usuário, OAuth Microsoft, aquisição autônoma de valores, tradução DAX completa, publicação AI/BI ou escrita PBIP/TMDL. O estúdio local gera simulações sintéticas explícitas, não homologação de produção; PBIX binário, RLS/OLS e interações avançadas exigem adaptadores/aceite próprios.
 - A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
 - A v0.2.0 foi publicada no Databricks Apps e revalidada com as quatro perguntas reais e uma identidade; outras identidades, permissões e formatos/erros permanecem fora dessa cobertura.
 - As sessões usam o `MemoryStore` do Express. Isso é adequado ao MVP local, mas não a múltiplas réplicas ou reinícios sem perda de sessão; produção distribuída exige um armazenamento externo e protegido.
@@ -302,8 +336,11 @@ scripts/             Build do runtime HTML e assistentes de configuração/deplo
 teams/               Manifesto, ícones e pacote gerado do bot (fase cartão + link)
 databricks.yml       Bundle, comando, variáveis, escopo genie e Genie Space
 shared/dashboard.ts  Contratos, modelos e recomendações
-shared/powerbi.ts    Contrato PowerBIReportSpec, assessment e cobertura
+shared/powerbi.ts    Contrato PowerBIReportSpec, assessment v2 e cobertura
 shared/powerbi-validation.ts Evidências, matriz e ciclos de homologação
+shared/powerbi-performance.ts Modelo e comparativo de tempos por baseline
+shared/powerbi-migration.ts Acesso, estratégias, seleção e evidências do plano
+shared/powerbi-synthetic.ts Gêmeo sintético, DAX simples e adaptador dbldatagen
 shared/powerbi-batch.ts Planejamento e limites da importação em lote
 server/powerbi*.ts   Leitura PBIX/PBIT/PBIP, baseline, planos e testes do laboratório
 src/components/PowerBI*.tsx Upload/pasta, inventário, assessment, homologação e prévia

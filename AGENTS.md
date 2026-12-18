@@ -16,11 +16,11 @@ Antes de alterar arquitetura, leia:
 
 O usuário prefere que o agente execute a configuração e deixe para ele apenas informações essenciais, confirmações e login pelo navegador.
 
-1. Verifique Node.js 22.12+ e Databricks CLI atual.
-2. Se faltar software, proponha a instalação oficial e aguarde confirmação.
+1. Verifique Node.js 22.12+; exija Databricks CLI somente para provisionamento/deploy assistido que realmente o utilize.
+2. Se faltar software, ofereça `npm run setup:no-cli` ou proponha a instalação oficial somente quando necessária e aguarde confirmação.
 3. Quando o usuário quiser comparar modalidades, execute `cd app && npm run setup`. O assistente consulta Apps, Genie e warehouses somente para leitura, recomenda um modo, mas permite escolher qualquer um. Listar não comprova permissão de criação; falha significa “não confirmado”.
 4. Para ir direto ao Free Edition/Databricks Apps, use `npm run setup:apps`. Não tente account console, APIs de conta nem OAuth App personalizado nesse caminho.
-5. Para ir direto ao React+BFF local/externo com OAuth personalizado, use `npm run setup:local`. Para HTML/demonstração sem login ou deploy, use `npm run setup:html`.
+5. Para ir direto ao React+BFF local/externo com OAuth personalizado, use `npm run setup:local`. Para HTML/demonstração sem login ou deploy, use `npm run setup:html`. Para detecção, health check, fallback e abertura automática do navegador sem CLI, use `npm run setup:auto`; o servidor local fica vinculado ao assistente e deve ser encerrado após a validação temporária.
 6. Deixe o usuário concluir login e consentimento no navegador nos modos conectados.
 7. O assistente pode criar Genie Agent, OAuth App local ou Databricks App somente após apresentar o resumo e receber `CRIAR` do usuário.
 8. Execute os testes antes de iniciar o aplicativo.
