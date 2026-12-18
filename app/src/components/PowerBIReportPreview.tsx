@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, BarChart3, CheckCircle2, Database, Download, ExternalLink, FileJson, Filter, LayoutDashboard, ShieldCheck, Table2 } from 'lucide-react'
 import { POWERBI_COMPONENT_LABELS, POWERBI_STATUS_LABELS, type PowerBIReportSpec, type PowerBIVisual } from '../../shared/powerbi'
 import { generatePowerBIBlueprint, powerBIFileName } from '../lib/powerbi-blueprint'
+import { PowerBIAssessment } from './PowerBIAssessment'
 
 interface Props {
   spec: PowerBIReportSpec
@@ -51,7 +52,7 @@ function VisualCard({ visual, pageWidth, pageHeight }: { visual: PowerBIVisual; 
 
 export function PowerBIReportPreview({ spec, onReset }: Props) {
   const [pageId, setPageId] = useState(spec.report.pages[0]?.id || '')
-  const [tab, setTab] = useState<'pages' | 'coverage' | 'model'>('pages')
+  const [tab, setTab] = useState<'assessment' | 'pages' | 'coverage' | 'model'>('assessment')
   const page = spec.report.pages.find((item) => item.id === pageId) || spec.report.pages[0]
   const metrics = [
     ['Páginas', spec.summary.pages], ['Visuais', spec.summary.visuals], ['Tabelas', spec.summary.tables],
@@ -68,10 +69,13 @@ export function PowerBIReportPreview({ spec, onReset }: Props) {
     <div className="powerbi-metrics">{metrics.map(([label, value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
 
     <div className="powerbi-tabs" role="tablist" aria-label="Detalhes da análise">
+      <button type="button" role="tab" aria-selected={tab === 'assessment'} onClick={() => setTab('assessment')}>Assessment e homologação</button>
       <button type="button" role="tab" aria-selected={tab === 'pages'} onClick={() => setTab('pages')}>Páginas e visuais</button>
       <button type="button" role="tab" aria-selected={tab === 'coverage'} onClick={() => setTab('coverage')}>Cobertura e destinos</button>
       <button type="button" role="tab" aria-selected={tab === 'model'} onClick={() => setTab('model')}>Modelo e linhagem</button>
     </div>
+
+    {tab === 'assessment' && <div className="powerbi-tab-panel" role="tabpanel"><PowerBIAssessment spec={spec} /></div>}
 
     {tab === 'pages' && <div className="powerbi-tab-panel" role="tabpanel">
       {spec.report.pages.length > 0 ? <>

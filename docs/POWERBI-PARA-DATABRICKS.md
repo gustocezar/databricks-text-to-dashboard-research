@@ -2,7 +2,7 @@
 
 **Data de referência:** 17 de dezembro de 2026
 **Estado:** laboratório de migração estrutural implementado localmente; ainda não publicado no Databricks Apps
-**Escopo:** PBIX, PBIT e PBIP compactado; análise por link depende de OAuth Microsoft e consentimento no tenant
+**Escopo:** arquivo único ou lote por pasta com PBIX, PBIT e PBIP; análise por link depende de OAuth Microsoft e consentimento no tenant
 
 ## 1. Resposta direta
 
@@ -15,6 +15,10 @@ A opção adicionada à fábrica combina os caminhos existentes sem copiar indis
 ### O que já funciona neste laboratório
 
 - Upload autenticado de `.pbix`, `.pbit` ou `.zip` de PBIP, até 100 MB.
+- Seleção de vários arquivos ou pasta com versões PBIX/PBIT/PBIP; lote de até 12 relatórios/projetos, 6.000 arquivos e 300 MB, com falha isolada por item.
+- `PowerBIMigrationAssessment` com ID e fingerprint SHA-256 da baseline, big numbers e observabilidade de páginas, visuais, tabelas, colunas, joins, indicadores, filtros, regras, RLS, partições e fontes.
+- Matriz de homologação de estrutura, descrições, modelo, governança e valores, histórico de até 20 tentativas e até três ciclos automáticos de correção estrutural.
+- Diagnóstico de divergências numéricas por provável filtro, join, duplicidade, escala, sinal ou perda de registros; reconciliação exige evidências Power BI/destino e não copia o valor original para fingir acerto.
 - Leitura seletiva em memória, sem salvar o arquivo e sem descompactar dados embutidos ou `DataModel` binário.
 - PBIR: páginas, ordem, dimensões, visuais, tipos, posições, projeções, filtros e tema quando legíveis.
 - Layout legado de PBIX: seções e `visualContainers`.
@@ -54,14 +58,19 @@ A opção adicionada à fábrica combina os caminhos existentes sem copiar indis
 ```mermaid
 flowchart LR
   U[Usuário autenticado] --> M{Origem}
-  M -->|PBIX / PBIT / ZIP PBIP| F[Upload até 100 MB]
+  M -->|PBIX / PBIT / ZIP / pasta PBIP| F[Upload único ou lote]
   M -->|Link Power BI| L[Validação da URL]
   L --> O[OAuth Microsoft: pendente]
   F --> B[BFF: leitura seletiva em memória]
   B --> R[PBIR ou Layout legado]
   B --> S[DataModelSchema / model.bim / TMDL]
-  R --> C[PowerBIReportSpec]
+  R --> C[PowerBIReportSpec + Assessment]
   S --> C
+  C --> I[Baseline + fingerprint + big numbers]
+  I --> X[Matriz de homologação]
+  X -->|Divergência estrutural| Q[Correção e nova tentativa]
+  Q --> X
+  X -->|Valores| E[Evidências Power BI x destino]
   C --> V[Cobertura por componente]
   C --> P[Prévia React estrutural]
   C --> H[Blueprint HTML offline]
@@ -74,6 +83,24 @@ flowchart LR
 ### Separação entre estrutura e dados
 
 `PowerBIReportSpec` possui `analysisMode: 'structural'` e `containsData: false`. O contrato inclui definições e expressões, mas não linhas do relatório. Não se cria um `DashboardSpec` com números artificiais. Isso evita confundir uma miniatura convincente com uma migração concluída.
+
+### Assessment, baseline e homologação
+
+Cada importação acrescenta `assessment` ao `PowerBIReportSpec`. A baseline possui `baselineId` e `sourceFingerprint` SHA-256 calculados sobre relatório e modelo, sem nome do arquivo ou timestamp. Assim, duas versões com a mesma estrutura compartilham fingerprint; qualquer mudança estrutural exige uma nova comparação.
+
+Os indicadores reúnem medidas DAX e cartões/big numbers visuais não associados a uma medida legível. As contagens de regras separam filtros, colunas calculadas e permissões RLS; joins correspondem aos relacionamentos recuperados. DataModel binário presente é apenas um sinal de pacote incorporado, não prova de que existam dados utilizáveis nem permissão para lê-los.
+
+A homologação compara páginas, visuais, descrições, big numbers, tabelas, joins, indicadores, regras, papéis e linhagem. O resultado de cada verificação é `passed`, `divergent`, `pending` ou `not-applicable`. O estado geral é:
+
+- `approved-scope`: todas as verificações aplicáveis passaram, inclusive os valores para os quais a cobertura era obrigatória; a aprovação continua limitada às evidências fornecidas.
+- `awaiting-evidence`: não há divergência, mas faltam pares de valores ou outra evidência.
+- `divergent`: existe ao menos uma diferença ou um identificador desconhecido.
+
+Para valores, a interface gera `PowerBIValueEvidence` com uma observação por indicador. `sourceValue` e `targetValue` começam como `null`, que significa **não informado**, nunca zero. O usuário preenche os valores observados no original e no destino no mesmo contexto de filtro, período, moeda e identidade, além das tolerâncias absoluta e relativa. Ao importar o JSON, o motor compara cobertura e diferenças automaticamente.
+
+Divergências estruturais disparam reconstrução do candidato a partir da baseline e nova matriz, limitada a três tentativas por execução. Para divergência numérica, o sistema classifica hipóteses — filtro, join, duplicidade, escala, sinal, agregação ou perda de registros — e aguarda nova execução do destino e nova evidência. Não é permitido copiar `sourceValue` para `targetValue` como correção.
+
+O histórico conserva até 20 tentativas na tela e no JSON de homologação baixado. Não há persistência em banco nesta etapa; recarregar a página encerra essa memória. A aquisição autônoma dos valores via Power BI online, DAX ou VertiPaq continua pendente.
 
 ### Cobertura por componente
 
@@ -92,7 +119,7 @@ Relatório, visuais, formatação, filtros, modelo, DAX, relacionamentos, RLS, l
 |---|---|---|---|
 | PBIX com `Report/Layout` | Seções e visuais legados quando legíveis | `DataModel` binário é identificado, mas não decodificado | Exportar PBIT/PBIP para ampliar cobertura; `pbixray` é adaptador futuro |
 | PBIT | PBIR ou legado | `DataModelSchema` quando presente | Melhor entrada para o caminho nativo AI/BI |
-| ZIP de PBIP | PBIR: `definition/pages`, `visuals`, `report.json` | TMDL e `model.bim` | Compactar os projetos `.Report` e `.SemanticModel`; não incluir credenciais/caches |
+| ZIP ou pasta de PBIP | PBIR: `definition/pages`, `visuals`, `report.json` | TMDL e `model.bim` | Selecionar projetos `.Report` e `.SemanticModel`; somente definições entram no pacote, sem credenciais/caches |
 | Link Power BI/Fabric | Não lido nesta versão | Não lido nesta versão | A rota informa a dependência de OAuth; não simula sucesso |
 
 ### Limites de segurança do upload
@@ -103,7 +130,8 @@ Relatório, visuais, formatação, filtros, modelo, DAX, relacionamentos, RLS, l
 - Até 12 MB por parte selecionada e 48 MB no total de definições.
 - Apenas partes de relatório, modelo, TMDL e temas são extraídas.
 - `DataModel` e dados embutidos são ignorados pelo filtro do ZIP.
-- Sessão obrigatória, mesma origem e rate limit específico de 8 importações por IP a cada 5 minutos.
+- Sessão obrigatória, mesma origem e rate limit específico de 24 importações por IP a cada 5 minutos.
+- Lote no navegador: até 12 relatórios/projetos, 6.000 arquivos e 300 MB por seleção; cada item usa o mesmo endpoint autenticado.
 - O arquivo não é persistido nem registrado em logs.
 
 ## 5. Matriz de reconstrução
@@ -142,7 +170,7 @@ Erros específicos incluem arquivo vazio, extensão inválida, ZIP inválido, ex
 
 1. OAuth Microsoft, consentimento e chamadas `getDefinition`/Export para links privados.
 2. Extração VertiPaq por `pbixray` ou automação Windows/Desktop.
-3. Conversão DAX → SQL/metric views e reconciliação de resultados.
+3. Conversão DAX → SQL/metric views e aquisição autônoma de resultados para reconciliação; a matriz atual compara evidências fornecidas, sem consultar o Power BI ou avaliar DAX.
 4. Execução de Power Query e resolução de credenciais/fontes.
 5. Geração/publicação AI/BI a partir desta interface.
 6. Consultas React governadas ligando campos e medidas a datasets.
@@ -168,13 +196,15 @@ Os arquivos ficam em `artifacts/powerbi/`, ignorados pelo Git, e não são apres
 
 ### Testes automatizados e aceite visual
 
-A regressão final executou **65 testes aprovados**, lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS. O build conserva o aviso conhecido de chunk ECharts acima de 500 kB.
+A regressão final executou **74 testes aprovados**, lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS. O build conserva o aviso conhecido de chunk ECharts acima de 500 kB.
 
-Os testes cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, DAX, RLS, relacionamentos, linhagem sem endpoint, ZIP inválido, extensão incorreta, autenticação da API, link não configurado, escape e CSP do blueprint.
+Os testes cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, DAX, RLS, relacionamentos, linhagem sem endpoint, ZIP inválido, extensão incorreta, autenticação da API, link não configurado, escape e CSP do blueprint. Os novos casos verificam baseline determinística, big numbers, cobertura pendente, valores aprovados/divergentes, diagnóstico de escala e perda de registros, correção estrutural em dois ciclos, evidência inválida/desconhecida, agrupamento de pasta PBIP e limites/falhas do lote.
 
 No app local, os uploads PBIT e PBIP foram navegados em páginas/visuais, cobertura, sete destinos e modelo/linhagem. Os downloads JSON e HTML foram realizados pelo navegador e inspecionados: `kind=PowerBIReportSpec`, `containsData=false`, sete targets e CSP `connect-src 'none'`. O link fictício com formato válido exibiu a pendência de OAuth Microsoft esperada.
 
-Viewports de 1440, 1024, 768 e 375 px não apresentaram overflow horizontal. Capturas e downloads estão em `artifacts/acceptance/`, fora do Git, e o aceite completo está na seção 11 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+O aceite ampliado do assessment gerou oito cartões e três indicadores, baixou o modelo de valores, detectou uma divergência sintética 100 × 50 e apresentou diagnóstico de perda de registros/filtro/relacionamento. Uma nova evidência produziu `approved-scope` e três tentativas no download da matriz. Um lote PBIT + cópia + PBIP apresentou três entradas, duas fingerprints e um grupo de duas possíveis versões. Uma pasta PBIP com 25 definições e um `localSettings.json` gerou uma baseline, zero falhas e um auxiliar ignorado. Os valores usados na homologação são sintéticos e não foram adquiridos do Power BI.
+
+Viewports de 1440, 1024, 768 e 375 px não apresentaram overflow horizontal. O novo fluxo não gerou erros JavaScript nem respostas HTTP ≥400. Capturas e downloads estão em `artifacts/acceptance/`, fora do Git, e o aceite completo está nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
 ## 9. Próximos incrementos recomendados
 

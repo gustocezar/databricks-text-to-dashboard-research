@@ -22,13 +22,26 @@ Você não precisa escrever SQL nem montar os gráficos manualmente.
 
 Na parte superior da tela, escolha **Importar Power BI** em vez de **Pergunta em texto**. Essa opção serve para analisar um relatório existente e planejar sua reconstrução no Databricks, em React ou em HTML.
 
-1. Escolha **Arquivo PBIX, PBIT ou PBIP**.
-2. Arraste o arquivo ou selecione **Escolher arquivo**. Para PBIP, envie um ZIP com as pastas `.Report` e `.SemanticModel`.
-3. Selecione **Analisar relatório**. O arquivo é lido em memória e não fica salvo no aplicativo.
-4. Em **Páginas e visuais**, navegue pelo esqueleto recuperado. Os blocos mostram posição e tipo, mas não contêm números.
-5. Em **Cobertura e destinos**, veja o que foi extraído, o que está parcial e o que depende de conexão. Compare as sete opções abaixo.
-6. Em **Modelo e linhagem**, revise tabelas, medidas, relacionamentos, regras RLS e fontes quando disponíveis.
-7. Baixe a **especificação JSON** para análise técnica ou o **blueprint HTML** para abrir no navegador sem internet.
+1. Escolha **Arquivo único** para um PBIX, PBIT ou ZIP de PBIP. Escolha **Vários arquivos ou pasta** para analisar versões diferentes ou um projeto PBIP aberto com as pastas `.Report` e `.SemanticModel`.
+2. No lote, use **Escolher arquivos** ou **Escolher pasta**. O limite é 12 relatórios/projetos e 300 MB por vez. Um arquivo com erro não impede os demais; a tela mostrará o problema por item.
+3. Selecione **Criar assessment e baseline** ou **Criar baselines do lote**. Os arquivos são lidos em memória e não ficam salvos no aplicativo.
+4. No lote, confira quantos relatórios, páginas, visuais, tabelas, indicadores, big numbers, joins e regras foram encontrados. Possíveis versões do mesmo relatório ficam agrupadas, mas cada baseline mantém sua própria impressão digital.
+5. Abra um relatório e comece em **Assessment e homologação**. Essa é a fotografia do original antes da migração: revise os big numbers, indicadores, tabelas, joins, regras, RLS, partições e fontes.
+6. Em **Páginas e visuais**, navegue pelo esqueleto recuperado. Os blocos mostram posição e tipo, mas não contêm números.
+7. Em **Cobertura e destinos**, veja o que foi extraído, o que está parcial e o que depende de conexão. Compare as sete opções abaixo.
+8. Em **Modelo e linhagem**, revise tabelas, medidas, relacionamentos, regras RLS e fontes quando disponíveis.
+9. Baixe a **especificação JSON**, o **inventário do lote**, a **matriz de homologação** ou o **blueprint HTML**, conforme a revisão desejada.
+
+#### Como homologar os números
+
+1. Em **Assessment e homologação**, selecione **Baixar modelo de valores**. A ferramenta criará uma linha para cada indicador identificado.
+2. Abra o JSON em um editor e preencha `sourceValue` com o número mostrado no Power BI e `targetValue` com o número mostrado no novo relatório. Faça isso no mesmo filtro, período, moeda e usuário. Não troque valores ausentes por zero: deixe `null` até ter a evidência.
+3. Revise as tolerâncias, se necessário, e escolha **Importar evidências**. A matriz comparará os números e marcará cada item como **Aprovado**, **Divergente**, **Pendente** ou **Não aplicável**.
+4. Se houver divergência estrutural, a ferramenta tentará reconstruir essa parte da baseline e repetir a validação, até três ciclos por execução.
+5. Se um número divergir, leia o diagnóstico. Ele indicará hipóteses como filtro diferente, join duplicado, perda de registros, escala/proporção ou sinal. Corrija a consulta/regra do destino, gere o relatório novamente e importe uma nova evidência.
+6. Use **Revalidar e reconciliar** para registrar outra tentativa e **Baixar matriz** para guardar o resultado. O histórico fica na tela e no download; ainda não fica salvo em um banco.
+
+**Importante:** a ferramenta automatiza a comparação, mas ainda não busca sozinha os números exibidos pelo Power BI nem lê os dados do DataModel binário. “Estrutura sem divergências” não significa “valores homologados”.
 
 #### Qual destino escolher?
 
@@ -430,7 +443,7 @@ Em 17 de dezembro de 2026, essas quatro limitações de apresentação foram cor
 - rankings são ordenados pela medida;
 - período completo e séries por categoria são usados quando há evolução; um único período vira barras por categoria.
 
-A suíte local da v0.2.0 aprovou **56 testes**; com o laboratório Power BI, a regressão atual aprovou **65 testes**. No Apps, as quatro perguntas retornaram HTTP 200 e os KPIs agregados foram **55.713** para produtos, **18.960** para franquias, **2.634** para clientes e **66.471** para o recorte trimestral de seis produtos. O último caso usou barras horizontais e exibiu a nota de que um único Q2 não representa evolução temporal.
+A suíte local da v0.2.0 aprovou **56 testes**; com o laboratório Power BI, a regressão atual aprovou **74 testes**. No Apps, as quatro perguntas retornaram HTTP 200 e os KPIs agregados foram **55.713** para produtos, **18.960** para franquias, **2.634** para clientes e **66.471** para o recorte trimestral de seis produtos. O último caso usou barras horizontais e exibiu a nota de que um único Q2 não representa evolução temporal.
 
 O HTML desse resultado real foi baixado e abriu automaticamente no Chrome. A pesquisa `Tokyo` retornou **1 de 6 linhas**, o filtro `Tokyo Tidbits` foi aplicado e restaurado e nenhuma requisição HTTP/HTTPS foi observada. Na revisão visual, a narrativa apresentou marcadores Markdown `**` como texto; essa limitação cosmética não altera os números nem o gráfico verificados.
 
@@ -444,4 +457,6 @@ O detalhamento histórico e a nova rodada estão em `docs/ACEITE-FUNCIONAL-GOVER
 
 Os exemplos públicos PBIT e PBIP foram importados e navegados. A prévia React, os sete planos de destino e os downloads JSON/HTML foram verificados em desktop e celular. Os dois arquivos apresentaram 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos, sem dados incorporados. A especificação baixada confirmou `containsData=false`, e o blueprint bloqueia conexões externas.
 
-Esse aceite comprova a leitura estrutural e a navegação, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, reconciliar DAX e números, migrar permissões e publicar/aceitar o destino escolhido. Detalhes na seção 11 do aceite.
+O aceite do assessment também verificou baseline/fingerprint, oito cartões de inventário e três indicadores. Uma divergência sintética de 100 × 50 foi diagnosticada e, depois da nova evidência, a matriz foi baixada como `approved-scope`, com três tentativas. O lote com três arquivos manteve duas fingerprints e um grupo de possíveis versões; a pasta PBIP válida gerou zero falhas e ignorou um arquivo auxiliar. Esses números de homologação são massa de teste, não valores extraídos do Power BI.
+
+Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências e o tratamento de lotes, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 e 12 do aceite.

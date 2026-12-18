@@ -1,6 +1,6 @@
 import type { PowerBIReportSpec, PowerBITargetPlan } from '../shared/powerbi'
 
-export function buildPowerBITargetPlans(spec: Omit<PowerBIReportSpec, 'targets' | 'summary'>): PowerBITargetPlan[] {
+export function buildPowerBITargetPlans(spec: Omit<PowerBIReportSpec, 'targets' | 'summary' | 'assessment'>): PowerBITargetPlan[] {
   const visuals = spec.report.pages.flatMap((page) => page.visuals)
   const supportedVisuals = visuals.filter((visual) => Boolean(visual.mappedKind)).length
   const reviewVisuals = visuals.length - supportedVisuals

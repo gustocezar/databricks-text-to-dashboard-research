@@ -112,6 +112,8 @@ test('importação Power BI exige sessão, preserva origem e retorna contrato es
   assert.equal(response.body.containsData, false)
   assert.equal(response.body.summary.pages, 1)
   assert.equal(response.body.summary.tables, 1)
+  assert.equal(response.body.assessment.kind, 'PowerBIMigrationAssessment')
+  assert.equal(response.body.assessment.baselineId.length, 16)
   assert.equal(JSON.stringify(response.body).includes('accessToken'), false)
 })
 

@@ -107,6 +107,48 @@ export interface PowerBITargetPlan {
   steps: string[]
 }
 
+export interface PowerBIIndicatorBaseline {
+  id: string
+  name: string
+  table?: string
+  kind: 'measure' | 'big-number'
+  expression?: string
+  formatString?: string
+  visuals: string[]
+}
+
+export interface PowerBIAssessment {
+  kind: 'PowerBIMigrationAssessment'
+  version: 1
+  baselineId: string
+  sourceFingerprint: string
+  createdAt: string
+  metrics: {
+    pages: number
+    visuals: number
+    mappedVisuals: number
+    unmappedVisuals: number
+    tables: number
+    columns: number
+    calculatedColumns: number
+    indicators: number
+    bigNumbers: number
+    joins: number
+    activeJoins: number
+    inactiveJoins: number
+    filters: number
+    rules: number
+    roles: number
+    rlsRules: number
+    partitions: number
+    sources: number
+    databricksSources: number
+  }
+  indicators: PowerBIIndicatorBaseline[]
+  visualDescriptions: { id: string; page: string; title: string; visualType: string }[]
+  limitations: string[]
+}
+
 export interface PowerBIReportSpec {
   kind: 'PowerBIReportSpec'
   version: 1
@@ -137,6 +179,7 @@ export interface PowerBIReportSpec {
   coverage: PowerBICoverage[]
   targets: PowerBITargetPlan[]
   warnings: string[]
+  assessment: PowerBIAssessment
   summary: {
     pages: number
     visuals: number

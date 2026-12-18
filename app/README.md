@@ -15,20 +15,24 @@ Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLA
 
 ## Importar Power BI — laboratório local não publicado
 
-A opção **Importar Power BI** na tela inicial analisa PBIX, PBIT ou ZIP de PBIP e gera uma especificação estrutural para orientar a reconstrução. Ela é independente do fluxo Genie e não herda o aceite real da v0.2.0.
+A opção **Importar Power BI** na tela inicial analisa um arquivo ou uma pasta com vários PBIX/PBIT/PBIP e gera uma baseline estrutural para orientar reconstrução e homologação. Ela é independente do fluxo Genie e não herda o aceite real da v0.2.0.
 
 - **PBIX:** recupera `Report/Layout` quando legível; o `DataModel` binário é identificado, mas não decodificado.
-- **PBIT:** lê PBIR e `DataModelSchema`; é a entrada recomendada para o caminho nativo AI/BI.
-- **PBIP em ZIP:** lê PBIR, `model.bim` e TMDL dos projetos `.Report` e `.SemanticModel`.
-- **Resultado:** páginas/posições, campos, filtros, tema, tabelas, medidas, partições, relacionamentos, RLS e linhagem quando disponíveis, com cobertura explícita.
-- **Destinos:** sete rotas comparadas — manter Power BI sobre Databricks SQL, AI/BI, AI/BI publicado/incorporado, React, HTML, Genie/ontologia e transição híbrida. Somente a prévia React, o blueprint HTML e o JSON estrutural já são gerados; as demais saídas são planos.
+- **PBIT:** lê PBIR e `DataModelSchema` quando presentes.
+- **PBIP:** aceita ZIP ou seleção da pasta; somente definições `.Report`/`.SemanticModel` compatíveis entram no pacote em memória.
+- **Lote:** até 12 relatórios/projetos, 6.000 arquivos e 300 MB por seleção. Versões são agrupadas por nome sem apagar diferenças de baseline; falhas são isoladas por item.
+- **Assessment:** cada relatório recebe `PowerBIMigrationAssessment`, ID de baseline e fingerprint SHA-256 de relatório+modelo. Métricas incluem páginas, visuais, tabelas, colunas, joins, indicadores, big numbers, filtros, regras, RLS, partições e linhagem.
+- **Homologação:** a matriz compara estrutura, descrições, modelo, governança e evidências de valores com estados `passed`, `divergent`, `pending` e `not-applicable`.
+- **Ciclos de correção:** divergências estruturais disparam até três tentativas de reconstrução a partir da baseline. Divergências numéricas recebem diagnóstico de provável filtro/join/escala/agregação e exigem reexecução do destino mais nova evidência; números nunca são sobrescritos para simular acerto.
+- **Evidências:** o usuário baixa um JSON com os indicadores, preenche valores Power BI/destino no mesmo contexto e importa o arquivo. A cobertura e as tolerâncias absoluta/relativa são validadas automaticamente.
+- **Destinos:** sete rotas comparadas — manter Power BI sobre Databricks SQL, AI/BI, AI/BI publicado/incorporado, React, HTML, Genie/ontologia e transição híbrida. Somente a prévia React, o blueprint HTML e os JSONs estruturais/de homologação já são gerados; as demais saídas são planos.
 - **Link Power BI:** a rota valida o endereço, mas retorna `501 POWERBI_ONLINE_NOT_CONFIGURED` até OAuth Microsoft e consentimento serem implementados. Não há simulação de acesso.
 
-O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
+O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites individuais: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado; rate limit de 24 importações por IP a cada 5 minutos. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
 
-**Validação local concluída:** 65 testes, lint, build e `npm audit` aprovados; fixtures PBIT/PBIP navegados, downloads JSON/HTML inspecionados e viewports de 1440 a 375 px sem overflow horizontal. O aceite está na seção 11 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+**Validação local concluída:** 74 testes, lint, build e `npm audit` aprovados; fixtures PBIT/PBIP navegados, downloads JSON/HTML inspecionados e viewports de 1440 a 375 px sem overflow horizontal. O aceite do assessment cobriu divergência 100 × 50, diagnóstico, reconciliação em três tentativas, matriz baixada, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
-**Não é um conversor completo:** a prévia e o blueprint têm `containsData=false`, não avaliam DAX/Power Query, não conectam datasets e não migram RLS/OLS. Publicação AI/BI, tradução DAX→SQL, reconciliação e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
+**Não é um conversor completo:** a prévia e o blueprint têm `containsData=false`, não avaliam DAX/Power Query, não conectam datasets e não migram RLS/OLS. A reconciliação numérica é executada sobre evidências fornecidas; a aquisição autônoma desses valores via Power BI online ou DataModel binário ainda não existe. Publicação AI/BI, tradução DAX→SQL e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
 
 ## Perguntas iniciais configuráveis
 
@@ -262,7 +266,7 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test                    # 65 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
+npm test                    # 74 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
 npm run lint                # análise estática
 npm run build               # TypeScript + bundle de produção
 npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
@@ -296,9 +300,12 @@ scripts/             Build do runtime HTML e assistentes de configuração/deplo
 teams/               Manifesto, ícones e pacote gerado do bot (fase cartão + link)
 databricks.yml       Bundle, comando, variáveis, escopo genie e Genie Space
 shared/dashboard.ts  Contratos, modelos e recomendações
-shared/powerbi.ts    Contrato estrutural PowerBIReportSpec e cobertura
-server/powerbi*.ts   Leitura PBIX/PBIT/PBIP, planos e testes do laboratório
-src/components/PowerBI*.tsx Upload, prévia React, cobertura e matriz de destinos
+shared/powerbi.ts    Contrato PowerBIReportSpec, assessment e cobertura
+shared/powerbi-validation.ts Evidências, matriz e ciclos de homologação
+shared/powerbi-batch.ts Planejamento e limites da importação em lote
+server/powerbi*.ts   Leitura PBIX/PBIT/PBIP, baseline, planos e testes do laboratório
+src/components/PowerBI*.tsx Upload/pasta, inventário, assessment, homologação e prévia
+src/lib/powerbi-batch.ts Execução do lote e empacotamento PBIP em memória
 src/lib/powerbi-blueprint.ts Blueprint HTML offline, sem dados
 public/              Recursos estáticos
 .env.example         Modelo de configuração sem credenciais

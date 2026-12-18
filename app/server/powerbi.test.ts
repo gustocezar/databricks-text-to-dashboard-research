@@ -52,6 +52,14 @@ test('PBIT + PBIR recupera páginas, visuais, modelo, DAX, RLS e linhagem sem da
   assert.equal(spec.targets.find((target) => target.target === 'aibi')?.fit, 'recommended')
   assert.equal(spec.targets.find((target) => target.target === 'powerbi')?.fit, 'recommended')
   assert.equal(spec.targets.find((target) => target.target === 'genie')?.readiness, 'semantic-plan')
+  assert.equal(spec.assessment.kind, 'PowerBIMigrationAssessment')
+  assert.equal(spec.assessment.baselineId.length, 16)
+  assert.equal(spec.assessment.metrics.bigNumbers, 1)
+  assert.equal(spec.assessment.metrics.indicators, 1)
+  assert.equal(spec.assessment.metrics.joins, 1)
+  assert.equal(spec.assessment.metrics.rules, 2)
+  assert.equal(spec.assessment.indicators[0]?.id, 'Vendas[Receita]')
+  assert.deepEqual(spec.assessment.indicators[0]?.visuals, ['resumo/cartao'])
 })
 
 test('PBIX legado recupera relatório e explicita limite do DataModel binário', () => {

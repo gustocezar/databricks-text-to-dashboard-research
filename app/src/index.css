@@ -439,9 +439,59 @@ td { max-width: 360px; padding: 12px; border-bottom: 1px solid var(--paper-100);
 .powerbi-roles > p { color: var(--text-secondary); font-size: 12px; }
 .powerbi-roles article { margin-top: 12px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: 8px; }
 .powerbi-roles article > span { margin-left: 10px; color: var(--text-muted); font-size: 11px; }
+.powerbi-picker-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.powerbi-batch-metrics { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.powerbi-batch-inventory, .powerbi-indicators, .powerbi-homologation, .powerbi-attempts { margin-top: 20px; padding: 22px; border: 1px solid var(--border-subtle); border-radius: 11px; background: var(--surface-raised); }
+.powerbi-batch-inventory table { min-width: 1050px; }
+.powerbi-batch-inventory td small, .powerbi-indicators td small, .powerbi-validation-matrix td small { display: block; margin-top: 4px; color: var(--text-muted); line-height: 1.45; }
+.powerbi-batch-inventory td .button { min-height: 40px; font-size: 11px; white-space: nowrap; }
+.powerbi-version-badge { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 11px; }
+.powerbi-version-badge.multiple { color: var(--action-primary); font-weight: 700; }
+.powerbi-batch-ignored { margin-top: 16px; padding: 16px 20px; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.powerbi-batch-ignored summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.powerbi-batch-ignored p, .powerbi-batch-ignored li { color: var(--text-secondary); font-size: 12px; }
+.powerbi-batch-assurance { display: flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
+.powerbi-batch-assurance svg { flex: 0 0 auto; color: var(--teal-600); }
+.powerbi-baseline-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.powerbi-baseline-heading h3 { margin: 5px 0 7px; font-size: 23px; }
+.powerbi-baseline-heading p:last-child { margin: 0; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.powerbi-baseline-heading > svg { flex: 0 0 auto; color: var(--action-primary); }
+.powerbi-assessment-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.powerbi-assessment-grid article { min-width: 0; padding: 17px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--surface-raised); }
+.powerbi-assessment-grid article > span { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.powerbi-assessment-grid article > strong { display: block; margin: 6px 0 4px; font-size: 29px; line-height: 1.1; }
+.powerbi-assessment-grid article > small { display: block; color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+.powerbi-indicators table { min-width: 900px; }
+.powerbi-validation-notice { display: flex; gap: 12px; margin: 16px 0; padding: 15px; border: 1px solid #e7c778; border-radius: 9px; background: #fff8e7; color: #73520c; }
+.powerbi-validation-notice > svg { flex: 0 0 auto; margin-top: 2px; }
+.powerbi-validation-notice p { margin: 4px 0 0; font-size: 12px; line-height: 1.55; }
+.powerbi-validation-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 16px; }
+.powerbi-validation-actions > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.powerbi-validation-actions .button { font-size: 11px; }
+.homologation-badge { display: grid; flex: 0 0 auto; gap: 3px; padding: 10px 13px; border-radius: 8px; background: #fff8e7; color: #73520c; text-align: right; }
+.homologation-badge.status-approved-scope { background: #e8f7f0; color: #166549; }
+.homologation-badge.status-divergent { background: #fff0ed; color: #a12c22; }
+.homologation-badge strong { font-size: 12px; }
+.homologation-badge span { font-size: 10px; }
+.powerbi-validation-summary { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0; }
+.powerbi-validation-summary span { padding: 5px 9px; border-radius: 15px; background: var(--blue-100); color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.powerbi-validation-summary .passed { background: #e8f7f0; color: #166549; }
+.powerbi-validation-summary .divergent { background: #fff0ed; color: #a12c22; }
+.powerbi-validation-summary .pending { background: #fff8e7; color: #73520c; }
+.powerbi-validation-matrix table { min-width: 1120px; }
+.validation-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.validation-status.status-passed { color: #166549; }
+.validation-status.status-divergent { color: #a12c22; }
+.validation-status.status-pending { color: #95650e; }
+.validation-status.status-not-applicable { color: var(--text-muted); }
+.validation-row.status-divergent { background: #fff8f6; }
+.powerbi-corrections { margin-top: 16px; padding: 16px 18px; border: 1px solid #e7c778; border-radius: 9px; background: #fff8e7; }
+.powerbi-corrections h4 { margin: 0 0 8px; color: #73520c; }
+.powerbi-corrections li { margin: 7px 0; color: #73520c; font-size: 12px; line-height: 1.5; }
 
 @media (max-width: 1200px) {
   .powerbi-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .powerbi-assessment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .powerbi-metrics > div:nth-child(4) { border-right: 0; }
   .powerbi-metrics > div:nth-child(-n+4) { border-bottom: 1px solid var(--border-subtle); }
   .powerbi-target-grid { grid-template-columns: 1fr; }
@@ -463,6 +513,10 @@ td { max-width: 360px; padding: 12px; border-bottom: 1px solid var(--paper-100);
   .powerbi-tabs button { flex: 0 0 auto; }
   .powerbi-canvas-scroll { padding: 8px; }
   .powerbi-model-table > summary { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .powerbi-batch-inventory, .powerbi-indicators, .powerbi-homologation, .powerbi-attempts { padding: 16px; }
+  .powerbi-validation-actions { align-items: stretch; flex-direction: column; }
+  .powerbi-validation-actions .button { width: 100%; }
+  .homologation-badge { text-align: left; }
 }
 @media (max-width: 480px) {
   .powerbi-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

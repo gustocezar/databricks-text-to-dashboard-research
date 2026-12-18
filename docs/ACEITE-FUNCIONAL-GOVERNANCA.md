@@ -14,6 +14,8 @@
 
 **Estado da v0.2.0 em 17/12:** build publicado no Databricks Apps; AF-01 a AF-04 confirmados nas quatro perguntas reais com uma identidade; HTML real baixado e aprovado no Chrome offline. Consulte as seções 9 e 10. Segunda identidade, acesso negado e demais gates de governança continuam pendentes.
 
+**Estado do laboratório Power BI em 17/12:** assessment, baseline, homologação por evidências e importação em lote validados localmente; consulte as seções 11 e 12. Não houve deploy deste incremento, aquisição autônoma de valores do Power BI ou persistência do histórico em banco.
+
 ## 1. Objetivo e limites deste aceite
 
 Esta rodada verificou o fluxo pergunta em texto livre → recomendação de modelo → Genie → SQL e dados → React, usando as quatro perguntas iniciais reais do Bakehouse.
@@ -457,3 +459,57 @@ Os fixtures e downloads ficaram em `artifacts/`, fora do Git. Eles são exemplos
 A prévia React, o blueprint HTML e o JSON são saídas **estruturais**. Manter Power BI, AI/BI, AI/BI incorporado, Genie/ontologia e transição híbrida aparecem como planos comparáveis, não como conversões executadas. Não houve avaliação DAX/Power Query, dataset conectado, publicação AI/BI, extração VertiPaq, migração RLS/OLS ou reconciliação numérica/visual com o original.
 
 O próximo aceite deve usar um PBIX/PBIT/PBIP real do trabalho, preferencialmente primeiro sem dados sensíveis, e comparar medidas, números, filtros, RLS e interações. Link online exige tenant Microsoft e OAuth por usuário; publicação AI/BI e dados React exigem gates próprios e duas identidades.
+
+## 12. Assessment, homologação e lotes Power BI — validação local em 17 de dezembro de 2026
+
+Esta seção amplia o laboratório descrito na seção 11. O aceite foi executado no aplicativo local, em modo demonstração, com fixtures públicos e evidências numéricas sintéticas. Não houve deploy, acesso a um tenant Microsoft, leitura de dados do Power BI ou validação de um relatório empresarial do usuário.
+
+### 12.1 Assessment individual e baseline
+
+- O fixture `BakehouseReport.pbit` foi importado pela interface e gerou assessment com fingerprint e baseline de 16 caracteres.
+- Foram exibidos oito cartões de inventário, três indicadores/big numbers e 11 verificações estruturais iniciais.
+- O estado inicial foi **Aguardando evidências**, sem confundir estrutura compatível com homologação numérica.
+- O modelo `PowerBIValueEvidence` foi baixado pelo navegador com três observações e valores inicialmente ausentes.
+
+### 12.2 Divergência, diagnóstico e reconciliação
+
+- Para exercitar o motor, todas as observações receberam inicialmente `sourceValue=100` e `targetValue=100`; na primeira, o valor do destino foi propositalmente definido como 50.
+- A matriz mudou para **Divergências encontradas**, com 11 verificações aprovadas, uma divergente, nenhuma pendente e duas não aplicáveis.
+- A linha `Valor · TransactionMonth · Geral` apresentou 100 × 50 e o diagnóstico de destino abaixo do original, orientando investigar perda de registros, filtro mais restritivo ou relacionamento ausente.
+- Depois de nova evidência com 100 × 100, o estado mudou para **Escopo homologado**. O download da matriz confirmou `status=approved-scope`, três tentativas e cobertura de todos os indicadores.
+- O JSON baixado não contém `accessToken`. O histórico exibido e baixado permanece somente em memória durante a sessão da tela.
+
+Esses valores são uma massa de teste para comprovar comparação, diagnóstico e histórico. Eles não foram adquiridos do Power BI nem comprovam que um destino real foi corrigido. O teste também verificou que a interface orienta reexecutar o destino, em vez de copiar o número original para mascarar a divergência.
+
+### 12.3 Múltiplos arquivos, versões e pasta PBIP
+
+- Um lote com o PBIT original, uma cópia idêntica e um projeto PBIP em ZIP produziu três entradas no inventário.
+- Os dois PBITs idênticos foram agrupados como possíveis versões e compartilharam o fingerprint `5b1633268bcb97b8`; o PBIP manteve baseline diferente, `11a3d43a1cfbcad5`.
+- O inventário agregado apresentou **3 relatórios, 3 páginas, 33 visuais, 18 tabelas, 9 indicadores, 6 big numbers, 15 joins e 0 regras**.
+- Uma pasta PBIP crua, com 25 definições selecionadas e um `localSettings.json` sintético, gerou uma baseline, **zero falhas** e um arquivo auxiliar ignorado.
+- O inventário do lote pôde ser aberto por relatório e baixado em JSON. Cópias idênticas não foram tratadas como estruturas diferentes, e títulos diferentes não foram forçados no mesmo grupo.
+
+### 12.4 Evidências visuais e técnicas do navegador
+
+Foram revisadas as capturas locais em `artifacts/acceptance/powerbi-assessment/`:
+
+- `assessment-desktop-1440.png`: baseline, indicadores e matriz inicial;
+- `homologacao-divergente-1440.png`: divergência, diagnóstico e segunda tentativa;
+- `assessment-mobile-375.png`: escopo homologado e três tentativas em viewport móvel;
+- `lote-versoes-1440.png`: três entradas, duas fingerprints e grupo de versões;
+- `pasta-pbip-1440.png`: pasta válida com zero falhas e um auxiliar ignorado.
+
+Não houve overflow horizontal em 1440 px ou 375 px. O aceite não observou erros JavaScript nem respostas HTTP com status igual ou superior a 400. Os downloads do modelo de evidências e da matriz foram abertos e validados. As capturas e os downloads ficam fora do Git.
+
+### 12.5 Regressão final
+
+- **74 testes executados e 74 aprovados**.
+- `npm run lint`: aprovado.
+- `npm run build`: aprovado; permanece o aviso conhecido do chunk `DashboardChart` de 708,05 kB.
+- `npm run test:offline:chrome`: aprovado, com três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro `Qualificados` aplicado/restaurado e nenhuma requisição HTTP/HTTPS da página.
+- `npm audit`: **0 vulnerabilidades conhecidas** nas dependências instaladas nesta execução.
+- O aviso do Teams SDK no teste negativo do webhook é o mesmo já registrado na seção 8.1; nenhum download de arquivo foi tentado.
+
+### 12.6 Limites que permanecem
+
+A aquisição autônoma de valores exibidos no Power BI, consultas DAX ao modelo original e leitura do DataModel/VertiPaq continuam pendentes. A homologação numérica opera sobre evidências fornecidas e sua aprovação é limitada ao escopo dessas evidências. Não há histórico persistente em banco, conexão de dados na prévia React, avaliação DAX/Power Query, publicação AI/BI ou migração de RLS/OLS. O próximo aceite deve repetir o fluxo com um relatório real do trabalho e evidências obtidas do original e do destino no mesmo contexto de filtros, período, moeda e identidade.

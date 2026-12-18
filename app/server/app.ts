@@ -148,7 +148,7 @@ export function createApp(teamsRouter?: RequestHandler) {
     } catch (error) { next(error) }
   })
 
-  const powerBIImportLimit = rateLimit({ windowMs: 5 * 60 * 1_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false })
+  const powerBIImportLimit = rateLimit({ windowMs: 5 * 60 * 1_000, limit: 24, standardHeaders: 'draft-8', legacyHeaders: false })
   app.post('/api/powerbi/import', requireAuth, powerBIImportLimit, express.raw({ type: () => true, limit: '100mb' }), (req, res, next) => {
     try {
       if (!Buffer.isBuffer(req.body)) return res.status(400).json({ error: 'Envie o conteúdo binário do arquivo.', code: 'POWERBI_BODY_INVALID' })

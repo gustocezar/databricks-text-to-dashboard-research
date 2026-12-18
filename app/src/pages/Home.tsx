@@ -9,7 +9,9 @@ import { BrandIdentity } from '../components/BrandIdentity'
 import { DashboardView } from '../components/DashboardView'
 import { PowerBIImport } from '../components/PowerBIImport'
 import { PowerBIReportPreview } from '../components/PowerBIReportPreview'
+import { PowerBIBatchOverview } from '../components/PowerBIBatchOverview'
 import type { PowerBIReportSpec } from '../../shared/powerbi'
+import type { PowerBIBatchResult } from '../lib/powerbi-batch'
 
 const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false, starterQuestions: [], defaultBrand: DEFAULT_BRAND }
 type RecommendedModel = DashboardModel & { recommended: boolean }
@@ -29,6 +31,7 @@ export default function Home() {
   const [dashboard, setDashboard] = useState<DashboardSpec | null>(null)
   const [factoryMode, setFactoryMode] = useState<'question' | 'powerbi'>('question')
   const [powerBISpec, setPowerBISpec] = useState<PowerBIReportSpec | null>(null)
+  const [powerBIBatch, setPowerBIBatch] = useState<PowerBIBatchResult | null>(null)
   const [brand, setBrand] = useState<BrandConfig>(() => loadStoredBrand())
   const [brandEditorOpen, setBrandEditorOpen] = useState(false)
   const [notice, setNotice] = useState('')
@@ -114,7 +117,7 @@ export default function Home() {
   }
 
   const newAnalysis = () => {
-    setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setPowerBISpec(null); setError('')
+    setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setPowerBISpec(null); setPowerBIBatch(null); setError('')
     document.getElementById('question')?.focus()
   }
 
@@ -218,7 +221,7 @@ export default function Home() {
 
           <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} brand={brand} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
           {!dashboard && models.length === 0 && busy !== 'generate' && <section className="empty-state"><BarChart3 size={28} /><h2>Seu próximo relatório começa com uma pergunta.</h2><p>Você poderá revisar o modelo visual antes de qualquer consulta. Depois, explore gráficos, KPIs, tabela e SQL em um só lugar.</p><div>{DASHBOARD_MODELS.slice(0, 3).map((model) => <span key={model.id}>{model.shortName}</span>)}</div></section>}
-          </> : powerBISpec ? <PowerBIReportPreview key={`${powerBISpec.source.fileName}-${powerBISpec.generatedAt}`} spec={powerBISpec} onReset={() => setPowerBISpec(null)} /> : <PowerBIImport onAnalyzed={(spec) => { setPowerBISpec(spec); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
+          </> : powerBISpec ? <PowerBIReportPreview key={`${powerBISpec.source.fileName}-${powerBISpec.generatedAt}`} spec={powerBISpec} onReset={() => setPowerBISpec(null)} /> : powerBIBatch ? <PowerBIBatchOverview batch={powerBIBatch} onSelect={setPowerBISpec} onReset={() => setPowerBIBatch(null)} /> : <PowerBIImport onAnalyzed={(spec) => { setPowerBISpec(spec); setPowerBIBatch(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onBatchAnalyzed={(batch) => { setPowerBIBatch(batch); setPowerBISpec(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         </div>
       </main>
       {brandEditorOpen && <BrandDialog brand={brand} defaultBrand={session.defaultBrand} onClose={closeBrandEditor} onSave={saveBrand} />}

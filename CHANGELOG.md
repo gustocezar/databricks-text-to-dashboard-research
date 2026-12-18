@@ -7,6 +7,9 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 ### Adicionado
 
 - Laboratório local **Importar Power BI** na fábrica agêntica, com upload autenticado de PBIX, PBIT e ZIP de PBIP.
+- Importação em lote por múltiplos arquivos ou pasta PBIP, com até 12 relatórios/projetos, agrupamento de possíveis versões, observabilidade agregada e falhas isoladas por item.
+- `PowerBIMigrationAssessment` com baseline/fingerprint SHA-256, métricas de tabelas, joins, regras, indicadores e big numbers, além de partições, RLS e linhagem.
+- Matriz de homologação com evidências Power BI/destino, tolerâncias, diagnóstico de divergências, até três ciclos de correção estrutural e histórico de até 20 tentativas no download; números ausentes nunca viram zero e divergências não são mascaradas copiando o original.
 - Contrato `PowerBIReportSpec` para páginas, visuais, posições, campos, filtros, tema, tabelas, colunas, medidas DAX, partições, relacionamentos, RLS e linhagem quando legíveis.
 - Leitura seletiva em memória com limites de arquivo/ZIP, sem descompactar dados ou `DataModel` binário e sem persistir o arquivo.
 - Prévia React estrutural por página, cobertura por componente, download JSON e blueprint HTML offline navegável.
@@ -19,14 +22,14 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 
 ### Validação local
 
-- **65 testes aprovados** na regressão que inclui o laboratório Power BI; lint, build e `npm audit` com 0 vulnerabilidades conhecidas.
+- **74 testes aprovados** na regressão que inclui o laboratório Power BI; lint, build e `npm audit` com 0 vulnerabilidades conhecidas.
 - Chrome offline: três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
-- Aceite visual local dos fixtures PBIT/PBIP, sete destinos, downloads e quatro viewports sem overflow horizontal; detalhes na seção 11 do aceite.
+- Aceite visual local dos fixtures PBIT/PBIP, sete destinos, downloads e quatro viewports sem overflow horizontal; assessment com oito cartões, divergência numérica sintética diagnosticada, reconciliação em três tentativas, lote com versões e pasta PBIP sem falhas. Detalhes nas seções 11 e 12 do aceite.
 
 ### Limites explícitos
 
 - O laboratório não estava no deploy v0.2.0 e ainda não foi publicado no Databricks Apps.
-- Não há dados conectados, avaliação DAX/Power Query, publicação AI/BI ou migração de permissões.
+- Não há dados conectados, avaliação DAX/Power Query, publicação AI/BI ou migração de permissões. A reconciliação numérica usa evidências fornecidas; ainda não busca valores autonomamente no Power BI/DataModel e não persiste tentativas em banco.
 - PBIX binário exige PBIT/PBIP, `pbixray` ou API para ampliar a extração; link privado exige OAuth Microsoft/consentimento.
 - `@pbip-tools/tmdl-parser` é usado somente para leitura; seus serializers não são utilizados.
 

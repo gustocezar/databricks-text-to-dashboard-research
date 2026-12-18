@@ -7,7 +7,7 @@ Pesquisa, arquitetura e MVP controlado para transformar pedidos em linguagem nat
 ## Entregáveis principais
 
 - O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, OAuth/OBO + Genie, Databricks Apps e exportação HTML interativa. A v0.2.0 foi publicada no Apps e revalidada com as mesmas quatro perguntas reais e uma identidade; as correções AF-01 a AF-04 foram confirmadas nesses casos controlados.
-- O [laboratório Power BI → Databricks](docs/POWERBI-PARA-DATABRICKS.md), ainda local e não publicado, adiciona upload PBIX/PBIT/PBIP, análise estrutural de páginas, visuais, modelo, DAX, RLS e linhagem, prévia React, blueprint HTML offline e **sete rotas de migração ou coexistência**. Link online, dados conectados, conversão DAX e publicação AI/BI permanecem pendentes.
+- O [laboratório Power BI → Databricks](docs/POWERBI-PARA-DATABRICKS.md), ainda local e não publicado, adiciona upload único ou em lote por pasta de PBIX/PBIT/PBIP, assessment com baseline e impressão digital, observabilidade de tabelas/joins/regras/indicadores/big numbers, matriz de homologação com ciclos de correção e reconciliação de evidências de valores, além da prévia React, blueprint HTML offline e **sete rotas de migração ou coexistência**. A leitura autônoma de valores do Power BI/DataModel, link online, dados conectados, conversão DAX e publicação AI/BI permanecem pendentes.
 - A [especificação de reconstrução](docs/ESPECIFICACAO-RECONSTRUCAO.md) reúne arquitetura, contratos, endpoints, fluxos OAuth/Genie, normalização visual, segurança, configuração, testes, limitações e referências para análise por outra LLM ou reimplementação.
 - A [configuração assistida](docs/CONFIGURACAO-ASSISTIDA.md) oferece um assistente guiado (`npm run setup`) que consulta Apps, Genie e warehouses somente para leitura e recomenda um modo sem bloquear a escolha: Apps, React+BFF ou HTML permanecem disponíveis. Comandos diretos: `setup:apps`, `setup:local` e `setup:html`. O [roteiro do Free Edition](docs/SIMULACAO-FREE-EDITION.md) orienta login, Genie, deploy e primeira consulta. As instruções para agentes estão em `AGENTS.md` e `.github/copilot-instructions.md`.
 - O [guia de entrega e Teams](docs/ENTREGA-E-TEAMS.md) compara React local/externo, Apps, HTML, Genie oficial, Adaptive Card, Teams Tab e iframe. A fase implementada do Teams customizado recebe texto no bot externo e devolve cartão + link autenticado para revisar/gerar; não executa HTML/React na mensagem nem gera dados reais sem a interface.
@@ -37,8 +37,10 @@ flowchart LR
   R --> H[HTML autocontido e interativo]
   H --> O[Snapshot offline: filtros e pesquisa]
   R --> F[Revisão de KPIs, gráficos, tabela, narrativa e SQL]
-  P[PBIX, PBIT ou PBIP] --> PA[Análise estrutural Power BI]
-  PA --> PS[PowerBIReportSpec + cobertura]
+  P[PBIX, PBIT, ZIP ou pasta PBIP] --> PA[Assessment e baseline Power BI]
+  PA --> PS[PowerBIReportSpec + cobertura + fingerprint]
+  PS --> PV[Matriz de homologação e ciclos de correção]
+  PV --> PE[Evidências Power BI x destino]
   PS --> PR[Prévia React sem dados]
   PS --> PH[Blueprint HTML offline]
   PS --> PB[Sete planos: Power BI, AI/BI, embedding, React, HTML, Genie e híbrido]
@@ -65,7 +67,7 @@ Abra `http://localhost:7100` e selecione **Explorar demonstração**. Se a porta
 - **Real, 16/12/2026 — histórico:** deploy no Databricks Apps e quatro perguntas Bakehouse concluídas com uma identidade. SQL, tabelas e narrativas foram coerentes, mas IDs, KPIs, ordenação e séries temporais geraram restrições AF-01 a AF-04.
 - **Local, v0.2.0:** as quatro restrições foram corrigidas no normalizador e cobertas por regressões. A suíte tem **56 testes aprovados**; lint, build e abertura automática do HTML no Chrome offline também foram verificados.
 - **Real, 17/12/2026 — v0.2.0:** o novo build foi publicado e as quatro perguntas foram repetidas com HTTP 200 e sem truncamento. IDs ficaram fora das medidas/KPIs, rankings foram ordenados e os KPIs agregaram 55.713, 18.960, 2.634 e 66.471 conforme o recorte. O trimestre de período único usou barras por produto; o HTML real abriu automaticamente e passou em pesquisa, filtro e ausência de rede.
-- **Local, laboratório Power BI:** os exemplos públicos Bakehouse em PBIT e PBIP foram analisados com 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos cada, sem dados. A regressão final aprovou **65 testes**, lint, build, `npm audit` e Chrome offline. O aceite visual cobriu as sete rotas, downloads JSON/HTML e viewports de 1440 a 375 px sem overflow; detalhes na seção 11 do aceite.
+- **Local, laboratório Power BI:** os exemplos públicos Bakehouse em PBIT e PBIP foram analisados com 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos cada, sem dados. A regressão final aprovou **74 testes**, lint, build, `npm audit` e Chrome offline. Além das sete rotas e dos downloads JSON/HTML, o aceite cobriu baseline/fingerprint, divergência numérica sintética e reconciliação em três tentativas, lote com versões, pasta PBIP sem falhas e viewport de 375 px sem overflow; detalhes nas seções 11 e 12 do aceite.
 - **Pendente para piloto ampliado:** segunda identidade, acesso negado controlado, erros reais, auditoria persistente e store externo de sessões. AF-05, AF-06, a renderização de Markdown da narrativa no HTML e os aceites de Teams oficial/customizado também permanecem separados.
 
 ## Regras visuais da v0.2.0

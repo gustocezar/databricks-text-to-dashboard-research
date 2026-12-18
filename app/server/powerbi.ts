@@ -4,6 +4,7 @@ import { decodePowerBIText, parsePowerBIJson, safeFileName, uniqueStrings } from
 import { mergeModelResults, parseDataModelSchema, parseTmdlFiles, type PowerBIModelResult } from './powerbi-model'
 import { filterCount, parsePowerBIReport } from './powerbi-report'
 import { buildPowerBITargetPlans } from './powerbi-plans'
+import { buildPowerBIAssessment } from './powerbi-assessment'
 
 const MAX_ARCHIVE_ENTRIES = 6_000
 const MAX_SELECTED_PART_BYTES = 12 * 1024 * 1024
@@ -33,7 +34,7 @@ function selectedDefinitionPart(path: string): boolean {
     || (/\.json$/i.test(path) && /(?:theme|RegisteredResources|StaticResources)/i.test(path))
 }
 
-function coverageFor(spec: Omit<PowerBIReportSpec, 'coverage' | 'targets' | 'summary'>): PowerBICoverage[] {
+function coverageFor(spec: Omit<PowerBIReportSpec, 'coverage' | 'targets' | 'summary' | 'assessment'>): PowerBICoverage[] {
   const pages = spec.report.pages.length
   const visuals = spec.report.pages.reduce((total, page) => total + page.visuals.length, 0)
   const measures = spec.model.tables.reduce((total, table) => total + table.measures.length, 0)
@@ -112,7 +113,7 @@ export function analyzePowerBIArchive(input: Uint8Array, requestedFileName: stri
     'A análise é estrutural: não avalia DAX, não executa Power Query e não carrega dados do relatório.',
   ], 80)
   const title = modelResult.model.name || fileName.replace(/\.(?:pbix|pbit|zip)$/i, '').replace(/\.Report$/i, '') || 'Relatório Power BI'
-  const base: Omit<PowerBIReportSpec, 'coverage' | 'targets' | 'summary'> = {
+  const base: Omit<PowerBIReportSpec, 'coverage' | 'targets' | 'summary' | 'assessment'> = {
     kind: 'PowerBIReportSpec', version: 1, title,
     source: { fileName, inputKind, fileSize: input.byteLength, reportFormat: reportResult.format, hasBinaryDataModel, hasReadableModel: modelResult.readable },
     generatedAt: new Date().toISOString(), analysisMode: 'structural', containsData: false,
@@ -130,5 +131,6 @@ export function analyzePowerBIArchive(input: Uint8Array, requestedFileName: stri
     filters: filterCount(base),
   }
   if (!summary.pages && !summary.tables) throw new PowerBIImportError('O pacote não contém um relatório ou modelo compatível. Para PBIP, compacte a pasta que contém os projetos .Report e .SemanticModel.', 422, 'POWERBI_DEFINITION_NOT_FOUND')
-  return { ...withCoverage, targets: buildPowerBITargetPlans(withCoverage), summary }
+  const complete = { ...withCoverage, targets: buildPowerBITargetPlans(withCoverage), summary }
+  return { ...complete, assessment: buildPowerBIAssessment(complete) }
 }

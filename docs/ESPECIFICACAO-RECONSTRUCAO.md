@@ -97,11 +97,12 @@ Esses resultados locais e sintéticos foram complementados pela nova rodada real
 
 ### Validação local do laboratório Power BI posterior à v0.2.0
 
-- **65 testes aprovados** na suíte ampliada, lint e build aprovados, `npm audit` com 0 vulnerabilidades conhecidas e Chrome offline aprovado.
+- **74 testes aprovados** na suíte ampliada, lint e build aprovados, `npm audit` com 0 vulnerabilidades conhecidas e Chrome offline aprovado.
 - PBIT e PBIP públicos analisados no app local, com o mesmo inventário estrutural e `containsData=false`; páginas, visuais, modelo, linhagem e sete destinos foram navegados.
 - Downloads JSON e HTML foram executados e inspecionados. O blueprint confirmou CSP `connect-src 'none'` e ausência de dados/DAX avaliado.
 - Aceite visual em 1440, 1024, 768 e 375 px sem overflow horizontal. Link online retornou a pendência explícita de OAuth Microsoft, sem simular acesso.
-- Não houve deploy deste laboratório, PBIX do usuário, conexão Microsoft, dados conectados, conversão DAX ou publicação AI/BI. Evidências completas na seção 11 do aceite.
+- O aceite ampliado cobriu assessment com oito cartões, evidências numéricas sintéticas, divergência 100 × 50 diagnosticada, reconciliação em três tentativas e download da matriz homologada. Um lote com três arquivos preservou duas fingerprints e um grupo de versões; uma pasta PBIP válida gerou zero falhas e ignorou somente um auxiliar local.
+- Não houve deploy deste laboratório, PBIX do usuário, conexão Microsoft, aquisição autônoma de valores, dados conectados, conversão DAX ou publicação AI/BI. Evidências completas nas seções 11 e 12 do aceite.
 
 ### Nova validação real da v0.2.0 no Databricks Apps
 
@@ -857,7 +858,7 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 
 ### Testes automatizados atuais
 
-A suíte atual contém **65 testes**; a baseline v0.2.0 continha 56. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
+A suíte atual contém **74 testes**; a baseline v0.2.0 continha 56. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
 
 - IDs fora de medidas/KPIs, nome composto e ranking ordenado pela receita;
 - medida não aditiva rotulada como primeira linha, sem falso total;
@@ -1094,29 +1095,39 @@ Esta seção descreve o incremento local posterior à v0.2.0. Ele não estava no
 
 ### 24.1 Objetivo e fronteira
 
-O usuário escolhe **Importar Power BI** na mesma fábrica e envia PBIX, PBIT ou ZIP de PBIP. O BFF analisa definições e retorna uma especificação canônica usada para:
+O usuário escolhe **Importar Power BI** na mesma fábrica e envia um PBIX/PBIT/ZIP ou aponta uma pasta com vários arquivos e projetos PBIP. O navegador planeja o lote e o BFF analisa cada definição, retornando especificações canônicas usadas para:
 
 1. inventariar páginas, visuais, modelo, DAX, relacionamentos, RLS e linhagem quando legíveis;
-2. declarar cobertura e lacunas por componente;
-3. mostrar prévia React estrutural por página/posição;
-4. baixar blueprint HTML offline e o JSON para outra LLM/agente;
-5. comparar AI/BI, React e HTML com prós, contras e requisitos.
+2. criar assessment, baseline versionada por fingerprint e observabilidade de joins/regras/indicadores/big numbers;
+3. homologar estrutura e evidências de valores com matriz, diagnóstico e tentativas de correção;
+4. declarar cobertura e lacunas por componente;
+5. mostrar prévia React estrutural por página/posição;
+6. baixar blueprint HTML offline, inventário do lote, homologação e JSON para outra LLM/agente;
+7. comparar sete rotas com prós, contras e requisitos.
 
 O incremento não avalia DAX, não executa Power Query, não carrega dados e não publica AI/BI. Link privado depende de OAuth Microsoft e consentimento; o endpoint atual retorna 501 em vez de simular importação. Nenhum PBIX real do usuário foi fornecido.
 
 ### 24.2 Arquivos e responsabilidades
 
 ```text
-app/shared/powerbi.ts                  PowerBIReportSpec, cobertura e planos
+app/shared/powerbi.ts                  PowerBIReportSpec, assessment, cobertura e planos
+app/shared/powerbi-validation.ts       Evidências, matriz, diagnóstico e ciclos
+app/shared/powerbi-batch.ts            Planejamento e limites de arquivos/pastas
 app/server/powerbi.ts                  ZIP seletivo, limites, cobertura e orquestração
+app/server/powerbi-assessment.ts       Baseline, fingerprint, métricas e indicadores
 app/server/powerbi-ast.ts              JSON UTF-16LE/UTF-8 e helpers seguros
 app/server/powerbi-model.ts            DataModelSchema, model.bim, TMDL e linhagem
 app/server/powerbi-report.ts           PBIR, Layout legado, visuais, filtros e tema
 app/server/powerbi-plans.ts            Matriz das sete rotas de destino/coexistência
-app/src/components/PowerBIImport.tsx   Upload/link, estados e erros
+app/src/components/PowerBIImport.tsx   Upload, múltiplos arquivos, pasta e link
+app/src/components/PowerBIBatchOverview.tsx Inventário e versões do lote
+app/src/components/PowerBIAssessment.tsx Baseline, matriz, evidências e tentativas
 app/src/components/PowerBIReportPreview.tsx Prévia, modelo, cobertura e downloads
+app/src/lib/powerbi-batch.ts           Execução do lote e ZIP PBIP em memória
 app/src/lib/powerbi-blueprint.ts       HTML offline navegável e seguro
 app/server/powerbi.test.ts             Fixtures sintéticos e casos de erro
+app/server/powerbi-validation.test.ts  Baseline, valores, divergências e correção
+app/server/powerbi-batch.test.ts       Pastas, versões, limites e falhas isoladas
 app/server/powerbi-blueprint.test.ts   CSP, escape e nomes de download
 ```
 
@@ -1151,6 +1162,7 @@ interface PowerBIReportSpec {
   coverage: PowerBICoverage[]
   targets: PowerBITargetPlan[]
   warnings: string[]
+  assessment: PowerBIMigrationAssessment
   summary: {
     pages: number; visuals: number; tables: number; columns: number
     measures: number; relationships: number; roles: number; filters: number
@@ -1166,7 +1178,7 @@ Cobertura usa `extracted`, `partial`, `unavailable` ou `requires-api` para relat
 
 `analyzePowerBIArchive()` usa `fflate.unzipSync` com filtro. Somente `Report/Layout`, `DataModelSchema`, `model.bim`, TMDL, PBIR e temas são selecionados. `DataModel` e dados embutidos não são descompactados.
 
-Limites: 100 MB de entrada; 6.000 entradas; 12 MB por parte; 48 MB de definições selecionadas. Exige sessão e mesma origem; rate limit específico de 8 importações por IP/5 minutos. Arquivo e conteúdo não são persistidos nem logados. Erros usam `PowerBIImportError` com status/code seguros.
+Limites individuais: 100 MB de entrada; 6.000 entradas; 12 MB por parte; 48 MB de definições selecionadas. Lote no cliente: 12 relatórios/projetos, 6.000 arquivos e 300 MB. Exige sessão e mesma origem; rate limit específico de 24 importações por IP/5 minutos. Arquivo e conteúdo não são persistidos nem logados. Erros usam `PowerBIImportError` com status/code seguros.
 
 TMDL usa somente leitura de `@pbip-tools/tmdl-parser`. Não utilizar serializers deste pacote na versão atual. Para PBIX binário, o sistema avisa que modelo/DAX/RLS exigem PBIT/PBIP, `pbixray` ou APIs Microsoft; não finge decodificação.
 
@@ -1188,12 +1200,24 @@ Somente React estrutural, blueprint HTML e JSON são artefatos/saídas implement
 
 Para React, futuras consultas devem usar datasets governados, DAX reconciliado e identidade; não preencher com dados sintéticos. O HTML usa JSON escapado, `textContent`, navegação e CSP `connect-src 'none'`. Publicação, embedding e conversão exigem ação e confirmação separadas.
 
-### 24.6 Evidências e gates
+### 24.6 Assessment, baseline, evidências e correção
+
+`buildPowerBIAssessment()` cria `PowerBIMigrationAssessment` após a leitura. O fingerprint SHA-256 usa somente `report` e `model`; `baselineId` contém seus primeiros 16 caracteres. O assessment registra métricas de páginas, visuais, tabelas, colunas calculadas, joins ativos/inativos, indicadores, big numbers, filtros, regras, RLS, partições e fontes. Indicadores DAX são identificados como `Tabela[Medida]`; cartões sem medida legível recebem ID `visual:página/visual`.
+
+`shared/powerbi-validation.ts` cria um candidato canônico e compara páginas, visuais, descrições, big numbers, tabelas, joins, indicadores, regras, papéis e linhagem. Cada check possui categoria, baseline, resultado, diagnóstico e ação corretiva. Estados: `passed`, `divergent`, `pending`, `not-applicable`; estado geral: `approved-scope`, `awaiting-evidence` ou `divergent`.
+
+Valores usam `PowerBIValueEvidence.observations` com `indicatorId`, `context`, `sourceValue`, `targetValue`, `tolerance` e `relativeTolerance`. `null` significa ausência de evidência e nunca zero. O parser aceita no máximo 500 observações e somente números finitos. A cobertura exige pares para todos os indicadores identificados antes de homologar o escopo.
+
+`runPowerBIHomologation()` executa até três tentativas por chamada. Se uma categoria não numérica divergir, o candidato estrutural é reconstruído da baseline e toda a matriz é repetida. Valores divergentes recebem hipóteses de filtro/join/escala/sinal/agregação/perda de registros, mas não são alterados automaticamente: é obrigatório reexecutar o destino e importar nova evidência. O histórico contém até 20 tentativas na memória da tela e no download, sem banco persistente.
+
+A importação em lote usa `planPowerBIBatch()` no cliente. Arquivos PBIX/PBIT/ZIP seguem individualmente para o endpoint; arquivos de uma pasta são agrupados pelo prefixo `Nome.Report`/`Nome.SemanticModel`. Apenas definições selecionadas são compactadas com `fflate` em memória. O inventário agrupa possíveis versões por título normalizado e mantém cada baseline separada. Não existe endpoint de lote nem armazenamento server-side dos arquivos.
+
+### 24.7 Evidências e gates
 
 Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` foram lidos localmente com o mesmo resumo: 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida, 5 relacionamentos, 0 papéis explícitos e 0 filtros. Eles permanecem em `artifacts/powerbi/`, fora do Git.
 
-A regressão final executou **65 testes aprovados**, lint, build, `npm audit` com 0 vulnerabilidades e o Chrome offline com três canvas, pesquisa, filtro e ausência de rede. Os testes Power BI cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, RLS, DAX, linhagem, ZIP inválido, autenticação, link pendente, blueprint e escape.
+A regressão atual executou **74 testes aprovados**, lint e build; os testes Power BI cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, RLS, DAX, linhagem, ZIP inválido, autenticação, link pendente, blueprint, escape, baseline determinística, cobertura e valores, diagnóstico de divergências, correção em ciclos e planejamento/falhas de lotes e pastas.
 
-O aceite visual real no app local cobriu upload PBIT e PBIP, páginas/visuais, cobertura, sete destinos, modelo/linhagem, downloads JSON/HTML, link online pendente e viewports 1440/1024/768/375 sem overflow. Os downloads foram inspecionados: `containsData=false`, sete targets e CSP `connect-src 'none'`. Evidências e capturas ficam em `artifacts/acceptance/`, fora do Git, e estão resumidas na seção 11 do aceite.
+O aceite visual real no app local cobriu upload PBIT e PBIP, páginas/visuais, cobertura, sete destinos, modelo/linhagem, downloads JSON/HTML, link online pendente e viewports 1440/1024/768/375 sem overflow. Os downloads foram inspecionados: `containsData=false`, sete targets e CSP `connect-src 'none'`. O aceite ampliado também cobriu assessment com oito cartões, evidências sintéticas, divergência 100 × 50 diagnosticada, reconciliação em três tentativas, matriz `approved-scope`, lote com duas fingerprints e pasta PBIP sem falhas. Evidências e capturas ficam em `artifacts/acceptance/`, fora do Git, e estão resumidas nas seções 11 e 12 do aceite.
 
 Antes de chamar uma futura versão de conversora completa, são gates obrigatórios: PBIX real do usuário; tenant Microsoft e link autorizado; extração de modelo binário quando necessária; DAX convertido e reconciliado; publicação AI/BI aceita; dados React com RLS/OLS e duas identidades; screenshots/diferenças por página; bookmarks, drill-through, custom visuals e interações classificados individualmente.
