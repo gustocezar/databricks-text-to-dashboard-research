@@ -12,7 +12,7 @@
 
 **Estado do aceite real de 16/12:** funcional apto com restrições; governança com segunda identidade pendente
 
-**Estado da v0.2.0 em 17/12:** AF-01 a AF-04 corrigidos e validados localmente com dados sintéticos; nova rodada real depende de deploy autorizado. Consulte a seção 9.
+**Estado da v0.2.0 em 17/12:** build publicado no Databricks Apps; AF-01 a AF-04 confirmados nas quatro perguntas reais com uma identidade; HTML real baixado e aprovado no Chrome offline. Consulte as seções 9 e 10. Segunda identidade, acesso negado e demais gates de governança continuam pendentes.
 
 ## 1. Objetivo e limites deste aceite
 
@@ -369,3 +369,91 @@ Essas evidências resolvem a pendência de abertura automática para o **HTML si
 6. Manter AF-05, AF-06, segunda identidade, acesso negado, erros reais, auditoria e store externo como itens separados.
 
 Até a conclusão desse gate, o estado correto é: **correções locais aprovadas; nova validação real pendente**.
+
+## 10. Nova validação real da v0.2.0 — 17 de dezembro de 2026
+
+Esta seção registra o deploy e a repetição das quatro perguntas depois das correções locais. Ela preserva as evidências históricas das seções 1 a 9 e não amplia a cobertura para outros usuários, workspaces ou perguntas.
+
+### 10.1 Publicação e configuração preservada
+
+- O usuário autorizou a atualização com `ATUALIZAR` e depois pediu nova tentativa/continuação.
+- `databricks bundle validate`: aprovado.
+- A validação do projeto pelo CLI concluiu geração de tipos, lint AST-grep, verificação de tipos e build.
+- O deploy foi concluído, o app iniciou e o tráfego foi comutado para o novo build.
+- Permanecem o mesmo app `text-to-dashboard`, o mesmo Genie Space, o escopo de usuário `genie` e os recursos de autorização já configurados. Nenhuma identidade, permissão, tabela ou warehouse foi alterada.
+- A primeira chamada de atualização omitiu os parâmetros auxiliares e fez as sugestões iniciais voltarem ao conjunto genérico. Antes dos testes, um novo deploy restaurou as quatro perguntas Bakehouse e a marca padrão vazia já existente. O estado final exibido na interface contém as quatro perguntas esperadas.
+
+### 10.2 Resultado das quatro perguntas reais
+
+Todas as gerações retornaram HTTP 200 e `truncated=false`. As linhas e os valores coincidem com a rodada anterior. O Genie regenerou o SQL com pequenas variações de aliases e filtros; no caso trimestral, a nova consulta não retornou `fiscal_year`, portanto a nota corretamente menciona somente Q2, sem inventar o ano.
+
+| Pergunta | Linhas | KPI apresentado | Apresentação verificada | Resultado |
+|---|---:|---:|---|---|
+| Cinco produtos com maior receita | 5 | **55.713**, soma de cinco valores | `yFields=[total_revenue]`; `bar-horizontal`; ordem 11.595, 11.199, 11.148, 10.986, 10.785 | AF-02 e AF-04 aprovados neste caso |
+| Cinco franquias com maior receita | 5 | **18.960**, soma de cinco valores | `franchiseID` somente na tabela; `yFields=[total_revenue]`; ordem 6.642, 4.512, 2.790, 2.514, 2.502 | AF-01, AF-02 e AF-04 aprovados neste caso |
+| Cinco clientes com maior receita | 5 | **2.634**, soma de cinco valores | `customerID` somente na tabela; rótulo `first_name · last_name`; ordem 672, 519, 498, 480, 465 | AF-01, AF-02 e AF-04 aprovados neste caso |
+| Receita por trimestre e produto | 6 | **66.471**, soma de seis valores | `xField=product`; `yFields=[total_sales]`; `bar-horizontal`; nota “Período único: Q2. Barras comparam as categorias; não representam evolução temporal.” | AF-02 e AF-03 aprovados neste caso |
+
+As somas foram conferidas com as linhas retornadas. Nos três rankings, o SQL final continuou sem `ORDER BY`, mas o BFF apresentou as linhas em ordem decrescente da medida, confirmando a normalização implementada. No trimestre, os seis valores foram 11.148, 11.595, 10.758, 11.199, 10.785 e 10.986, totalizando 66.471.
+
+### 10.3 HTML de um novo resultado real
+
+O botão **Baixar HTML interativo** foi usado no dashboard trimestral real. O arquivo baixado foi copiado para a pasta local ignorada `artifacts/real-v020/` e validado no Google Chrome headless, com DNS externo bloqueado.
+
+- Abertura automática aprovada, sem execução manual de scripts: `window.OfflineDashboard` e `.offline-shell` presentes.
+- Um canvas e seis linhas iniciais.
+- KPI **66.471** com “Soma de 6 valores em 6 linhas retornadas”.
+- Nota de período único presente.
+- Pesquisa `Tokyo`: **1 de 6 linha(s) incorporadas**, exibindo Tokyo Tidbits e 10.986.
+- Filtro `Tokyo Tidbits`: aplicado ao gráfico e depois restaurado.
+- Nenhuma requisição HTTP/HTTPS nem recurso externo observado.
+- Captura PNG gerada e revisada; o navegador e o perfil temporário foram encerrados.
+
+**Limitação cosmética observada:** a narrativa do HTML mostra os marcadores Markdown `**` como texto, em vez de aplicar negrito. Isso não altera os dados, o KPI, o gráfico, a pesquisa ou o filtro aprovados, mas merece correção em incremento visual futuro.
+
+### 10.4 Conclusão deste gate
+
+- **AF-01 a AF-04:** aprovados nos quatro casos reais controlados da v0.2.0.
+- **HTML real v0.2.0:** aprovado para abertura automática, conteúdo, pesquisa, filtro e ausência de rede neste artefato.
+- **Estado do produto:** MVP controlado, validado localmente e novamente no Databricks Apps com uma identidade; não é prontidão empresarial irrestrita.
+- **Continuam pendentes:** AF-05, AF-06 e revisão do calendário fiscal; segunda identidade; acesso negado; isolamento real de sessões/conversas; 401/403/429; timeout; resultado vazio; auditoria persistente; store externo de sessões; aceites dos demais canais.
+- **Limitação adicional registrada:** renderização de Markdown da narrativa no HTML.
+
+Os JSON, o HTML, o validador e a captura desta rodada são artefatos locais de evidência em `artifacts/real-v020/`, ignorados pelo Git e não destinados à publicação.
+
+## 11. Laboratório Power BI — validação local em 17 de dezembro de 2026
+
+Este aceite é separado das seções anteriores. O laboratório **não estava no build v0.2.0 publicado no Databricks Apps**, não foi implantado neste incremento e não herda o aceite Genie/OAuth real. Também não comprova governança multiusuário nem equivalência com o Power BI.
+
+### 11.1 Escopo exercitado
+
+- Upload autenticado e análise concluída do fixture público `BakehouseReport.pbit`.
+- Importação HTTP 200 do fixture público `Simple_BakehouseReport.zip`, contendo PBIP.
+- Em ambos: **1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida, 5 relacionamentos, 0 papéis RLS explícitos e 0 linhas de dados**.
+- Navegação por páginas/visuais, cobertura, modelo/linhagem e as sete rotas: Power BI + Databricks SQL, AI/BI, AI/BI incorporado, React, HTML, Genie/ontologia e transição híbrida.
+- Modelo com seis tabelas, cinco relacionamentos e expressões preservadas para leitura, sem execução.
+- Link Microsoft fictício, porém com formato válido: resposta `501 POWERBI_ONLINE_NOT_CONFIGURED`, comunicando a pendência de OAuth/consentimento sem simular importação.
+
+Os fixtures e downloads ficaram em `artifacts/`, fora do Git. Eles são exemplos públicos Databricks, não um relatório fornecido pelo usuário nem evidência de um tenant Microsoft real.
+
+### 11.2 Downloads e inspeção visual
+
+- O navegador baixou de fato `BakehouseReport-spec.json` e `BakehouseReport-blueprint.html`; cópias locais ficaram em `artifacts/acceptance/`.
+- O JSON foi lido e confirmou `kind=PowerBIReportSpec`, `analysisMode=structural`, `containsData=false`, sete targets e o resumo acima, incluindo `filters=0`.
+- O blueprint HTML apresenta CSP com `connect-src 'none'`; não contém dados nem DAX avaliado.
+- Foram revisadas as capturas `powerbi-paginas-1440.png`, `powerbi-destinos-1440.png` e `powerbi-mobile-375.png`.
+- Não houve overflow horizontal nos viewports medidos: 1440, 1024, 768 e 375 px. Em 1024 px e abaixo, os destinos passaram a uma coluna; em 375 px, os cartões e botões permaneceram dentro da página.
+- Nenhum erro JavaScript foi observado no fluxo PBIP e nenhuma requisição 404 ocorreu. O 501 da rota online era o resultado esperado do cenário.
+
+### 11.3 Regressão técnica
+
+- **65 testes executados e 65 aprovados**, incluindo PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, DAX, RLS, relacionamentos, linhagem, API, autenticação, blueprint, CSP e escape.
+- `npm run lint` e `npm run build`: aprovados; permanece o aviso conhecido de chunk ECharts acima de 500 kB.
+- `npm run test:offline:chrome`: aprovado com três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
+- `npm audit`: **0 vulnerabilidades conhecidas** nas dependências instaladas nesta execução.
+
+### 11.4 Limites e próximo aceite
+
+A prévia React, o blueprint HTML e o JSON são saídas **estruturais**. Manter Power BI, AI/BI, AI/BI incorporado, Genie/ontologia e transição híbrida aparecem como planos comparáveis, não como conversões executadas. Não houve avaliação DAX/Power Query, dataset conectado, publicação AI/BI, extração VertiPaq, migração RLS/OLS ou reconciliação numérica/visual com o original.
+
+O próximo aceite deve usar um PBIX/PBIT/PBIP real do trabalho, preferencialmente primeiro sem dados sensíveis, e comparar medidas, números, filtros, RLS e interações. Link online exige tenant Microsoft e OAuth por usuário; publicação AI/BI e dados React exigem gates próprios e duas identidades.

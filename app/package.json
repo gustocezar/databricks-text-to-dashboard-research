@@ -26,6 +26,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@microsoft/teams.apps": "^2.3.0",
     "@microsoft/teams.cards": "^2.3.0",
+    "@pbip-tools/tmdl-parser": "^0.2.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",

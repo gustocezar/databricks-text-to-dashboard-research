@@ -22,9 +22,9 @@ Para o requisito adicional de **front-end React separado do Databricks, com gove
 
 ## 1. Escopo e método da análise
 
-Foram inventariados **204 repositórios públicos**: 52 da organização `databrickslabs` e 152 da organização `databricks-solutions`. Do total, 193 estavam ativos e 11 arquivados no momento da coleta. Todos os **204 READMEs foram obtidos e lidos por triagem**, com sinais procurados para HTML, dashboards, relatórios, Genie, linguagem natural, visualização, geração de aplicações e JavaScript. Essa etapa foi complementada por buscas de código em toda as duas organizações e pela inspeção aprofundada de arquivos dos candidatos mais próximos. O apêndice registra todos os repositórios, inclusive aqueles sem correspondência direta, para que o escopo não se confunda com uma seleção apenas dos projetos mais conhecidos.
+Foram inventariados **205 repositórios públicos**: 52 da organização `databrickslabs` e 153 da organização `databricks-solutions`. Do total, 194 estavam ativos e 11 arquivados na atualização de 17 de dezembro de 2026. A coleta original de 15 de dezembro obteve e leu por triagem os **204 READMEs** então existentes, com sinais procurados para HTML, dashboards, relatórios, Genie, linguagem natural, visualização, geração de aplicações e JavaScript. A atualização conferiu os metadados dos 205 projetos, leu o README do novo `unity-gateway-budgets` e aprofundou os candidatos de migração Power BI; não representa uma nova leitura linha a linha de todos os READMEs. Essa etapa foi complementada por buscas de código em toda as duas organizações e pela inspeção aprofundada de arquivos dos candidatos mais próximos. O apêndice registra todos os repositórios, inclusive aqueles sem correspondência direta, para que o escopo não se confunda com uma seleção apenas dos projetos mais conhecidos.
 
-A análise foi **documental e de código-fonte**, não uma auditoria linha a linha de cada um dos 204 projetos. Também não foram executados deploys, testes de carga ou validação em um workspace Databricks. As buscas organizacionais reduzem o risco de perder uma funcionalidade não destacada no README, mas ainda podem não alcançar arquivos não indexados, branches alternativos ou mudanças posteriores. Por isso, a formulação correta é “não foi encontrada evidência”, e não “é impossível” ou “definitivamente não existe”. A classificação final diferencia quatro coisas frequentemente misturadas: renderizar HTML dentro de um app, baixar um arquivo HTML estático, gerar um dashboard AI/BI e construir uma aplicação web completa.
+A análise foi **documental e de código-fonte**, não uma auditoria linha a linha de cada um dos 205 projetos. Também não foram executados deploys, testes de carga ou validação em um workspace Databricks desses projetos de terceiros. As buscas organizacionais reduzem o risco de perder uma funcionalidade não destacada no README, mas ainda podem não alcançar arquivos não indexados, branches alternativos ou mudanças posteriores. Por isso, a formulação correta é “não foi encontrada evidência”, e não “é impossível” ou “definitivamente não existe”. A classificação final diferencia quatro coisas frequentemente misturadas: renderizar HTML dentro de um app, baixar um arquivo HTML estático, gerar um dashboard AI/BI e construir uma aplicação web completa.
 
 ## 2. O projeto mais próximo: Agent Foundry
 
@@ -180,7 +180,7 @@ Para o **front-end React separado com dados vivos e governança**, há duas reco
 
 Para obter **riqueza de detalhes e interatividade em um único arquivo HTML**, o caminho continua sendo estender o Foundry com `ReportSpec`, templates e bundle ECharts controlado. Esse arquivo funciona como snapshot offline e precisa ser tratado como uma cópia dos dados, fora do controle de acesso online. Se governança contínua, filtros com novas consultas e revogação de acesso forem obrigatórios, **React com BFF é a arquitetura principal; o HTML autônomo é apenas uma exportação complementar**.
 
-## Apêndice A — cobertura dos 204 repositórios
+## Apêndice A — cobertura dos 205 repositórios
 
 A tabela seguinte cobre todos os repositórios públicos inventariados. **A** indica candidato principal com inspeção aprofundada; **B**, componente ou referência parcial inspecionada; **C**, gerador de HTML/dashboard específico de domínio; **D**, sinais adjacentes no README sem evidência do fluxo completo; **E**, nenhuma correspondência direta demonstrada pelo README e pelos metadados na triagem. As letras D e E não significam ausência absoluta de código relevante: indicam que o projeto não foi promovido a candidato após a leitura do README e as buscas organizacionais.
 
@@ -243,7 +243,7 @@ Os “sinais” resumem termos encontrados no README: **H** para HTML, **D** par
 | `vibescaler` | Ativo | E | H (1), R (2) |
 | `waterbear` | Arquivado | E | R (3) |
 
-### databricks-solutions — 152 repositórios
+### databricks-solutions — 153 repositórios
 
 | Repositório | Situação | Classe | Sinais no README |
 |---|---|---:|---|
@@ -390,6 +390,7 @@ Os “sinais” resumem termos encontrados no README: **H** para HTML, **D** par
 | `uc-declarative-abac` | Ativo | E | H (14), R (1) |
 | `uc-semantics-patterns` | Ativo | E | D (1), R (1), G (2) |
 | `unstructured-cookbook` | Ativo | E | — |
+| `unity-gateway-budgets` | Ativo | E | — |
 | `vibe-coding-workshop-app` | Ativo | E | G (7) |
 | `vibe-coding-workshop-template` | Ativo | D | H (4), D (3), G (12) |
 | `vibescaler` | Ativo | E | H (1), R (2) |
@@ -400,4 +401,4 @@ Os “sinais” resumem termos encontrados no README: **H** para HTML, **D** par
 | `zerobus-otel-collector-demo` | Ativo | E | D (1), G (9), V (10) |
 | `zerobus_station` | Arquivado | E | — |
 
-**Total conferido: 204 repositórios.**
+**Total conferido na atualização de 17/12/2026: 205 repositórios.**

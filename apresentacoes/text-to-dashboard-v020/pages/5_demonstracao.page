@@ -24,4 +24,4 @@ elements:
   - elementId: caption-page
     elementType: text
     bounds: [825, 500, 83, 14]
-    content: {style: "$small", align: [right, top], wrap: false, text: "05 / 07"}
+    content: {style: "$small", align: [right, top], wrap: false, text: "05 / 10"}

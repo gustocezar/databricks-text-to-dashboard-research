@@ -1,5 +1,5 @@
 version: v2
-title: Text-to-Dashboard v0.2.0 — MVP controlado
+title: Text-to-Dashboard v0.2.0 + laboratório Power BI local
 size: [960, 540]
 theme:
   colors:
@@ -35,5 +35,8 @@ pages:
   - pages/3_correcoes.page
   - pages/4_evidencias.page
   - pages/5_demonstracao.page
-  - pages/6_limites.page
-  - pages/7_release.page
+  - pages/6_powerbi_fluxo.page
+  - pages/7_powerbi_rotas.page
+  - pages/8_powerbi_evidencias.page
+  - pages/9_limites.page
+  - pages/10_release.page

@@ -1,10 +1,10 @@
 # Especificação de reconstrução — Databricks Text-to-Dashboard
 
-**Versão do documento:** 1.6
+**Versão do documento:** 1.8
 
 **Data de referência:** 17 de dezembro de 2026
 
-**Aplicativo:** `app/`, versão `0.2.0` — MVP controlado
+**Aplicativo:** `app/`, versão `0.2.0` + laboratório Power BI local não publicado — MVP controlado
 
 **Público:** outra LLM, desenvolvedores, arquitetos, segurança e revisores técnicos
 
@@ -44,7 +44,9 @@ Não substituir OAuth/OBO por um service principal compartilhado nem expor SQL d
 
 ### Fontes de dados suportadas nesta versão
 
-A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenciadas, externas ou estrangeiras, views, materialized views e metric views são utilizadas indiretamente quando pertencem ao Space e estão acessíveis à identidade. Databricks Apps é a camada de hospedagem/entrega, não uma fonte de dados. Não existe nesta versão um adaptador para o usuário digitar uma tabela/view e consultá-la por SQL direto sem Genie.
+A única fonte analítica conectada no fluxo texto → dashboard é um **Genie Space/Agent**. Tabelas gerenciadas, externas ou estrangeiras, views, materialized views e metric views são utilizadas indiretamente quando pertencem ao Space e estão acessíveis à identidade. Databricks Apps é a camada de hospedagem/entrega, não uma fonte de dados. Não existe nesta versão um adaptador para o usuário digitar uma tabela/view e consultá-la por SQL direto sem Genie.
+
+O fluxo separado **Importar Power BI** aceita arquivos PBIX/PBIT/PBIP como fonte de definições, não como fonte analítica conectada. Ele produz `PowerBIReportSpec` estrutural, sem dados. Link online, consultas React, conversão DAX e publicação AI/BI permanecem fora da conexão validada; consulte a seção 24.
 
 ## 2. Escopo e estado real
 
@@ -74,7 +76,7 @@ A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenci
 - Normalização visual AF-01 a AF-04: IDs/rankings fora das medidas, ordenação de rankings, KPIs aditivos com soma do recorte, medidas não aditivas rotuladas como primeira linha, dimensões compostas, período ano + trimestre, `seriesField` e fallback de período único para barras.
 - Regressões específicas de apresentação Genie e teste automatizado de abertura do HTML no Chrome via DevTools, sem dependência adicional de automação.
 
-### Validado em workspace real
+### Validado em workspace real — rodada histórica anterior à v0.2.0
 
 - Deploy do `text-to-dashboard` no Databricks Apps, com app `RUNNING` e compute `ACTIVE`.
 - Autorização real do usuário 1 com escopo `genie`.
@@ -91,11 +93,28 @@ A única fonte analítica conectada é um **Genie Space/Agent**. Tabelas gerenci
 - `scripts/validate-offline-chrome.mjs` abriu automaticamente um HTML sintético no Google Chrome headless, renderizou três canvas, pesquisou `1 de 5 linha(s) incorporadas`, aplicou/restaurou filtro e não observou requisições HTTP/HTTPS.
 - O cenário trimestral sintético com seis produtos em Q2/2024 soma **66.471** e usa `bar-horizontal`.
 
-Esses resultados são locais e sintéticos. Eles não alteram a classificação do deploy anterior nem aprovam o novo build no workspace.
+Esses resultados locais e sintéticos foram complementados pela nova rodada real abaixo, sem apagar a classificação histórica da rodada anterior.
+
+### Validação local do laboratório Power BI posterior à v0.2.0
+
+- **65 testes aprovados** na suíte ampliada, lint e build aprovados, `npm audit` com 0 vulnerabilidades conhecidas e Chrome offline aprovado.
+- PBIT e PBIP públicos analisados no app local, com o mesmo inventário estrutural e `containsData=false`; páginas, visuais, modelo, linhagem e sete destinos foram navegados.
+- Downloads JSON e HTML foram executados e inspecionados. O blueprint confirmou CSP `connect-src 'none'` e ausência de dados/DAX avaliado.
+- Aceite visual em 1440, 1024, 768 e 375 px sem overflow horizontal. Link online retornou a pendência explícita de OAuth Microsoft, sem simular acesso.
+- Não houve deploy deste laboratório, PBIX do usuário, conexão Microsoft, dados conectados, conversão DAX ou publicação AI/BI. Evidências completas na seção 11 do aceite.
+
+### Nova validação real da v0.2.0 no Databricks Apps
+
+- Bundle validado e build publicado no mesmo app, Genie Space e escopo `genie`; as quatro sugestões Bakehouse foram preservadas no estado final.
+- As quatro perguntas foram repetidas com a mesma identidade e retornaram HTTP 200, sem truncamento e com as mesmas linhas e valores da rodada anterior.
+- IDs ficaram fora das medidas/KPIs, rankings foram ordenados no BFF e clientes receberam rótulos compostos.
+- KPIs aditivos apresentaram as somas dos recortes: **55.713** para produtos, **18.960** para franquias, **2.634** para clientes e **66.471** para seis produtos no trimestre.
+- O trimestre de período único usou `bar-horizontal` por produto e exibiu nota explicando que Q2 não representa evolução temporal. A consulta nova não retornou ano, portanto não foi inventado um rótulo `Q2/2024`.
+- O HTML real desse resultado foi baixado e abriu automaticamente no Chrome headless: um canvas, seis linhas, pesquisa `1 de 6 linha(s) incorporadas`, filtro `Tokyo Tidbits` aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
+- AF-01 a AF-04 estão aprovados somente nesses quatro casos controlados. A narrativa do HTML apresentou marcadores Markdown `**` como texto, limitação cosmética registrada no aceite.
 
 ### Implementado ou documentado, mas não validado em workspace/tenant real
 
-- Publicação da v0.2.0 no Databricks Apps, repetição das quatro perguntas reais e download/abertura automática do HTML de um novo resultado real.
 - Login OAuth em um workspace Databricks no modo local.
 - Renovação real de token.
 - Aplicação efetiva das permissões de duas identidades diferentes.
@@ -105,7 +124,7 @@ Esses resultados são locais e sintéticos. Eles não alteram a classificação 
 - Genie One oficial em desktop e mobile; no web, demais perguntas, usuário 2 e roteamento Auto continuam pendentes.
 - Compatibilidade de Databricks Apps/AI/BI incorporados em Teams ou iframes de terceiros.
 
-O aceite real cobriu um workspace, uma identidade e quatro perguntas controladas. Ele não substitui testes com outras identidades, permissões, resultados vazios, acesso negado e timeouts. A coerência foi verificada entre pedido, SQL, dados, narrativa e especificação visual; não houve reconciliação independente por SQL fora do Genie.
+A cobertura real continua limitada a um workspace, uma identidade e quatro perguntas controladas. Ela não substitui testes com outras identidades, permissões, resultados vazios, acesso negado e timeouts. A coerência foi verificada entre pedido, SQL, dados, narrativa e especificação visual; não houve reconciliação independente por SQL fora do Genie.
 
 ### Fora do escopo atual
 
@@ -124,7 +143,7 @@ O aceite real cobriu um workspace, uma identidade e quatro perguntas controladas
 
 | Artefato | Local | Função |
 |---|---|---|
-| Relatório de pesquisa | `relatorio-dashboards-html-databricks.md` | Analisa 204 repositórios públicos de `databrickslabs` e `databricks-solutions`, alternativas, arquitetura e conclusão texto-to-dashboard. |
+| Relatório de pesquisa | `relatorio-dashboards-html-databricks.md` | Analisa 205 repositórios públicos de `databrickslabs` e `databricks-solutions`, alternativas, arquitetura e conclusão texto-to-dashboard. |
 | Catálogo funcional | `catalogo-funcional-repositorios-databricks.md` | Resume cada projeto, situação, atualização pública, capacidades, problema, impacto potencial e aderência. Impactos são hipóteses, não resultados medidos. |
 | Metadados GitHub | `databrickslabs-repos.json`, `databricks-solutions-repos.json` | Dados públicos usados na pesquisa. |
 | Inventário de READMEs | `readme-inventory.json` | Registro da obtenção documental. |
@@ -138,16 +157,17 @@ O aceite real cobriu um workspace, uma identidade e quatro perguntas controladas
 | MVP | `app/` | Aplicação React + BFF, demonstração, integração Genie e exportação HTML. |
 | Guia do MVP | `app/README.md` | Execução, configuração, segurança e limitações. |
 | Playbook | `docs/PLAYBOOK-USUARIO.md` | Uso por pessoas com pouca experiência técnica. |
-| Aceite real e local | `docs/ACEITE-FUNCIONAL-GOVERNANCA.md` | Evidências das quatro perguntas Bakehouse, restrições originais, correções locais v0.2.0 e governança pendente. |
+| Aceite real e local | `docs/ACEITE-FUNCIONAL-GOVERNANCA.md` | Evidências das duas rodadas das quatro perguntas Bakehouse, restrições originais, correções locais e nova validação real v0.2.0, além da governança pendente. |
 | Apresentação v0.2.0 | `apresentacoes/text-to-dashboard-v020/` | Fluxo, correções, evidências, demonstração visual, limites e próximos passos. |
 | Notas da versão | `CHANGELOG.md` | Mudanças, validações e pendências da v0.2.0 e baseline v0.1.0. |
 | Configuração assistida | `docs/CONFIGURACAO-ASSISTIDA.md`, `app/scripts/setup-databricks.mjs` | Setup local ou Apps via CLI/agentes, login no navegador, Genie e confirmação de recursos. |
 | Simulação Free Edition | `docs/SIMULACAO-FREE-EDITION.md`, `app/databricks.yml` | Deploy no Databricks Apps com autorização de usuário `genie`, sem account console ou OAuth App próprio. |
 | Entrega e Teams | `docs/ENTREGA-E-TEAMS.md`, `app/teams/` | Modalidades de acesso, porta livre, bot externo, Adaptive Card, deep link, manifesto, ícones e limites da fase 1. |
+| Migração Power BI | `docs/POWERBI-PARA-DATABRICKS.md`, `app/shared/powerbi.ts`, `app/server/powerbi*.ts` | Inventário estrutural PBIX/PBIT/PBIP, matriz de projetos, contrato, cobertura, prévia React, blueprint HTML e sete planos de destino. |
 | Instruções de agentes | `AGENTS.md`, `.github/copilot-instructions.md` | Execução por Copilot/CLI com limites de segurança e validação. |
 | Esta especificação | `docs/ESPECIFICACAO-RECONSTRUCAO.md` | Referência para análise e reconstrução. |
 
-A coleta original da pesquisa ocorreu em 15 de dezembro de 2026. O mapeamento não é uma auditoria linha a linha dos 204 projetos e deve ser atualizado antes de decisões futuras sobre versões ou manutenção.
+A coleta original da pesquisa ocorreu em 15 de dezembro de 2026 e foi atualizada por metadados em 17 de dezembro para **205 projetos**. O novo README foi lido e os candidatos de migração foram aprofundados; isso não constitui uma auditoria linha a linha dos 205 projetos nem uma releitura integral de todos os READMEs anteriores. Revisar novamente antes de decisões futuras sobre versões ou manutenção.
 
 ## 4. Arquitetura lógica
 
@@ -241,10 +261,10 @@ A decisão de canal é separada da decisão de layout. O mesmo Genie Agent pode 
 |---|---|---|
 | **Genie One oficial — web/desktop/mobile** | Interface oficial de negócio para perguntas, ativos compartilhados, dashboards e apps; consultas com identidade e permissões do usuário | Um caso web aprovado com Agent Bakehouse explícito e números coincidentes com o Apps; demais perguntas/superfícies e Auto pendentes |
 | **Databricks Genie app oficial no Teams** | DM/canal/grupo → serviço central Databricks → OBO → Genie One/Agent; respostas, fontes, follow-ups e visualizações como imagem; PDF/agendamento em cenários documentados | Opção externa documentada; instalação, consentimento e aceite no tenant pendentes |
-| **Apps + React ou React+BFF** | Caminho customizado com seis modelos, gráficos, marca, narrativa, tabela, SQL e HTML | Implementado; Apps validado com uma identidade e restrições; OAuth local e BFF externo ainda pendentes |
+| **Apps + React ou React+BFF** | Caminho customizado com seis modelos, gráficos, marca, narrativa, tabela, SQL e HTML | Implementado; v0.2.0 publicada e revalidada no Apps com uma identidade e quatro perguntas; OAuth local e BFF externo ainda pendentes |
 | **Teams customizado** | Adaptive Card + deep link para a experiência customizada | Fase 1 implementada/testada localmente; mensagem real pendente |
 | **Teams Tab/dialog, Apps iframe e AI/BI embedding** | Experiências incorporadas ou AI/BI já publicado | Não implementados/validados; exigem incrementos e critérios próprios |
-| **HTML interativo** | Snapshot offline gerado pelo React | Implementado; contratos e HTML sintético v0.2.0 aprovados no Chrome offline com abertura automática, três gráficos, pesquisa, filtro e zero requisições HTTP/HTTPS; HTML de novo resultado real depende de deploy |
+| **HTML interativo** | Snapshot offline gerado pelo React | Implementado; HTML sintético e novo HTML real v0.2.0 aprovados no Chrome offline com abertura automática, gráfico, pesquisa, filtro e zero requisições HTTP/HTTPS; narrativa mantém limitação cosmética de Markdown |
 
 O **Databricks Genie app oficial no Teams** é a recomendação inicial quando o requisito é apenas Q&A governado no Teams, pois elimina o bot e o BFF próprios para esse recorte. Ele não substitui o MVP quando são necessários escolha de layout, marca, React customizado ou HTML interativo. O app oficial usa OBO, aplica permissões Unity Catalog, permite fixar um Agent e registra a origem `teams` na auditoria. A instalação pelo marketplace e os consentimentos são ações de administradores; e-mails Microsoft/Databricks devem coincidir e a rota pelo serviço central em East US 2 precisa de revisão de segurança.
 
@@ -297,7 +317,8 @@ Uma sugestão de follow-up preenche uma nova pergunta e reutiliza `conversationI
 - Apache ECharts 6 e `echarts-for-react`.
 - `openid-client` para OAuth/OIDC.
 - `express-session`, Helmet, `express-rate-limit` e Zod.
-- `@microsoft/teams.apps` 2.3 e `@microsoft/teams.cards` 2.3 para o bot/cartão; `fflate` para o ZIP do manifesto.
+- `@microsoft/teams.apps` 2.3 e `@microsoft/teams.cards` 2.3 para o bot/cartão; `fflate` para o ZIP do manifesto e leitura seletiva dos pacotes Power BI.
+- `@pbip-tools/tmdl-parser` 0.2.1 (MIT), somente `parseTmdl`/`detectFileType`; serializers proibidos neste projeto pelo aviso de possível perda de conteúdo da versão.
 - Testes nativos do Node.js com Supertest.
 - ESLint e auditoria npm.
 - TypeScript, Vite, `tsx`, tipos e pacotes de CSS necessários ao build/start ficam em `dependencies`; o Databricks Apps pode omitir `devDependencies` quando `NODE_ENV=production`.
@@ -560,6 +581,8 @@ Todas as rotas ficam sob a mesma origem do aplicativo. Mutações da API própri
 | `POST /api/dashboards/recommend` | Sim | Recebe pergunta e retorna três modelos. |
 | `POST /api/dashboards/generate` | Sim + limite específico | Gera dashboard sintético ou consulta Genie. |
 | `GET /api/dashboards/export-runtime` | Sim | Retorna runtime IIFE e licença Apache 2.0. |
+| `POST /api/powerbi/import?filename=...` | Sim + limite específico | Recebe até 100 MB como octet-stream e retorna `PowerBIReportSpec` estrutural. |
+| `POST /api/powerbi/online` | Sim | Valida link Power BI/Fabric; retorna 501 até OAuth Microsoft ser configurado. |
 
 ### Corpo de recomendação
 
@@ -834,7 +857,7 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 
 ### Testes automatizados atuais
 
-A suíte da v0.2.0 contém **56 testes**. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
+A suíte atual contém **65 testes**; a baseline v0.2.0 continha 56. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
 
 - IDs fora de medidas/KPIs, nome composto e ranking ordenado pela receita;
 - medida não aditiva rotulada como primeira linha, sem falso total;
@@ -877,7 +900,7 @@ Além disso:- Sessão anônima não revela configuração sensível e não gera/
 - nenhuma requisição HTTP/HTTPS nem recurso externo;
 - captura PNG para revisão visual e encerramento do navegador/perfil temporário.
 
-A aprovação cobre o artefato sintético v0.2.0. O HTML do novo resultado real permanece pendente até o deploy e a repetição das quatro perguntas.
+A aprovação cobre o artefato sintético v0.2.0. Depois do deploy, um validador equivalente foi executado sobre o HTML baixado do novo resultado trimestral real: abertura automática, um canvas, seis linhas, KPI 66.471, pesquisa `Tokyo` com `1 de 6 linha(s) incorporadas`, filtro `Tokyo Tidbits` aplicado/restaurado, captura revisada e ausência de requisições HTTP/HTTPS. Os artefatos dessa rodada permanecem fora do Git em `artifacts/real-v020/`; a narrativa exibiu marcadores Markdown `**` como texto, limitação cosmética pendente.
 
 ### Aceite funcional mínimo
 
@@ -923,8 +946,8 @@ Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **
 
 | Limitação/risco | Consequência | Ação futura |
 |---|---|---|
-| Cobertura real limitada | Um workspace e uma identidade foram validados com quatro perguntas; governança multiusuário e falhas reais continuam pendentes | Publicar a v0.2.0, repetir os quatro casos e testar segunda identidade, permissões e falhas. |
-| Correções visuais ainda não publicadas | O Apps anterior pode continuar apresentando IDs, KPIs ambíguos, rankings não ordenados e séries temporais inadequadas | Atualizar o deploy somente com autorização e repetir o aceite real; não confundir testes locais com aprovação no workspace. |
+| Cobertura real limitada | Um workspace e uma identidade foram validados com quatro perguntas; governança multiusuário e falhas reais continuam pendentes | Testar segunda identidade, permissões e falhas; repetir o aceite em cada workspace. |
+| Cobertura das correções visuais | AF-01 a AF-04 foram confirmados nos quatro casos Bakehouse, mas outros schemas e formatos podem revelar novas falhas | Ampliar regressões e o aceite com novos schemas, semânticas e períodos. |
 | Seleção automática de medidas/KPIs | Heurísticas de nome podem classificar incorretamente novos schemas; soma do recorte não é necessariamente total da fonte | Revisar semântica, truncamento e SQL; ampliar regressões com casos reais. |
 | Eixo e séries temporais | Calendário fiscal e regras temporais fora das heurísticas podem continuar incorretos | Validar AF-06 e testar limites de ano, períodos ausentes e múltiplas categorias. |
 | `MemoryStore` | Sessões somem ao reiniciar; não escala em réplicas | Adotar store externo protegido. |
@@ -933,7 +956,7 @@ Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **
 | Heurísticas Genie limitadas | Nem todos os 14 tipos são gerados automaticamente | Evoluir adaptador por intenção e schema. |
 | Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
-| Abertura do HTML real da versão anterior no harness | O blob antigo permaneceu carregando até execução manual; a v0.2.0 sintética abriu automaticamente no Chrome, mas isso não revalida o deploy anterior | Após publicar a v0.2.0, baixar um novo HTML real e repetir abertura, filtros e rede em navegador comum. |
+| Markdown da narrativa no HTML | A narrativa real apresentou marcadores `**` literalmente; dados e gráficos não foram afetados | Implementar renderização segura ou remover marcação antes de inserir texto; manter CSP e testes contra XSS. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
 | Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
 | Outros deploys do Apps não executados | Runtimes e autorizações podem variar entre workspaces | Repetir o aceite controlado em cada workspace; o host sem protocolo do runtime já é normalizado e testado. |
@@ -1047,23 +1070,130 @@ Projetos especialmente relevantes:
 - https://github.com/databricks-solutions/genie-visualization-interface — referência de visualização sobre Genie.
 - https://github.com/databricks-solutions/network-doctor — exemplo de experiência analítica orientada por agente.
 
-Também foram considerados Genie App Builder, Genie Code e AI/BI. Capacidades, restrições e os 204 projetos estão no relatório e no catálogo funcional; não presumir que qualquer referência implemente o mesmo fluxo deste MVP.
+Também foram considerados Genie App Builder, Genie Code, AI/BI e os aceleradores de Power BI detalhados na seção 24. Capacidades, restrições e os 205 projetos estão no relatório e no catálogo funcional; não presumir que qualquer referência implemente o mesmo fluxo deste MVP.
 
 ## 23. Definição de pronto para este incremento
 
-A v0.2.0 é considerada um **MVP controlado documentado e validado localmente** quando:
+A v0.2.0 é considerada um **MVP controlado documentado, validado localmente e em uma rodada real controlada** quando:
 
 - AF-01 a AF-04 têm implementação compartilhada e regressões específicas;
 - a suíte contém 56 testes aprovados, lint e build passam e a auditoria é executada;
 - o HTML sintético abre automaticamente no Chrome, com gráficos, filtros, pesquisa, ausência de rede e captura revisada;
 - especificação, playbook, aceite, README, changelog e apresentação distinguem evidência local, evidência real anterior e pendências;
-- o repositório publicado não contém segredos nem artefatos temporários de teste.
+- o repositório publicado não contém segredos nem artefatos temporários de teste;
+- o build é publicado no Databricks Apps, as quatro perguntas reais são repetidas e AF-01 a AF-04 são confirmados nesses casos;
+- um novo HTML real é baixado e aprovado em abertura automática, conteúdo, pesquisa, filtro e ausência de rede;
+- o aceite histórico é preservado e a nova rodada é registrada sem ampliar indevidamente a cobertura.
 
-A liberação para nova validação real exige, separadamente:
+Esses gates foram concluídos em 17 de dezembro de 2026 e estão registrados na seção 10 do aceite. Isso não significa prontidão irrestrita para produção. Segunda identidade, acesso negado, erros reais, auditoria persistente, store externo, calendário fiscal, Markdown da narrativa e canais externos continuam com seus próprios gates.
 
-- autorização e deploy da v0.2.0 no Databricks Apps;
-- repetição das quatro perguntas reais e comparação dos resultados;
-- download e abertura automática do HTML do novo resultado real;
-- atualização do aceite sem apagar a rodada histórica.
 
-Isso não significa prontidão irrestrita para produção. Segunda identidade, acesso negado, erros reais, auditoria persistente, store externo, calendário fiscal e canais externos continuam com seus próprios gates.
+## 24. Laboratório Power BI → análise → reconstrução
+
+Esta seção descreve o incremento local posterior à v0.2.0. Ele não estava no build validado no Databricks Apps e não deve herdar os aceites Genie/HTML anteriores. A pesquisa, os projetos reutilizáveis, as referências e a matriz detalhada estão em `docs/POWERBI-PARA-DATABRICKS.md`.
+
+### 24.1 Objetivo e fronteira
+
+O usuário escolhe **Importar Power BI** na mesma fábrica e envia PBIX, PBIT ou ZIP de PBIP. O BFF analisa definições e retorna uma especificação canônica usada para:
+
+1. inventariar páginas, visuais, modelo, DAX, relacionamentos, RLS e linhagem quando legíveis;
+2. declarar cobertura e lacunas por componente;
+3. mostrar prévia React estrutural por página/posição;
+4. baixar blueprint HTML offline e o JSON para outra LLM/agente;
+5. comparar AI/BI, React e HTML com prós, contras e requisitos.
+
+O incremento não avalia DAX, não executa Power Query, não carrega dados e não publica AI/BI. Link privado depende de OAuth Microsoft e consentimento; o endpoint atual retorna 501 em vez de simular importação. Nenhum PBIX real do usuário foi fornecido.
+
+### 24.2 Arquivos e responsabilidades
+
+```text
+app/shared/powerbi.ts                  PowerBIReportSpec, cobertura e planos
+app/server/powerbi.ts                  ZIP seletivo, limites, cobertura e orquestração
+app/server/powerbi-ast.ts              JSON UTF-16LE/UTF-8 e helpers seguros
+app/server/powerbi-model.ts            DataModelSchema, model.bim, TMDL e linhagem
+app/server/powerbi-report.ts           PBIR, Layout legado, visuais, filtros e tema
+app/server/powerbi-plans.ts            Matriz das sete rotas de destino/coexistência
+app/src/components/PowerBIImport.tsx   Upload/link, estados e erros
+app/src/components/PowerBIReportPreview.tsx Prévia, modelo, cobertura e downloads
+app/src/lib/powerbi-blueprint.ts       HTML offline navegável e seguro
+app/server/powerbi.test.ts             Fixtures sintéticos e casos de erro
+app/server/powerbi-blueprint.test.ts   CSP, escape e nomes de download
+```
+
+`Home.tsx` alterna entre **Pergunta em texto** e **Importar Power BI**. Os fluxos compartilham sessão e marca da aplicação, mas não contratos de dados: não converter `PowerBIReportSpec` em `DashboardSpec` sem datasets reais e validação semântica.
+
+### 24.3 Contrato canônico
+
+```ts
+interface PowerBIReportSpec {
+  kind: 'PowerBIReportSpec'
+  version: 1
+  title: string
+  source: {
+    fileName: string
+    inputKind: 'pbix' | 'pbit' | 'pbip'
+    fileSize: number
+    reportFormat: 'pbir' | 'legacy' | 'mixed' | 'not-found'
+    hasBinaryDataModel: boolean
+    hasReadableModel: boolean
+  }
+  generatedAt: string
+  analysisMode: 'structural'
+  containsData: false
+  report: { pages: PowerBIPage[]; filters: string[]; theme: { name?: string; colors: string[] } }
+  model: {
+    name?: string
+    culture?: string
+    tables: PowerBITable[]
+    relationships: PowerBIRelationship[]
+    roles: PowerBIRole[]
+  }
+  coverage: PowerBICoverage[]
+  targets: PowerBITargetPlan[]
+  warnings: string[]
+  summary: {
+    pages: number; visuals: number; tables: number; columns: number
+    measures: number; relationships: number; roles: number; filters: number
+  }
+}
+```
+
+Os tipos completos estão em `shared/powerbi.ts`. Expressões DAX/M são preservadas para análise autenticada; não são executadas. A linhagem resumida na prévia contém conector/catalog/schema/table, sem host ou connection string.
+
+Cobertura usa `extracted`, `partial`, `unavailable` ou `requires-api` para relatório, visuais, formatação, filtros, modelo, DAX, relacionamentos, RLS, linhagem e dados. “Extraído” significa definição recuperada, não equivalência visual/numérica. `visualCoveragePct` mede apenas tipos com `mappedKind`, não fidelidade.
+
+### 24.4 Leitura e segurança
+
+`analyzePowerBIArchive()` usa `fflate.unzipSync` com filtro. Somente `Report/Layout`, `DataModelSchema`, `model.bim`, TMDL, PBIR e temas são selecionados. `DataModel` e dados embutidos não são descompactados.
+
+Limites: 100 MB de entrada; 6.000 entradas; 12 MB por parte; 48 MB de definições selecionadas. Exige sessão e mesma origem; rate limit específico de 8 importações por IP/5 minutos. Arquivo e conteúdo não são persistidos nem logados. Erros usam `PowerBIImportError` com status/code seguros.
+
+TMDL usa somente leitura de `@pbip-tools/tmdl-parser`. Não utilizar serializers deste pacote na versão atual. Para PBIX binário, o sistema avisa que modelo/DAX/RLS exigem PBIT/PBIP, `pbixray` ou APIs Microsoft; não finge decodificação.
+
+### 24.5 Destinos e estados de prontidão
+
+O contrato `PowerBITarget` aceita `powerbi`, `aibi`, `aibi-embedded`, `react`, `html`, `genie` e `hybrid`. A matriz sempre retorna sete planos com prós, contras, requisitos, passos e cobertura de tipos visuais. `fit` expressa aderência inicial, não aprovação.
+
+| ID | Destino | `readiness` | O que existe nesta etapa |
+|---|---|---|---|
+| `powerbi` | Manter Power BI + Databricks SQL | `source-optimization` | Plano de repoint/otimização; recomendado quando a linhagem Databricks é identificada. |
+| `aibi` | AI/BI + metric views | `native-path` | Plano para importação nativa; PBIT com modelo legível recebe recomendação inicial. |
+| `aibi-embedded` | AI/BI publicado ou incorporado | `integration-plan` | Plano de publicação/embedding e seus testes de identidade/RLS. |
+| `react` | React interativo + BFF | `structural-preview` | Prévia navegável por páginas/posições, sem dados. |
+| `html` | HTML interativo autocontido | `structural-download` | Blueprint offline, sem dados ou medidas avaliadas. |
+| `genie` | Genie + ontologia do Power BI | `semantic-plan` | Plano para reutilizar definições como conhecimento externo. |
+| `hybrid` | Transição híbrida | `transition-plan` | Plano de coexistência e desativação por aceite. |
+
+Somente React estrutural, blueprint HTML e JSON são artefatos/saídas implementados. As demais opções não criam recursos nem executam migração. A recomendação prioriza AI/BI para PBIT com modelo legível e manter Power BI quando há fonte Databricks; demais casos permanecem condicionais/limitados conforme o modelo recuperado.
+
+Para React, futuras consultas devem usar datasets governados, DAX reconciliado e identidade; não preencher com dados sintéticos. O HTML usa JSON escapado, `textContent`, navegação e CSP `connect-src 'none'`. Publicação, embedding e conversão exigem ação e confirmação separadas.
+
+### 24.6 Evidências e gates
+
+Os fixtures públicos `BakehouseReport.pbit` e `Simple_BakehouseReport.zip` foram lidos localmente com o mesmo resumo: 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida, 5 relacionamentos, 0 papéis explícitos e 0 filtros. Eles permanecem em `artifacts/powerbi/`, fora do Git.
+
+A regressão final executou **65 testes aprovados**, lint, build, `npm audit` com 0 vulnerabilidades e o Chrome offline com três canvas, pesquisa, filtro e ausência de rede. Os testes Power BI cobrem PBIT/PBIR, PBIX legado UTF-16LE, PBIP/TMDL, RLS, DAX, linhagem, ZIP inválido, autenticação, link pendente, blueprint e escape.
+
+O aceite visual real no app local cobriu upload PBIT e PBIP, páginas/visuais, cobertura, sete destinos, modelo/linhagem, downloads JSON/HTML, link online pendente e viewports 1440/1024/768/375 sem overflow. Os downloads foram inspecionados: `containsData=false`, sete targets e CSP `connect-src 'none'`. Evidências e capturas ficam em `artifacts/acceptance/`, fora do Git, e estão resumidas na seção 11 do aceite.
+
+Antes de chamar uma futura versão de conversora completa, são gates obrigatórios: PBIX real do usuário; tenant Microsoft e link autorizado; extração de modelo binário quando necessária; DAX convertido e reconciliado; publicação AI/BI aceita; dados React com RLS/OLS e duas identidades; screenshots/diferenças por página; bookmarks, drill-through, custom visuals e interações classificados individualmente.

@@ -11,7 +11,24 @@ Aplicativo local que transforma um pedido em texto livre em uma experiência de 
 
 Para o passo a passo sem jargões, consulte o [playbook do usuário](../docs/PLAYBOOK-USUARIO.md). Para reconstruir ou revisar a implementação, consulte a [especificação técnica completa](../docs/ESPECIFICACAO-RECONSTRUCAO.md). As modalidades de acesso, o fluxo e a configuração do Microsoft Teams estão em [Entrega e Teams](../docs/ENTREGA-E-TEAMS.md).
 
-> **Estado atual — v0.2.0, MVP controlado:** o deploy e quatro perguntas reais foram validados no Databricks Apps com uma identidade, no Genie Space `Bakehouse Sales Starter Space` e na tabela `samples.bakehouse.sales_transactions`. A rodada real foi classificada como **apta com restrições**. As correções locais AF-01 a AF-04 agora removem IDs das medidas, explicitam agregação dos KPIs, ordenam rankings e compõem períodos/séries; foram aprovadas em 56 testes e no Chrome offline com dados sintéticos. O app publicado ainda não recebeu essas correções: é necessário atualizar o deploy e repetir as quatro perguntas. Segunda identidade, permissões diferentes e erros reais continuam pendentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
+> **Estado atual — v0.2.0, MVP controlado:** o build foi publicado no Databricks Apps e as quatro perguntas reais foram repetidas com uma identidade, no Genie Space `Bakehouse Sales Starter Space` e nas tabelas `samples.bakehouse`. AF-01 a AF-04 foram confirmados como corrigidos nesses casos: IDs ficam fora das medidas/KPIs, rankings são ordenados, KPIs aditivos mostram a soma do recorte e o resultado trimestral de período único usa barras por produto. O HTML real baixado abriu automaticamente no Chrome e passou em pesquisa, filtro e verificação de ausência de rede. A aprovação continua limitada a um workspace, uma identidade e quatro perguntas; segunda identidade, permissões diferentes, calendário fiscal e erros reais continuam pendentes antes de uso empresarial amplo. Não trate os dados da demonstração como dados empresariais.
+
+## Importar Power BI — laboratório local não publicado
+
+A opção **Importar Power BI** na tela inicial analisa PBIX, PBIT ou ZIP de PBIP e gera uma especificação estrutural para orientar a reconstrução. Ela é independente do fluxo Genie e não herda o aceite real da v0.2.0.
+
+- **PBIX:** recupera `Report/Layout` quando legível; o `DataModel` binário é identificado, mas não decodificado.
+- **PBIT:** lê PBIR e `DataModelSchema`; é a entrada recomendada para o caminho nativo AI/BI.
+- **PBIP em ZIP:** lê PBIR, `model.bim` e TMDL dos projetos `.Report` e `.SemanticModel`.
+- **Resultado:** páginas/posições, campos, filtros, tema, tabelas, medidas, partições, relacionamentos, RLS e linhagem quando disponíveis, com cobertura explícita.
+- **Destinos:** sete rotas comparadas — manter Power BI sobre Databricks SQL, AI/BI, AI/BI publicado/incorporado, React, HTML, Genie/ontologia e transição híbrida. Somente a prévia React, o blueprint HTML e o JSON estrutural já são gerados; as demais saídas são planos.
+- **Link Power BI:** a rota valida o endereço, mas retorna `501 POWERBI_ONLINE_NOT_CONFIGURED` até OAuth Microsoft e consentimento serem implementados. Não há simulação de acesso.
+
+O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
+
+**Validação local concluída:** 65 testes, lint, build e `npm audit` aprovados; fixtures PBIT/PBIP navegados, downloads JSON/HTML inspecionados e viewports de 1440 a 375 px sem overflow horizontal. O aceite está na seção 11 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+**Não é um conversor completo:** a prévia e o blueprint têm `containsData=false`, não avaliam DAX/Power Query, não conectam datasets e não migram RLS/OLS. Publicação AI/BI, tradução DAX→SQL, reconciliação e interações avançadas são etapas futuras. Consulte [Power BI → Databricks](../docs/POWERBI-PARA-DATABRICKS.md) para projetos reutilizáveis, matriz e referências.
 
 ## Perguntas iniciais configuráveis
 
@@ -49,7 +66,7 @@ A apresentação de resultados Genie segue regras determinísticas e testadas:
 - ano e trimestre formam um período como `Q2/2024`; com vários períodos, `seriesField` separa produtos/regiões; com um único período, o gráfico usa barras por categoria;
 - `chart.note` explica decisões como o fallback para período único no React e no HTML.
 
-Essas regras melhoram legibilidade, não substituem revisão do SQL, do calendário fiscal nem da semântica das medidas. As correções foram validadas localmente com mocks e dados sintéticos; sua repetição no app publicado depende de novo deploy.
+Essas regras melhoram legibilidade, não substituem revisão do SQL, do calendário fiscal nem da semântica das medidas. As correções foram validadas localmente com mocks e dados sintéticos e confirmadas novamente no Apps com as quatro perguntas Bakehouse e uma identidade.
 
 ## Exportar HTML interativo
 
@@ -163,7 +180,7 @@ npm run setup:apps
 
 O assistente abre o navegador para login no workspace, permite escolher ou criar o Genie Agent e apresenta o resumo do app. O deploy só começa depois da confirmação `CRIAR`. O arquivo `databricks.yml`, em `resources.apps.config`, configura o comando de inicialização, as variáveis, o Genie Space e a autorização de usuário com escopo `genie`.
 
-Esse caminho não pede account ID, não chama APIs de conta e não cria OAuth App ou client secret próprio. Ao final, o assistente mostra a URL do Databricks App; o usuário abre a URL e autoriza `genie`. O deploy e quatro perguntas reais foram validados na versão anterior com uma identidade e restrições documentadas. A publicação da v0.2.0 e a nova rodada real continuam pendentes de autorização. As dependências exigidas no build e no start estão em `dependencies`, conforme a documentação do Apps, para também funcionar quando o ambiente omitir `devDependencies`.
+Esse caminho não pede account ID, não chama APIs de conta e não cria OAuth App ou client secret próprio. Ao final, o assistente mostra a URL do Databricks App; o usuário abre a URL e autoriza `genie`. A v0.2.0 foi implantada e as quatro perguntas reais foram repetidas com uma identidade; AF-01 a AF-04 foram aprovados nesses casos e o HTML real passou no Chrome offline. As dependências exigidas no build e no start estão em `dependencies`, conforme a documentação do Apps, para também funcionar quando o ambiente omitir `devDependencies`.
 
 Siga o [roteiro de simulação no Free Edition](../docs/SIMULACAO-FREE-EDITION.md).
 
@@ -245,7 +262,7 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test                    # 56 testes: sessão, segurança, Genie, Teams e apresentação
+npm test                    # 65 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
 npm run lint                # análise estática
 npm run build               # TypeScript + bundle de produção
 npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
@@ -256,14 +273,15 @@ O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Content
 
 ## Limitações conhecidas
 
+- O laboratório Power BI é local e estrutural: não houve PBIX real do usuário, OAuth Microsoft, conversão DAX, conexão de dados ou publicação AI/BI. PBIX binário, RLS/OLS e interações avançadas têm cobertura explícita e exigem adaptadores/aceite próprios.
 - A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
-- As correções locais da v0.2.0 ainda não foram publicadas no Databricks Apps nem repetidas com as quatro perguntas reais.
+- A v0.2.0 foi publicada no Databricks Apps e revalidada com as quatro perguntas reais e uma identidade; outras identidades, permissões e formatos/erros permanecem fora dessa cobertura.
 - As sessões usam o `MemoryStore` do Express. Isso é adequado ao MVP local, mas não a múltiplas réplicas ou reinícios sem perda de sessão; produção distribuída exige um armazenamento externo e protegido.
 - Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
-- Ainda não há exportação PDF, compartilhamento persistente ou histórico em banco. O Databricks Apps foi implantado e exercitado na versão anterior; a atualização para v0.2.0 está pendente.
-- O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download.
+- Ainda não há exportação PDF, compartilhamento persistente ou histórico em banco. O Databricks Apps foi implantado e exercitado na v0.2.0; outros workspaces exigem novo aceite controlado.
+- O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download. A narrativa real apresentou marcadores Markdown `**` como texto; essa limitação cosmética está registrada para correção futura.
 - O bundle dos gráficos é carregado sob demanda e permanece relativamente grande devido ao ECharts; o build informa um aviso de chunk acima de 500 kB.
 - Recomendações de modelos usam regras locais por palavras-chave. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
 - A troca automática de porta ajusta a origem local, mas não atualiza o redirect cadastrado no OAuth App.
@@ -278,6 +296,10 @@ scripts/             Build do runtime HTML e assistentes de configuração/deplo
 teams/               Manifesto, ícones e pacote gerado do bot (fase cartão + link)
 databricks.yml       Bundle, comando, variáveis, escopo genie e Genie Space
 shared/dashboard.ts  Contratos, modelos e recomendações
+shared/powerbi.ts    Contrato estrutural PowerBIReportSpec e cobertura
+server/powerbi*.ts   Leitura PBIX/PBIT/PBIP, planos e testes do laboratório
+src/components/PowerBI*.tsx Upload, prévia React, cobertura e matriz de destinos
+src/lib/powerbi-blueprint.ts Blueprint HTML offline, sem dados
 public/              Recursos estáticos
 .env.example         Modelo de configuração sem credenciais
 ```

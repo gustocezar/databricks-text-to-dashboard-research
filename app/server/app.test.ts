@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
+import { strToU8, zipSync } from 'fflate'
 import { generateOfflineHtml } from '../src/lib/offline-html'
 
 process.env.NODE_ENV = 'test'
@@ -29,6 +30,7 @@ test('sessão anônima não expõe configuração sensível e bloqueia geração
   assert.equal('accessToken' in session.body, false)
   await request(app).post('/api/dashboards/generate').set('Origin', origin).send({ question: 'Vendas por região', modelId: 'executivo' }).expect(401)
   await request(app).get('/api/dashboards/export-runtime').expect(401)
+  await request(app).post('/api/powerbi/import?filename=relatorio.pbit').set('Origin', origin).send('conteudo').expect(401)
 })
 
 test('duas sessões demo são independentes e cookies não compartilham tokens', async () => {
@@ -95,4 +97,28 @@ test('fluxo genérico texto → modelos → dashboard → runtime → HTML inter
   assert.match(html, /connect-src 'none'/)
   assert.match(html, /Resultado e variação orçamentária/)
   assert.equal(JSON.stringify(dashboard.body).includes('accessToken'), false)
+})
+
+
+test('importação Power BI exige sessão, preserva origem e retorna contrato estrutural', async () => {
+  const agent = await demoAgent()
+  const archive = zipSync({
+    'DataModelSchema': strToU8(JSON.stringify({ model: { name: 'Modelo API', tables: [{ name: 'Vendas', columns: [], measures: [], partitions: [] }] } })),
+    'Report/definition/pages/p1/page.json': strToU8(JSON.stringify({ name: 'p1', displayName: 'Resumo', width: 1280, height: 720 })),
+  })
+  const response = await agent.post('/api/powerbi/import?filename=relatorio.pbit')
+    .set('Origin', origin).set('Content-Type', 'application/octet-stream').send(Buffer.from(archive)).expect(200)
+  assert.equal(response.body.kind, 'PowerBIReportSpec')
+  assert.equal(response.body.containsData, false)
+  assert.equal(response.body.summary.pages, 1)
+  assert.equal(response.body.summary.tables, 1)
+  assert.equal(JSON.stringify(response.body).includes('accessToken'), false)
+})
+
+test('link Power BI valida destino e não finge autenticação Microsoft', async () => {
+  const agent = await demoAgent()
+  await agent.post('/api/powerbi/online').set('Origin', origin).send({ url: 'https://example.com/relatorio' }).expect(400)
+  const response = await agent.post('/api/powerbi/online').set('Origin', origin).send({ url: 'https://app.powerbi.com/groups/me/reports/example' }).expect(501)
+  assert.equal(response.body.code, 'POWERBI_ONLINE_NOT_CONFIGURED')
+  assert.match(response.body.error, /OAuth Microsoft/)
 })

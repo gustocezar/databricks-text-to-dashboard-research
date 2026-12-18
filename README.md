@@ -6,14 +6,15 @@ Pesquisa, arquitetura e MVP controlado para transformar pedidos em linguagem nat
 
 ## Entregáveis principais
 
-- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, OAuth/OBO + Genie, Databricks Apps e exportação HTML interativa. Um deploy e quatro perguntas reais foram validados com uma identidade; as correções locais da v0.2.0 ainda precisam ser publicadas e revalidadas no Apps.
+- O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, OAuth/OBO + Genie, Databricks Apps e exportação HTML interativa. A v0.2.0 foi publicada no Apps e revalidada com as mesmas quatro perguntas reais e uma identidade; as correções AF-01 a AF-04 foram confirmadas nesses casos controlados.
+- O [laboratório Power BI → Databricks](docs/POWERBI-PARA-DATABRICKS.md), ainda local e não publicado, adiciona upload PBIX/PBIT/PBIP, análise estrutural de páginas, visuais, modelo, DAX, RLS e linhagem, prévia React, blueprint HTML offline e **sete rotas de migração ou coexistência**. Link online, dados conectados, conversão DAX e publicação AI/BI permanecem pendentes.
 - A [especificação de reconstrução](docs/ESPECIFICACAO-RECONSTRUCAO.md) reúne arquitetura, contratos, endpoints, fluxos OAuth/Genie, normalização visual, segurança, configuração, testes, limitações e referências para análise por outra LLM ou reimplementação.
 - A [configuração assistida](docs/CONFIGURACAO-ASSISTIDA.md) oferece um assistente guiado (`npm run setup`) que consulta Apps, Genie e warehouses somente para leitura e recomenda um modo sem bloquear a escolha: Apps, React+BFF ou HTML permanecem disponíveis. Comandos diretos: `setup:apps`, `setup:local` e `setup:html`. O [roteiro do Free Edition](docs/SIMULACAO-FREE-EDITION.md) orienta login, Genie, deploy e primeira consulta. As instruções para agentes estão em `AGENTS.md` e `.github/copilot-instructions.md`.
 - O [guia de entrega e Teams](docs/ENTREGA-E-TEAMS.md) compara React local/externo, Apps, HTML, Genie oficial, Adaptive Card, Teams Tab e iframe. A fase implementada do Teams customizado recebe texto no bot externo e devolve cartão + link autenticado para revisar/gerar; não executa HTML/React na mensagem nem gera dados reais sem a interface.
 - O [playbook do usuário](docs/PLAYBOOK-USUARIO.md) explica, sem jargões, como perguntar, escolher um modelo, interpretar KPIs e gráficos, exportar HTML e compartilhar dados com segurança.
-- O [aceite funcional e de governança](docs/ACEITE-FUNCIONAL-GOVERNANCA.md) preserva as evidências das quatro perguntas reais, os achados AF-01 a AF-06, a validação local da v0.2.0 e os testes multiusuário ainda pendentes.
-- O [relatório completo](relatorio-dashboards-html-databricks.md) analisa 204 repositórios públicos das organizações `databrickslabs` e `databricks-solutions`, compara as alternativas e propõe arquiteturas com front-end separado e governança.
-- O [catálogo funcional dos 204 repositórios](catalogo-funcional-repositorios-databricks.md) resume, projeto por projeto, situação, última atualização pública, capacidades documentadas, problema resolvido, impacto potencial e aderência ao texto-to-dashboard. Os impactos são hipóteses de valor, não resultados medidos.
+- O [aceite funcional e de governança](docs/ACEITE-FUNCIONAL-GOVERNANCA.md) preserva as evidências das duas rodadas das quatro perguntas reais, os achados AF-01 a AF-06, a validação local e a nova validação no Apps da v0.2.0, além dos testes multiusuário ainda pendentes.
+- O [relatório completo](relatorio-dashboards-html-databricks.md) analisa **205 repositórios públicos** das organizações `databrickslabs` e `databricks-solutions`, compara as alternativas e propõe arquiteturas com front-end separado e governança.
+- O [catálogo funcional dos 205 repositórios](catalogo-funcional-repositorios-databricks.md) resume, projeto por projeto, situação, última atualização pública, capacidades documentadas, problema resolvido, impacto potencial e aderência ao texto-to-dashboard. Os impactos são hipóteses de valor, não resultados medidos.
 - A [galeria interativa de modelos](galeria-modelos/README.md) permite escolher a apresentação antes da geração, comparando seis modelos e 18 gráficos com dados sintéticos.
 
 ## Fluxograma do projeto
@@ -36,6 +37,12 @@ flowchart LR
   R --> H[HTML autocontido e interativo]
   H --> O[Snapshot offline: filtros e pesquisa]
   R --> F[Revisão de KPIs, gráficos, tabela, narrativa e SQL]
+  P[PBIX, PBIT ou PBIP] --> PA[Análise estrutural Power BI]
+  PA --> PS[PowerBIReportSpec + cobertura]
+  PS --> PR[Prévia React sem dados]
+  PS --> PH[Blueprint HTML offline]
+  PS --> PB[Sete planos: Power BI, AI/BI, embedding, React, HTML, Genie e híbrido]
+  PL[Link Power BI] --> PO[OAuth Microsoft: pendente]
 ```
 
 **Fronteira de governança:** o navegador não recebe tokens Databricks nem client secret. No caminho real, o BFF consulta o Genie com a identidade do usuário. O HTML é uma cópia offline dos dados exibidos; não reautentica, não atualiza e não pode ser revogado depois do download.
@@ -55,10 +62,11 @@ Abra `http://localhost:7100` e selecione **Explorar demonstração**. Se a porta
 
 ### Estado das evidências
 
-- **Real, 16/12/2026:** deploy no Databricks Apps e quatro perguntas Bakehouse concluídas com uma identidade. SQL, tabelas e narrativas foram coerentes, mas IDs, KPIs, ordenação e séries temporais geraram restrições AF-01 a AF-04.
-- **Local, v0.2.0:** as quatro restrições foram corrigidas no normalizador e cobertas por regressões. A suíte tem **56 testes aprovados**; lint, build e abertura automática do HTML no Chrome offline também foram verificados. O cenário trimestral sintético soma 66.471 em seis produtos e usa barras horizontais.
-- **Pendente no Apps:** publicar a v0.2.0 e repetir as quatro perguntas reais. A versão atualmente publicada não deve ser descrita como contendo essas correções.
-- **Pendente para piloto ampliado:** segunda identidade, acesso negado controlado, erros reais, auditoria persistente e store externo de sessões. Teams oficial/customizado também possui aceites próprios pendentes.
+- **Real, 16/12/2026 — histórico:** deploy no Databricks Apps e quatro perguntas Bakehouse concluídas com uma identidade. SQL, tabelas e narrativas foram coerentes, mas IDs, KPIs, ordenação e séries temporais geraram restrições AF-01 a AF-04.
+- **Local, v0.2.0:** as quatro restrições foram corrigidas no normalizador e cobertas por regressões. A suíte tem **56 testes aprovados**; lint, build e abertura automática do HTML no Chrome offline também foram verificados.
+- **Real, 17/12/2026 — v0.2.0:** o novo build foi publicado e as quatro perguntas foram repetidas com HTTP 200 e sem truncamento. IDs ficaram fora das medidas/KPIs, rankings foram ordenados e os KPIs agregaram 55.713, 18.960, 2.634 e 66.471 conforme o recorte. O trimestre de período único usou barras por produto; o HTML real abriu automaticamente e passou em pesquisa, filtro e ausência de rede.
+- **Local, laboratório Power BI:** os exemplos públicos Bakehouse em PBIT e PBIP foram analisados com 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos cada, sem dados. A regressão final aprovou **65 testes**, lint, build, `npm audit` e Chrome offline. O aceite visual cobriu as sete rotas, downloads JSON/HTML e viewports de 1440 a 375 px sem overflow; detalhes na seção 11 do aceite.
+- **Pendente para piloto ampliado:** segunda identidade, acesso negado controlado, erros reais, auditoria persistente e store externo de sessões. AF-05, AF-06, a renderização de Markdown da narrativa no HTML e os aceites de Teams oficial/customizado também permanecem separados.
 
 ## Regras visuais da v0.2.0
 
@@ -68,6 +76,22 @@ Abra `http://localhost:7100` e selecione **Explorar demonstração**. Se a porta
 - Dimensões múltiplas formam rótulos compostos; ano + trimestre formam períodos como `Q2/2024`.
 - Múltiplos períodos usam `seriesField` para separar categorias; período único usa barras por categoria.
 - React e HTML compartilham o mesmo `DashboardSpec` e as mesmas opções visuais.
+
+## Laboratório Power BI: sete rotas
+
+A fábrica aceita PBIX, PBIT e PBIP compactado para recuperar a estrutura disponível e comparar estes caminhos:
+
+| Rota | Estado atual | Melhor uso |
+|---|---|---|
+| Manter Power BI + Databricks SQL | Plano de otimização da fonte | Conservar DAX, visuais e interações no produto original. |
+| Databricks AI/BI + metric views | Plano do caminho nativo | Migrar para BI governado; PBIT com modelo legível é a entrada recomendada. |
+| AI/BI publicado ou incorporado | Plano de integração | Entregar o dashboard nativo por link ou em um portal. |
+| React + BFF | **Prévia estrutural gerada** | Personalizar marca, navegação e componentes antes de conectar dados validados. |
+| HTML autocontido | **Blueprint estrutural gerado** | Revisar páginas e posições offline, sem dados. |
+| Genie + ontologia Power BI | Plano semântico | Conversar com a terminologia do modelo sem recriar páginas. |
+| Transição híbrida | Plano por etapas | Coexistir e migrar por página/medida com aceite antes da desativação. |
+
+O download JSON preserva a especificação para outra LLM ou desenvolvedor. As opções de plano não criam recursos nem alteram workspaces. Detalhes, projetos reutilizáveis e limites estão em [Power BI → Databricks](docs/POWERBI-PARA-DATABRICKS.md).
 
 ## Galeria de modelos
 
@@ -113,11 +137,11 @@ O teste de Chrome gera artefatos locais ignorados pelo Git em `artifacts/`, abre
 
 - `arquitetura-react-databricks-governanca.svg`: arquitetura React com BFF, identidade e Unity Catalog.
 - `arquitetura-relatorio-html-databricks.svg`: fluxo de texto livre para relatório HTML.
-- `catalogo-repositorios-por-capacidade.png`: distribuição dos 204 projetos por capacidade principal.
+- `catalogo-repositorios-por-capacidade.png`: distribuição dos **204 projetos da coleta original de 15/12** por capacidade principal; o inventário atualizado em 17/12 tem 205 projetos, e o novo item foi classificado em governança/segurança no catálogo textual.
 - `databrickslabs-repos.json`, `databricks-solutions-repos.json`, `readme-inventory.json` e `screening.json`: metadados e triagem.
 - `fetch_readmes.py` e `screen_repos.py`: coleta e classificação por sinais de HTML, dashboards, Genie, linguagem natural e visualização.
 
-A coleta original foi realizada em 15 de dezembro de 2026; mudanças posteriores nos projetos e na documentação não estão incorporadas. A análise foi documental e de código-fonte, com inspeção aprofundada dos candidatos mais aderentes, não uma auditoria linha a linha de todos os repositórios.
+A coleta original foi realizada em 15 de dezembro de 2026 e os metadados foram atualizados em 17 de dezembro, quando o inventário passou a 205 projetos. Dos 204 projetos anteriores, preserva-se a triagem documental original; o README do novo projeto foi lido e os candidatos de migração Power BI foram aprofundados. Não houve releitura integral de todos os READMEs nem auditoria linha a linha dos 205 repositórios. Mudanças posteriores não estão incorporadas.
 
 ## Escopo da v0.2.0
 

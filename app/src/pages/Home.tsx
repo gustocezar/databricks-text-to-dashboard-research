@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, BarChart3, Check, CircleHelp, Database, LoaderCircle, LogOut, MessageSquareText, Palette, Plus, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BarChart3, Check, CircleHelp, Database, FileArchive, LoaderCircle, LogOut, MessageSquareText, Palette, Plus, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
 import { DASHBOARD_MODELS, type DashboardModel, type DashboardSpec, type ModelId, type SessionResponse } from '../../shared/dashboard'
 import { contrastingText, DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
@@ -7,6 +7,9 @@ import { applyBrandToDocument, loadStoredBrand, storeBrand } from '../lib/brand'
 import { BrandDialog } from '../components/BrandDialog'
 import { BrandIdentity } from '../components/BrandIdentity'
 import { DashboardView } from '../components/DashboardView'
+import { PowerBIImport } from '../components/PowerBIImport'
+import { PowerBIReportPreview } from '../components/PowerBIReportPreview'
+import type { PowerBIReportSpec } from '../../shared/powerbi'
 
 const initialSession: SessionResponse = { authenticated: false, demoAvailable: false, databricksConfigured: false, starterQuestions: [], defaultBrand: DEFAULT_BRAND }
 type RecommendedModel = DashboardModel & { recommended: boolean }
@@ -24,6 +27,8 @@ export default function Home() {
   const [models, setModels] = useState<RecommendedModel[]>([])
   const [selectedModel, setSelectedModel] = useState<ModelId | null>(null)
   const [dashboard, setDashboard] = useState<DashboardSpec | null>(null)
+  const [factoryMode, setFactoryMode] = useState<'question' | 'powerbi'>('question')
+  const [powerBISpec, setPowerBISpec] = useState<PowerBIReportSpec | null>(null)
   const [brand, setBrand] = useState<BrandConfig>(() => loadStoredBrand())
   const [brandEditorOpen, setBrandEditorOpen] = useState(false)
   const [notice, setNotice] = useState('')
@@ -109,7 +114,7 @@ export default function Home() {
   }
 
   const newAnalysis = () => {
-    setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setError('')
+    setQuestion(''); setModels([]); setSelectedModel(null); setDashboard(null); setPowerBISpec(null); setError('')
     document.getElementById('question')?.focus()
   }
 
@@ -154,7 +159,7 @@ export default function Home() {
     <div className="app-shell">
       <aside className="workspace-rail">
         <BrandIdentity brand={brand} />
-        <div className="rail-flow"><span className="overline">FLUXO</span><ol><li className="active"><MessageSquareText size={16} />Pergunte</li><li className={models.length ? 'active' : ''}><BarChart3 size={16} />Escolha o formato</li><li className={dashboard ? 'active' : ''}><Database size={16} />Explore o resultado</li></ol></div>
+        <div className="rail-flow"><span className="overline">FLUXO</span><ol><li className="active">{factoryMode === 'question' ? <MessageSquareText size={16} /> : <FileArchive size={16} />}{factoryMode === 'question' ? 'Pergunte' : 'Importe'}</li><li className={models.length || factoryMode === 'powerbi' ? 'active' : ''}><BarChart3 size={16} />{factoryMode === 'question' ? 'Escolha o formato' : 'Revise a estrutura'}</li><li className={dashboard || powerBISpec ? 'active' : ''}><Database size={16} />{factoryMode === 'question' ? 'Explore o resultado' : 'Compare os destinos'}</li></ol></div>
         <div className="rail-governance"><ShieldCheck size={20} /><strong>Governança por identidade</strong><p>{session.mode === 'databricks' ? 'Consultas usam seu token OAuth no BFF e suas permissões no workspace.' : 'Modo de demonstração. Nenhuma consulta externa é executada.'}</p></div>
       </aside>
 
@@ -166,6 +171,12 @@ export default function Home() {
 
         <div className="workspace-content">
           {notice && <div className="status-banner" role="status"><span>{notice}</span><button type="button" aria-label="Fechar aviso" onClick={() => setNotice('')}>×</button></div>}
+          <div className="factory-mode-switch" role="tablist" aria-label="Modo da fábrica de relatórios">
+            <button type="button" role="tab" aria-selected={factoryMode === 'question'} onClick={() => { setFactoryMode('question'); setError('') }}><MessageSquareText size={17} /><span><strong>Pergunta em texto</strong><small>Databricks Genie → dashboard</small></span></button>
+            <button type="button" role="tab" aria-selected={factoryMode === 'powerbi'} onClick={() => { setFactoryMode('powerbi'); setError('') }}><FileArchive size={17} /><span><strong>Importar Power BI</strong><small>Arquivo → sete rotas de migração</small></span></button>
+          </div>
+
+          {factoryMode === 'question' ? <>
           <section className="prompt-section">
             <div className="page-heading"><div><p className="overline">NOVA ANÁLISE</p><h1>O que você quer entender?</h1><p>Descreva a decisão ou a análise. O agente recomenda o formato antes de consultar os dados.</p></div>{dashboard && <button className="button secondary" type="button" onClick={newAnalysis}><Plus size={17} /> Nova análise</button>}</div>
             <div className="prompt-box">
@@ -207,6 +218,7 @@ export default function Home() {
 
           <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} brand={brand} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
           {!dashboard && models.length === 0 && busy !== 'generate' && <section className="empty-state"><BarChart3 size={28} /><h2>Seu próximo relatório começa com uma pergunta.</h2><p>Você poderá revisar o modelo visual antes de qualquer consulta. Depois, explore gráficos, KPIs, tabela e SQL em um só lugar.</p><div>{DASHBOARD_MODELS.slice(0, 3).map((model) => <span key={model.id}>{model.shortName}</span>)}</div></section>}
+          </> : powerBISpec ? <PowerBIReportPreview key={`${powerBISpec.source.fileName}-${powerBISpec.generatedAt}`} spec={powerBISpec} onReset={() => setPowerBISpec(null)} /> : <PowerBIImport onAnalyzed={(spec) => { setPowerBISpec(spec); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         </div>
       </main>
       {brandEditorOpen && <BrandDialog brand={brand} defaultBrand={session.defaultBrand} onClose={closeBrandEditor} onSave={saveBrand} />}

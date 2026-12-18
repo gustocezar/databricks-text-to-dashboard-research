@@ -18,6 +18,36 @@ A ferramenta então:
 
 Você não precisa escrever SQL nem montar os gráficos manualmente.
 
+### Se você já tem um relatório no Power BI
+
+Na parte superior da tela, escolha **Importar Power BI** em vez de **Pergunta em texto**. Essa opção serve para analisar um relatório existente e planejar sua reconstrução no Databricks, em React ou em HTML.
+
+1. Escolha **Arquivo PBIX, PBIT ou PBIP**.
+2. Arraste o arquivo ou selecione **Escolher arquivo**. Para PBIP, envie um ZIP com as pastas `.Report` e `.SemanticModel`.
+3. Selecione **Analisar relatório**. O arquivo é lido em memória e não fica salvo no aplicativo.
+4. Em **Páginas e visuais**, navegue pelo esqueleto recuperado. Os blocos mostram posição e tipo, mas não contêm números.
+5. Em **Cobertura e destinos**, veja o que foi extraído, o que está parcial e o que depende de conexão. Compare as sete opções abaixo.
+6. Em **Modelo e linhagem**, revise tabelas, medidas, relacionamentos, regras RLS e fontes quando disponíveis.
+7. Baixe a **especificação JSON** para análise técnica ou o **blueprint HTML** para abrir no navegador sem internet.
+
+#### Qual destino escolher?
+
+| Opção | Escolha quando... | O que a ferramenta entrega agora |
+|---|---|---|
+| **Manter Power BI + Databricks SQL** | Você quer conservar o relatório, o DAX e as interações, melhorando apenas a fonte ou o desempenho. | Plano de continuidade e otimização; não altera seu workspace. |
+| **Databricks AI/BI + metric views** | Você quer um dashboard nativo Databricks e métricas reutilizáveis. | Plano e orientação de importação; PBIT com modelo legível é o melhor ponto de partida. |
+| **AI/BI publicado ou incorporado** | O dashboard nativo será aberto por link ou dentro de um portal. | Plano de publicação/integração; o dashboard AI/BI ainda precisa ser criado e validado. |
+| **React interativo + BFF** | Marca, navegação e interações personalizadas são prioritárias. | Prévia estrutural navegável, sem números. |
+| **HTML interativo autocontido** | Você quer revisar a estrutura offline em um único arquivo. | Blueprint para download, sem números ou medidas calculadas. |
+| **Genie + ontologia Power BI** | Você quer fazer perguntas usando a terminologia do modelo original. | Plano semântico; não recria as páginas do relatório. |
+| **Transição híbrida** | Você prefere migrar por partes sem desligar o Power BI imediatamente. | Plano de etapas e critérios de aceite. |
+
+A recomendação automática ajuda a começar, mas não toma a decisão por você. Somente **React estrutural**, **blueprint HTML** e **JSON** já são gerados nesta versão. As outras opções mostram o caminho, os prós, os contras e os requisitos; nenhuma publica recursos automaticamente.
+
+**Importante:** nesta primeira versão, o resultado é um blueprint estrutural, não uma cópia pronta do relatório. Nenhum dado é carregado, nenhuma medida DAX é calculada e nenhuma permissão é migrada. Um PBIX pode mostrar as páginas, mas deixar o modelo indisponível; nesse caso, abra-o no Power BI Desktop e exporte PBIT ou salve como PBIP para ampliar a análise.
+
+Se você tiver somente um link, use **Link do Power BI**. A ferramenta verificará o endereço e informará se o acesso online ainda precisa ser configurado pela empresa. Um link privado não concede acesso por si só; nunca envie senha ou token junto com ele. Para avançar imediatamente, prefira baixar o arquivo e usar a opção de upload.
+
 ## 2. Antes de começar: demonstração ou dados da empresa?
 
 ### Explorar demonstração
@@ -313,6 +343,18 @@ Use uma versão atualizada de Chrome, Edge, Firefox ou Safari e abra o arquivo n
 
 Ela é desativada automaticamente em produção e também pode ser desligada pelo administrador. Use a conta Databricks, se a conexão estiver disponível.
 
+### O PBIX mostrou páginas, mas não mostrou o modelo
+
+Esse é um limite conhecido de alguns arquivos PBIX: o modelo fica em formato binário. Abra o arquivo no Power BI Desktop e exporte **PBIT** ou salve como **PBIP**. Depois envie novamente. Não use o blueprint como prova de que medidas, RLS ou relacionamentos foram convertidos.
+
+### O blueprint Power BI abriu sem números
+
+Esse é o comportamento esperado desta etapa. Ele serve para revisar páginas, tipos e posições, sem inventar dados. A ligação aos dados, a conversão das medidas e a validação das permissões são etapas posteriores da reconstrução.
+
+### O link do Power BI não foi importado
+
+A leitura online exige login Microsoft e autorização da empresa, que ainda não foram configurados nesta versão. Baixe o arquivo PBIX/PBIT ou exporte PBIP e use o upload. Não compartilhe credenciais para contornar a pendência.
+
 ## 11. Glossário sem jargões
 
 - **Dashboard:** uma tela que reúne números, gráficos e explicações.
@@ -363,6 +405,7 @@ Antes de compartilhar:
 - Para acesso, configuração OAuth, Genie ou permissões, encaminhe ao administrador Databricks.
 - O guia técnico está em `app/README.md`; a especificação para reconstrução está em `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
 - A comparação de canais, prós/contras e o plano de testes estão em `docs/ENTREGA-E-TEAMS.md`.
+- Para migração de Power BI, a matriz de projetos, limites e referências está em `docs/POWERBI-PARA-DATABRICKS.md`.
 
 ## 14. O que já foi validado
 
@@ -378,19 +421,27 @@ Em 16 de dezembro de 2026, as quatro perguntas iniciais do Bakehouse foram execu
 
 Os valores exatos, consultas e evidências estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
-### Correções locais — v0.2.0
+### Correções e nova validação real — v0.2.0
 
-Em 17 de dezembro de 2026, essas quatro limitações de apresentação foram corrigidas e testadas localmente com dados sintéticos:
+Em 17 de dezembro de 2026, essas quatro limitações de apresentação foram corrigidas, testadas localmente e confirmadas novamente no Databricks Apps com uma identidade:
 
 - IDs não são tratados como valores de negócio;
 - medidas aditivas mostram a soma do recorte recebido; medidas não aditivas informam que o valor é da primeira linha;
 - rankings são ordenados pela medida;
 - período completo e séries por categoria são usados quando há evolução; um único período vira barras por categoria.
 
-A suíte local aprovou **56 testes**, e o HTML sintético abriu automaticamente no Chrome, com três gráficos, pesquisa, filtro e nenhuma requisição externa. **Essas correções ainda precisam ser publicadas no Databricks Apps e testadas novamente com as quatro perguntas reais.** Até lá, continue conferindo tabela e SQL antes de usar o gráfico publicado em uma decisão.
+A suíte local da v0.2.0 aprovou **56 testes**; com o laboratório Power BI, a regressão atual aprovou **65 testes**. No Apps, as quatro perguntas retornaram HTTP 200 e os KPIs agregados foram **55.713** para produtos, **18.960** para franquias, **2.634** para clientes e **66.471** para o recorte trimestral de seis produtos. O último caso usou barras horizontais e exibiu a nota de que um único Q2 não representa evolução temporal.
+
+O HTML desse resultado real foi baixado e abriu automaticamente no Chrome. A pesquisa `Tokyo` retornou **1 de 6 linhas**, o filtro `Tokyo Tidbits` foi aplicado e restaurado e nenhuma requisição HTTP/HTTPS foi observada. Na revisão visual, a narrativa apresentou marcadores Markdown `**` como texto; essa limitação cosmética não altera os números nem o gráfico verificados.
 
 O teste com uma segunda identidade e um acesso negado controlado ainda está pendente. Portanto, o funcionamento com uma conta não deve ser interpretado como comprovação de governança para todos os usuários.
 
 No **Genie One oficial web**, a pergunta dos cinco produtos também foi concluída com os mesmos valores quando o Agent Bakehouse foi selecionado explicitamente. No modo Auto, outro domínio foi escolhido; por isso, confira sempre o Agent e a fonte antes de aceitar a resposta.
 
-O HTML real da versão anterior apresentou dados, CSP e pesquisa funcionais após renderização manual no navegador de teste. A abertura automática foi aprovada separadamente para o HTML sintético da v0.2.0; falta repetir download e abertura com um novo resultado real após o deploy. O detalhamento está em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 e 9.
+O detalhamento histórico e a nova rodada estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 a 10.
+
+### Laboratório Power BI — somente local
+
+Os exemplos públicos PBIT e PBIP foram importados e navegados. A prévia React, os sete planos de destino e os downloads JSON/HTML foram verificados em desktop e celular. Os dois arquivos apresentaram 1 página, 11 visuais, 6 tabelas, 51 colunas, 1 medida e 5 relacionamentos, sem dados incorporados. A especificação baixada confirmou `containsData=false`, e o blueprint bloqueia conexões externas.
+
+Esse aceite comprova a leitura estrutural e a navegação, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, reconciliar DAX e números, migrar permissões e publicar/aceitar o destino escolhido. Detalhes na seção 11 do aceite.

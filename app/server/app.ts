@@ -10,6 +10,7 @@ import { askGenie, GenieError } from './genie'
 import { loadExportRuntime } from './export-runtime'
 import { createDemoDashboard } from './demo'
 import { requestAuth } from './apps-auth'
+import { analyzePowerBIArchive, PowerBIImportError } from './powerbi'
 
 const questionSchema = z.object({
   question: z.string().trim().min(3).max(4_000),
@@ -147,10 +148,34 @@ export function createApp(teamsRouter?: RequestHandler) {
     } catch (error) { next(error) }
   })
 
+  const powerBIImportLimit = rateLimit({ windowMs: 5 * 60 * 1_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false })
+  app.post('/api/powerbi/import', requireAuth, powerBIImportLimit, express.raw({ type: () => true, limit: '100mb' }), (req, res, next) => {
+    try {
+      if (!Buffer.isBuffer(req.body)) return res.status(400).json({ error: 'Envie o conteúdo binário do arquivo.', code: 'POWERBI_BODY_INVALID' })
+      const fileName = typeof req.query.filename === 'string' ? req.query.filename : ''
+      res.json(analyzePowerBIArchive(new Uint8Array(req.body.buffer, req.body.byteOffset, req.body.byteLength), fileName))
+    } catch (error) { next(error) }
+  })
+
+  app.post('/api/powerbi/online', requireAuth, (req, res) => {
+    const parsed = z.object({ url: z.url().max(2_000) }).safeParse(req.body)
+    if (!parsed.success || !/^https:\/\/(?:app\.powerbi\.com|[^/]+\.fabric\.microsoft\.com)\//i.test(parsed.data.url)) {
+      return res.status(400).json({ error: 'Informe um link HTTPS válido do Power BI ou Microsoft Fabric.', code: 'POWERBI_URL_INVALID' })
+    }
+    return res.status(501).json({
+      error: 'A leitura por link ainda precisa de OAuth Microsoft e consentimento no seu tenant. O link sozinho não concede acesso; nesta versão, baixe PBIX/PBIT ou exporte o projeto PBIP.',
+      code: 'POWERBI_ONLINE_NOT_CONFIGURED',
+    })
+  })
+
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint não encontrado.' }))
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     void _next
     if (error instanceof GenieError) return res.status(error.status).json({ error: error.message, code: error.code })
+    if (error instanceof PowerBIImportError) return res.status(error.status).json({ error: error.message, code: error.code })
+    if (error instanceof Error && 'type' in error && error.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'O conteúdo enviado excede o limite de 100 MB.', code: 'POWERBI_FILE_TOO_LARGE' })
+    }
     if (error instanceof Error && error.message.includes('expirada')) {
       return res.status(401).json({ error: error.message, code: 'SESSION_EXPIRED' })
     }

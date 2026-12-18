@@ -2,6 +2,34 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O versionamento reflete o estado do MVP e não representa certificação de produção.
 
+## [Não publicado] — 2026-12-17
+
+### Adicionado
+
+- Laboratório local **Importar Power BI** na fábrica agêntica, com upload autenticado de PBIX, PBIT e ZIP de PBIP.
+- Contrato `PowerBIReportSpec` para páginas, visuais, posições, campos, filtros, tema, tabelas, colunas, medidas DAX, partições, relacionamentos, RLS e linhagem quando legíveis.
+- Leitura seletiva em memória com limites de arquivo/ZIP, sem descompactar dados ou `DataModel` binário e sem persistir o arquivo.
+- Prévia React estrutural por página, cobertura por componente, download JSON e blueprint HTML offline navegável.
+- Matriz com **sete rotas**: manter Power BI + Databricks SQL, AI/BI + metric views, AI/BI publicado/incorporado, React + BFF, HTML offline, Genie + ontologia Power BI e transição híbrida.
+- Endpoint de link Power BI/Fabric com validação e resposta explícita `501 POWERBI_ONLINE_NOT_CONFIGURED`; OAuth Microsoft não é simulado.
+- Documento `docs/POWERBI-PARA-DATABRICKS.md` com projetos reutilizáveis, arquitetura, matriz, limites e referências; especificação e playbook atualizados.
+- Revisão dos aceleradores `power-bi-on-databricks-quickstarts`, `databrickslabs/kasal` e `databricks-forge`, além das ideias de revisão humana e evidências de `gustocezar/fabrica-agentica-databricks`.
+- Inventário GitHub atualizado para **205 repositórios** (194 ativos e 11 arquivados), incluindo `databricks-solutions/unity-gateway-budgets`; a triagem documental original de 204 projetos foi preservada e o novo README foi lido.
+- Testes de PBIT/PBIR, PBIX legado, PBIP/TMDL, DAX, RLS, linhagem, API, blueprint, CSP e escape; validação local dos fixtures públicos Bakehouse.
+
+### Validação local
+
+- **65 testes aprovados** na regressão que inclui o laboratório Power BI; lint, build e `npm audit` com 0 vulnerabilidades conhecidas.
+- Chrome offline: três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
+- Aceite visual local dos fixtures PBIT/PBIP, sete destinos, downloads e quatro viewports sem overflow horizontal; detalhes na seção 11 do aceite.
+
+### Limites explícitos
+
+- O laboratório não estava no deploy v0.2.0 e ainda não foi publicado no Databricks Apps.
+- Não há dados conectados, avaliação DAX/Power Query, publicação AI/BI ou migração de permissões.
+- PBIX binário exige PBIT/PBIP, `pbixray` ou API para ampliar a extração; link privado exige OAuth Microsoft/consentimento.
+- `@pbip-tools/tmdl-parser` é usado somente para leitura; seus serializers não são utilizados.
+
 ## [0.2.0] — 2026-12-17
 
 ### Corrigido
@@ -30,13 +58,18 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 - HTML sintético aberto automaticamente no Chrome headless, com três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
 - Cenário trimestral sintético: seis produtos em Q2/2024, soma 66.471 e gráfico `bar-horizontal`.
 
+### Validação real no Databricks Apps
+
+- Build v0.2.0 publicado no mesmo app, com o mesmo Genie Space e escopo `genie`; as quatro perguntas Bakehouse foram restauradas como sugestões iniciais.
+- Quatro gerações reais concluídas com HTTP 200, sem truncamento: produtos 55.713 em cinco linhas, franquias 18.960 em cinco, clientes 2.634 em cinco e trimestre 66.471 em seis.
+- IDs fora das medidas/KPIs, rankings ordenados, clientes com nome composto e trimestre de período único com barras por produto confirmados no Apps.
+- HTML real baixado e aberto automaticamente no Chrome headless: um canvas, seis linhas, pesquisa `1 de 6 linha(s) incorporadas`, filtro `Tokyo Tidbits` aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
+
 ### Pendente e não validado por este release
 
-- Publicação da v0.2.0 no Databricks Apps e repetição das quatro perguntas reais. O deploy anterior continua classificado como **apto com restrições** até essa nova rodada.
-- Download e abertura automática do HTML de um novo resultado real.
 - Segunda identidade, acesso negado controlado, isolamento real de sessões/conversas, 401/403/429, timeout e resultado vazio reais.
 - Auditoria persistente, store externo de sessões, ontologia formal e demais requisitos de produção distribuída.
-- Revisão do calendário fiscal (AF-06), melhoria da recomendação por intenção (AF-05) e aceites pendentes dos canais Teams/AI/BI.
+- Revisão do calendário fiscal (AF-06), melhoria da recomendação por intenção (AF-05), renderização de Markdown da narrativa no HTML e aceites pendentes dos canais Teams/AI/BI.
 
 ## [0.1.0] — 2026-12-16
 

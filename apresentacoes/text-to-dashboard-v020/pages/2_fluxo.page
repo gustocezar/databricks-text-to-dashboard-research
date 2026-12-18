@@ -125,4 +125,4 @@ elements:
   - elementId: footer
     elementType: text
     bounds: [52, 510, 850, 13]
-    content: {style: "$small", wrap: false, text: "Fonte: arquitetura implementada em app/ · O caminho real usa Genie; a demonstração usa dados sintéticos.                         02 / 07"}
+    content: {style: "$small", wrap: false, text: "Fonte: arquitetura implementada em app/ · O caminho real usa Genie; a demonstração usa dados sintéticos.                         02 / 10"}

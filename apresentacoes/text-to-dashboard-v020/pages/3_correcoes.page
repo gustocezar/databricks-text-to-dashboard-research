@@ -1,6 +1,6 @@
 pageType: content
 background: {type: solid, color: "$paper"}
-notes: AF-01 a AF-04 foram observados na rodada real anterior. A coluna Depois descreve correções locais, ainda não publicadas no Apps.
+notes: AF-01 a AF-04 foram observados na rodada anterior e corrigidos na v0.2.0; as quatro perguntas foram repetidas no Apps com uma identidade.
 elements:
   - elementId: header
     elementType: text
@@ -21,7 +21,7 @@ elements:
   - elementId: head-after
     elementType: text
     bounds: [526, 142, 360, 20]
-    content: {style: "$small", bold: true, wrap: false, text: "DEPOIS · CORREÇÃO LOCAL V0.2.0"}
+    content: {style: "$small", bold: true, wrap: false, text: "DEPOIS · CORREÇÃO VALIDADA NA V0.2.0"}
   - elementId: r0
     elementType: shape
     bounds: [52, 170, 856, 1]
@@ -93,4 +93,4 @@ elements:
   - elementId: footer
     elementType: text
     bounds: [52, 500, 856, 26]
-    content: {style: "$small", text: "Limite: as regras não inferem calendário fiscal nem semântica de negócio. A aprovação local não revalida o deploy anterior.                    03 / 07"}
+    content: {style: "$small", text: "Limite: as regras não inferem calendário fiscal nem semântica de negócio. Aprovação em quatro casos reais e uma identidade.               03 / 10"}
