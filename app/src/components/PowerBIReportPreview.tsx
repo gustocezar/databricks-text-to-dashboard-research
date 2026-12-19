@@ -46,7 +46,7 @@ function VisualCard({ visual, pageWidth, pageHeight }: { visual: PowerBIVisual; 
     width: `${visual.position.width / pageWidth * 100}%`, height: `${visual.position.height / pageHeight * 100}%`,
     zIndex: Math.max(1, Math.min(10_000, Math.round(visual.position.z) + 1)),
   }
-  return <article className={`powerbi-visual ${visual.mappedKind ? '' : 'review'}`} style={style} title={`${visual.type}: estrutura recuperada, sem dados`}>
+  return <article className={`powerbi-visual ${visual.mappedKind ? '' : 'review'}`} style={style} title={`${visual.title || visual.type} · ${visual.type} · estrutura recuperada, sem dados`}>
     <div className="powerbi-visual-heading">{visual.mappedKind === 'filter' ? <Filter size={13} /> : visual.mappedKind === 'table' ? <Table2 size={13} /> : <BarChart3 size={13} />}<strong>{visual.title || visual.type}</strong></div>
     <div className={`powerbi-visual-glyph ${visual.mappedKind || 'unknown'}`} aria-hidden="true"><i /><i /><i /><i /></div>
     <small>{visual.mappedKind ? `Mapeado: ${visual.mappedKind}` : 'Revisão manual'} · sem dados</small>
@@ -89,7 +89,14 @@ export function PowerBIReportPreview({ spec, onReset, brand = DEFAULT_BRAND }: P
           {page.visuals.map((visual) => <VisualCard key={visual.id} visual={visual} pageWidth={page.width} pageHeight={page.height} />)}
           {!page.visuals.length && <p className="powerbi-empty">Página recuperada sem visuais legíveis.</p>}
         </div></div>}
-        <p className="field-help">Os blocos preservam tipo e posição. As formas são indicativas, não gráficos com valores. Clique nas páginas para comparar com o Power BI original.</p>
+        {page && page.visuals.length > 0 && <section className="powerbi-visual-names" aria-label={`Nomes completos dos visuais da página ${page.name}`}>
+          <div><h3>Nomes completos dos visuais</h3><span>{page.visuals.length} item(ns) · {page.name}</span></div>
+          <div className="powerbi-visual-name-grid">{page.visuals.map((visual) => <article key={visual.id}>
+            <strong>{visual.title || visual.type}</strong>
+            <small>{visual.type} · {visual.mappedKind ? `Mapeado: ${visual.mappedKind}` : 'Revisão manual'} · sem dados</small>
+          </article>)}</div>
+        </section>}
+        <p className="field-help">Os blocos preservam tipo e posição. Títulos longos que não couberem em um bloco pequeno permanecem completos no inventário acima. As formas são indicativas, não gráficos com valores.</p>
       </> : <div className="powerbi-empty"><LayoutDashboard size={28} /><p>Nenhuma página legível foi encontrada. O modelo recuperado ainda pode ser revisado na aba correspondente.</p></div>}
     </div>}
 

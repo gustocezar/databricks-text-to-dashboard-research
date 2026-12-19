@@ -24,6 +24,18 @@ test('blueprint Power BI é offline, navegável e explicitamente estrutural', ()
   assert.doesNotMatch(html, /https?:\/\//)
 })
 
+test('blueprint preserva nomes completos e elimina reticências dos visuais', () => {
+  const html = generatePowerBIBlueprint(specification())
+  assert.match(html, /Nomes completos dos visuais/)
+  assert.match(html, /visual-name-grid/)
+  assert.match(html, /item\.title=fullName/)
+  assert.match(html, /\.visual strong,\.visual span\{display:block;white-space:normal;overflow-wrap:anywhere\}/)
+  assert.doesNotMatch(html, /\.visual strong,\.visual span\{[^}]*text-overflow:ellipsis/)
+  assert.doesNotMatch(html, /\}\)\(\)\.catch/)
+  assert.match(html, /try\{/)
+  assert.match(html, /\}catch\{/)
+})
+
 test('nomes de download são estáveis e seguros', () => {
   assert.equal(powerBIFileName('Relatório Comercial / 2026', 'html'), 'relatorio-comercial-2026-blueprint.html')
   assert.equal(powerBIFileName('', 'json'), 'power-bi-blueprint-spec.json')

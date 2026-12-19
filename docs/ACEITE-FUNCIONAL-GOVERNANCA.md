@@ -690,3 +690,37 @@ O teste enviou `SIGTERM`, confirmou encerramento controlado com código 0 e não
 A suíte executou **102/102 testes**. Lint, build e `npm audit` passaram, com **0 vulnerabilidades conhecidas**. O Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS da página. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
 
 Não houve teste real de URL publicada, autenticação OAuth ou permissões de workspace. Respostas 401/403 foram verificadas somente por contrato: a rota prevê abrir o navegador para login/revisão de acesso, nunca contornar autorização. Nenhum recurso de nuvem foi criado, e não houve commit, push ou deploy neste incremento.
+
+
+
+## 18. Aceite local — integridade visual com nomes longos
+
+**Data:** 18 de dezembro de 2026
+
+**Escopo:** prévias estruturais e sintéticas da migração Power BI em React, blueprint HTML e HTML offline. Incremento local, sem dados reais, homologação de valores, deploy, commit ou push.
+
+### 18.1 Massa de teste e correções
+
+Foi derivado um PBIT do fixture público com **11 visuais** e nomes propositalmente longos em página, indicadores e visuais. O aceite verificou os quatro KPIs e os demais componentes em desktop e celular.
+
+- Títulos, nomes de KPIs, deltas, valores e categorias passaram a quebrar linha sem reticências; os cartões mantêm altura e alinhamento consistentes.
+- O React e o blueprint passaram a incluir a seção **Nomes completos dos visuais**, fora do canvas, com título integral, tipo, mapeamento e estado. O canvas conserva posição e dimensões estruturais mesmo quando um bloco é pequeno demais para exibir todo o texto.
+- Categorias longas usam quebra e rotação controlada; barras horizontais reservam espaço dinâmico para rótulos, limitado a 180 px.
+- No blueprint, uma chamada `.catch()` após função síncrona foi substituída por `try/catch`, eliminando o erro JavaScript `Cannot read properties of undefined (reading 'catch')` encontrado durante o aceite.
+
+### 18.2 Verificação visual no Google Chrome
+
+Foram revisadas oito capturas de **React estrutural, dashboard React, blueprint e HTML offline**, cada um em **1440 px e 375 px**.
+
+- Inventário estrutural React: **11 visuais**; nomes longos de página e visual presentes integralmente.
+- `document.documentElement.scrollWidth > innerWidth`: **falso** nas verificações; não houve overflow horizontal da página.
+- Nenhum dos quatro KPIs inspecionados apresentou reticências: `white-space: normal`, `overflow-wrap: anywhere` e `text-overflow: clip`.
+- Erros de console JavaScript: **0** na passagem final.
+
+Evidências em `artifacts/acceptance/layout-long-names/`, fora do Git: `react-structure-desktop-1440.png`, `react-structure-mobile-375.png`, `react-dashboard-desktop-1440.png`, `react-dashboard-mobile-375.png`, `blueprint-desktop-1440.png`, `blueprint-mobile-375.png`, `offline-desktop-1440.png` e `offline-mobile-375.png`.
+
+### 18.3 Regressão final e limites
+
+A regressão final concluiu **106/106 testes**, incluindo quatro novas verificações de integridade visual e blueprint. Lint, TypeScript React/servidor e build passaram; `npm audit` reportou **0 vulnerabilidades conhecidas**. O teste Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS da página. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Este aceite comprova apresentação, responsividade e acesso aos nomes completos. **Não comprova fidelidade visual pixel a pixel ao Power BI**, equivalência de valores, avaliação DAX/Power Query completa ou comportamento com todos os visuais proprietários. Não houve dados conectados, validação de números reais, publicação no Databricks Apps, commit ou push neste incremento.

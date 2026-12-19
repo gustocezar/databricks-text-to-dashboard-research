@@ -2,10 +2,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O versionamento reflete o estado do MVP e não representa certificação de produção.
 
-## [Não versionado] — 2026-12-17
+## [Não versionado] — 2026-12-18
 
 ### Adicionado
 
+- Inventário **Nomes completos dos visuais** no React e no blueprint Power BI, preservando títulos integrais fora do canvas; quebra responsiva de KPIs, títulos, valores e categorias longas e espaço dinâmico para rótulos de barras horizontais.
+- Regressões de integridade visual para React, blueprint e ECharts, com aceite em desktop de 1440 px e celular de 375 px.
 - Caminho `npm run setup:no-cli` com recomendação da melhor rota localmente configurada: Apps/BFF HTTPS já publicado, React+BFF com OAuth pronto ou HTML/demonstração. As alternativas permanecem disponíveis e nenhum recurso é criado.
 - Fallback automático para o caminho Sem CLI quando `npm run setup` não encontra o Databricks CLI; `setup:html` agora também independe desse executável. Azure CLI e Teams CLI não são chamados.
 - `npm run setup:auto`: orquestração sem perguntas com health check publicado/local, fallback técnico explícito, abertura do navegador, reutilização de instância saudável e servidor local vinculado ao assistente. `setup:auto -- --demo` força a demonstração sintética; 401/403 nunca acionam bypass de permissões.
@@ -34,13 +36,16 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O versionamen
 
 ### Corrigido
 
+- Nomes longos não são mais truncados por reticências nos KPIs, títulos e metadados das prévias migradas; cabeçalho móvel, cartões e gráficos mantêm alinhamento e quebra de linha.
+- O blueprint síncrono usa `try/catch` em vez de encadear `.catch()` em um retorno indefinido, eliminando o erro de execução detectado no Chrome.
 - O assessment permanece montado quando sua aba está oculta; tempos importados e estado da homologação não são mais descartados ao alternar para modelo/linhagem e voltar.
 - O blueprint offline remove URLs das referências de recomendações na cópia incorporada, preservando a política sem rede.
 - O React e o runtime HTML distinguem amostra sintética limitada de resultado real limitado pelo BFF; seleção com páginas conserva filtros do relatório e colunas calculadas entre tabelas fecham os joins necessários.
 
 ### Validação local
 
-- **102 testes aprovados** na regressão que inclui o laboratório Power BI, o comparativo de desempenho, o estúdio de migração/gêmeo sintético e os fluxos Sem CLI/automáticos; lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O `setup:auto --demo` foi executado sem Databricks CLI, respondeu HTTP 200 no health check e encerrou sem servidor remanescente.
+- **106 testes aprovados** na regressão que inclui o laboratório Power BI, o comparativo de desempenho, o estúdio de migração/gêmeo sintético, a integridade visual e os fluxos Sem CLI/automáticos; lint, build e `npm audit` com 0 vulnerabilidades conhecidas. O `setup:auto --demo` foi executado sem Databricks CLI, respondeu HTTP 200 no health check e encerrou sem servidor remanescente.
+- Aceite com PBIT de nomes longos e 11 visuais: React estrutural, dashboard React, blueprint e HTML offline verificados em 1440/375 px, sem overflow horizontal nem erros de console. Nomes completos ficam disponíveis no inventário e o blueprint não apresenta mais o erro de `.catch()` síncrono. Detalhes na seção 18 do aceite.
 - Chrome offline: três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS.
 - Aceite do estúdio com PBIT: migração completa, seletiva, aprimoramento, redesenho e performance; downloads de plano/amostra/script/HTML, sintaxe Python aprovada e HTML sintético aberto offline. Desktop 1440 px e mobile 375 px sem overflow da página, console e HTTP sem erros. Detalhes na seção 15 do aceite.
 - Aceite local do assessment v2 com PBIT e PBIP: seis recomendações, seis linhagens Databricks e 12 observações de performance por arquivo; evidência sintética com 2 ganhos, 1 regressão, 1 equivalência e 8 pendências, preservada ao alternar abas. Viewports 1440/375 px sem overflow da página, importação HTTP 200 e console sem erros. Detalhes na seção 14 do aceite.

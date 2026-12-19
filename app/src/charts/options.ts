@@ -21,8 +21,9 @@ export function optionFor(chart: ChartSpec, brand: BrandConfig = DEFAULT_BRAND):
     tooltip: { trigger: 'item', renderMode: 'richText', backgroundColor: brand.colors.text, borderWidth: 0, textStyle: { color: contrastingText(brand.colors.text), fontFamily: font } },
   }
   const legend = { bottom: 0, textStyle: { color: '#64748b', fontFamily: font, fontSize: 11 }, itemWidth: 14, itemHeight: 8 }
-  const grid = { left: 52, right: 24, top: 30, bottom: 56 }
-  const xCategory = { type: 'category' as const, data: categories, axisTick: { show: false }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisLabel: { color: '#64748b' } }
+  const hasLongCategories = categories.some((category) => category.length > 16)
+  const grid = { left: 52, right: 24, top: 30, bottom: hasLongCategories ? 78 : 56 }
+  const xCategory = { type: 'category' as const, data: categories, axisTick: { show: false }, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisLabel: { color: '#64748b', hideOverlap: true, width: 110, overflow: 'break' as const, rotate: hasLongCategories ? 20 : 0 } }
   const xValue = { type: 'value' as const, axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#e8edf3' } } }
   const yValue = { ...xValue }
 
@@ -45,7 +46,8 @@ export function optionFor(chart: ChartSpec, brand: BrandConfig = DEFAULT_BRAND):
       })) as EChartsOption['series'] }
   }
   if (chart.kind === 'bar-horizontal') {
-    return { ...base, grid: { ...grid, left: 88 }, xAxis: xValue, yAxis: { ...xCategory, inverse: true },
+    const labelWidth = Math.min(180, Math.max(88, ...categories.map((category) => category.length * 7 + 24)))
+    return { ...base, grid: { ...grid, left: labelWidth }, xAxis: xValue, yAxis: { ...xCategory, inverse: true, axisLabel: { ...xCategory.axisLabel, width: labelWidth - 12, rotate: 0 } },
       series: chart.yFields.map((field, seriesIndex) => ({ name: field, type: 'bar', data: chart.rows.map((row) => dataValue(row[yIndexes[seriesIndex]])), barWidth: 20, itemStyle: { borderRadius: [0, 5, 5, 0] } })) as EChartsOption['series'] }
   }
   if (chart.kind === 'donut') {

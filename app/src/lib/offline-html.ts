@@ -38,7 +38,7 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
     .offline-brand img { display: block; width: auto; max-width: 180px; height: 44px; object-fit: contain; object-position: left center; }
     .offline-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 24px; }
-    .offline-header h1 { margin: 10px 0 6px; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -0.035em; }
+    .offline-header h1 { margin: 10px 0 6px; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -0.035em; overflow-wrap: anywhere; }
     .offline-header p { max-width: 75ch; margin: 0; color: #475569; }
     .offline-badge { display: inline-block; padding: 5px 9px; border-radius: 6px; background: color-mix(in srgb, var(--brand-primary) 10%, white); color: var(--brand-primary); font-size: 12px; font-weight: 700; }
     .offline-badge.synthetic { background: #fff3d6; color: #73520c; }
@@ -47,15 +47,16 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; }
     .offline-kpi { min-width: 0; padding: 20px; border-right: 1px solid #d9e2ec; }
     .offline-kpi:last-child { border: 0; }
-    .offline-kpi span, .offline-kpi small { display: block; color: #64748b; font-size: 12px; }
-    .offline-kpi strong { display: block; margin: 6px 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.2; }
+    .offline-kpi span, .offline-kpi small { display: block; color: #64748b; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+    .offline-kpi strong { display: block; margin: 6px 0; font-size: clamp(23px, 3vw, 31px); line-height: 1.2; overflow-wrap: anywhere; }
     .offline-kpi small { color: var(--brand-secondary); }
     .offline-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .offline-chart-card { min-width: 0; padding: 18px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; }
     .offline-chart-card:first-child { grid-column: 1 / -1; }
     .offline-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
-    .offline-card-heading h2 { margin: 0; font-size: 16px; }
-    .offline-card-heading span { color: #64748b; font-size: 10px; text-transform: uppercase; }
+    .offline-card-heading > div { min-width: 0; }
+    .offline-card-heading h2 { margin: 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+    .offline-card-heading span { color: #64748b; font-size: 10px; text-transform: uppercase; overflow-wrap: anywhere; }
     .offline-filter { display: grid; gap: 4px; margin-bottom: 8px; color: #475569; font-size: 12px; }
     .offline-filter select { width: 100%; padding: 6px 10px; }
     .offline-chart { width: 100%; height: 300px; }
