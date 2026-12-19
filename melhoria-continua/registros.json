@@ -1,0 +1,300 @@
+[
+  {
+    "id": "GENIE-001",
+    "title": "IDs, medidas, rankings e períodos apresentados incorretamente",
+    "status": "published",
+    "areas": ["genie", "normalização", "KPI", "gráficos", "react", "html"],
+    "symptoms": ["ID selecionado como medida ou KPI", "ranking fora de ordem", "medida não aditiva somada como total", "eixo temporal com período ambíguo"],
+    "root_cause": "A normalização genérica inferia semântica principalmente por nomes e tipos, sem distinguir identificadores, aditividade, intenção de ranking e composição de períodos.",
+    "double_diamond": {
+      "discover": "Quatro perguntas reais Bakehouse revelaram falhas diferentes de apresentação, agrupadas como AF-01 a AF-04, sem presumir que o SQL estava errado.",
+      "define": "Foram separados quatro mecanismos: seleção de medidas, agregação do recorte, ordenação de ranking e composição do eixo/séries temporais.",
+      "develop": "O BFF passou a excluir IDs das medidas, identificar não aditivas, ordenar rankings pela primeira medida válida e compor dimensões/períodos com seriesField.",
+      "deliver": "As correções foram exercitadas nos quatro casos controlados no Databricks Apps e no HTML real; outros schemas continuam exigindo aceite próprio."
+    },
+    "solution": "Normalização semântica no BFF, apresentação compartilhada entre React e HTML e explicação explícita quando o valor representa somente a primeira linha ou o recorte retornado.",
+    "prevention": ["Não inferir total da fonte a partir do recorte Genie", "Revisar medidas e SQL antes de culpar o gráfico", "Testar novos schemas e calendários antes de generalizar"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md", "CHANGELOG.md#020"],
+    "regression": ["app/server/genie-presentation.test.ts", "Quatro perguntas reais v0.2.0 no Databricks Apps", "HTML real trimestral no Chrome offline"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-16", "event": "AF-01 a AF-04 identificados na primeira rodada real."},
+      {"date": "2026-12-17", "event": "Correções publicadas e revalidadas nos quatro casos Bakehouse."},
+      {"date": "2026-12-19", "event": "Aprendizado migrado para a memória operacional."}
+    ]
+  },
+  {
+    "id": "PBI-001",
+    "title": "Assessment perdia estado ao alternar abas",
+    "status": "validated-local",
+    "areas": ["powerbi", "react", "assessment", "performance", "homologação"],
+    "symptoms": ["tempos importados desaparecem", "estado da homologação some", "trocar de aba apaga evidências"],
+    "root_cause": "A renderização condicional desmontava o painel do assessment quando outra aba era exibida, descartando o estado mantido somente no componente.",
+    "double_diamond": {
+      "discover": "O aceite alternou Assessment, Modelo e linhagem e observou perda dos tempos importados.",
+      "define": "Não era falha do parser nem da matriz: o ciclo de vida do componente eliminava o estado ao desmontar.",
+      "develop": "O painel passou a permanecer montado quando oculto, evitando persistência fictícia em banco ou alteração dos contratos.",
+      "deliver": "O aceite local repetiu a navegação e conservou evidências e tempos; recarregar a página continua sem persistência."
+    },
+    "solution": "Conservar o assessment montado durante a navegação entre abas e deixar explícito que a persistência vale somente até recarregar a página.",
+    "prevention": ["Testar navegação de ida e volta em formulários com evidências", "Distinguir estado de tela de persistência durável"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#14-assessment-v2-recomendações-linhagem-e-performance--validação-local-em-18-de-dezembro-de-2026"],
+    "regression": ["Aceite Assessment → Modelo e linhagem → Assessment", "81 testes da regressão local da seção 14"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-18", "event": "Perda de estado detectada no aceite e corrigida localmente."},
+      {"date": "2026-12-19", "event": "Código incluído no deploy final; comportamento de alternância não repetido nesse smoke test."}
+    ]
+  },
+  {
+    "id": "PBI-002",
+    "title": "Mensagem de truncamento confundia amostra sintética e limite do BFF",
+    "status": "validated-local",
+    "areas": ["powerbi", "html", "react", "dados sintéticos", "observabilidade"],
+    "symptoms": ["texto genérico de truncamento", "amostra sintética parece limitada pelo BFF", "mensagem não explica origem da limitação"],
+    "root_cause": "O runtime usava uma única mensagem para duas situações diferentes: amostra sintética deliberadamente limitada e resultado real limitado pelo BFF.",
+    "double_diamond": {
+      "discover": "A revisão visual do HTML sintético encontrou texto que atribuía incorretamente a limitação da massa ao backend.",
+      "define": "O problema era de semântica da narrativa, não de volume nem de serialização dos dados.",
+      "develop": "React e runtime passaram a distinguir amostra sintética limitada de resultado real limitado pelo BFF.",
+      "deliver": "O aceite local confirmou a nova mensagem no React e no download offline; não foi declarado ganho de performance."
+    },
+    "solution": "Apresentar mensagens específicas para a origem da limitação, mantendo a etiqueta de dados sintéticos.",
+    "prevention": ["Revisar narrativa além dos números", "Não usar mensagem genérica para origens de dados diferentes"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#15-aceite-local--migração-sem-origem-e-gêmeo-sintético"],
+    "regression": ["Aceite visual do HTML sintético offline", "93 testes da regressão local da seção 15"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-18", "event": "Mensagem corrigida e aceite local repetido."},
+      {"date": "2026-12-19", "event": "Aprendizado adicionado à memória; não houve nova homologação de números."}
+    ]
+  },
+  {
+    "id": "PBI-003",
+    "title": "Nomes truncados e desalinhamento nas prévias Power BI",
+    "status": "published",
+    "areas": ["powerbi", "react", "html", "css", "echarts", "mobile"],
+    "symptoms": ["nomes truncados", "reticências em KPI", "títulos fora de alinhamento", "categorias longas sobrepostas", "layout quebrado no celular"],
+    "root_cause": "Regras de ellipsis e áreas rígidas escondiam texto sem alternativa de acesso ao nome completo; o canvas estrutural também misturava posicionamento e conteúdo longo.",
+    "double_diamond": {
+      "discover": "Um PBIT derivado com 11 visuais e nomes propositalmente longos exercitou React, blueprint e HTML offline.",
+      "define": "Havia duas necessidades: preservar a geometria do canvas e garantir acesso integral ao conteúdo fora dele.",
+      "develop": "Foram adicionados quebra de linha, alturas consistentes, espaço dinâmico para rótulos e inventário completo fora do canvas; não se ampliou arbitrariamente o bloco original.",
+      "deliver": "O commit 6e722f8 foi publicado no Apps e o smoke test confirmou 11 títulos sem ellipsis, inventário presente e ausência de overflow da página em 1440/375 px."
+    },
+    "solution": "CSS responsivo sem reticências, inventário Nomes completos dos visuais e tratamento específico para categorias e barras horizontais.",
+    "prevention": ["Testar nomes longos reais e sintéticos", "Medir overflow da página separadamente da rolagem interna do canvas", "Não sacrificar o nome integral para preservar o layout"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#18-aceite-local--integridade-visual-com-nomes-longos", "artifacts/acceptance/layout-long-names/"],
+    "regression": ["app/server/layout-integrity.test.ts", "app/server/powerbi-blueprint.test.ts", "Smoke test publicado em 1440/375 px na implantação 01f1fbe3956d1ebab61295ac3b595cc5"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-18", "event": "Correções locais validadas com oito capturas e 106 testes."},
+      {"date": "2026-12-19", "event": "Commit 6e722f8 enviado ao GitHub."},
+      {"date": "2026-12-19", "event": "Implantação final verificada no Databricks Apps."}
+    ]
+  },
+  {
+    "id": "PBI-004",
+    "title": "Blueprint chamava catch em função síncrona",
+    "status": "validated-local",
+    "areas": ["powerbi", "blueprint", "javascript", "html"],
+    "symptoms": ["Cannot read properties of undefined reading catch", "blueprint não executa", "erro JavaScript após gerar HTML"],
+    "root_cause": "O blueprint invocava uma função síncrona e encadeava .catch() ao valor undefined retornado, padrão válido somente para Promise.",
+    "double_diamond": {
+      "discover": "O Chrome identificou TypeError durante o aceite do blueprint de nomes longos.",
+      "define": "A falha era de tratamento assíncrono incorreto em código síncrono, independente do navegador ou dos dados.",
+      "develop": "O encadeamento foi substituído por try/catch dentro da função, preservando o fluxo offline.",
+      "deliver": "A regressão local passou e as capturas do blueprint foram revisadas em desktop e celular."
+    },
+    "solution": "Usar try/catch para código síncrono e reservar .catch() para Promises reais.",
+    "prevention": ["Executar o blueprint no Chrome, não apenas verificar sua string HTML", "Adicionar regressão de comportamento quando o gerador produz JavaScript"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#18-aceite-local--integridade-visual-com-nomes-longos"],
+    "regression": ["app/server/powerbi-blueprint.test.ts", "Aceite Chrome do blueprint em 1440/375 px"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-18", "event": "Erro encontrado pelo Chrome e corrigido com try/catch."},
+      {"date": "2026-12-19", "event": "Correção publicada no commit 6e722f8; smoke test final não reabriu o blueprint."}
+    ]
+  },
+  {
+    "id": "PBI-005",
+    "title": "Aquisição autônoma de valores e reconciliação completa ainda ausentes",
+    "status": "open",
+    "areas": ["powerbi", "homologação", "DAX", "Power Query", "VertiPaq", "valores"],
+    "symptoms": ["valores precisam ser transcritos", "matriz aguardando evidências", "não há reconciliação DAX completa", "link Power BI retorna 501"],
+    "root_cause": "A capacidade autônoma ainda não foi implementada; não é um defeito da matriz. Faltam adaptadores de aquisição, OAuth Microsoft, extração ampliada e avaliação DAX/Power Query.",
+    "double_diamond": {
+      "discover": "Os aceites estruturais comprovaram baseline e comparação de evidências, mas não a obtenção dos números originais.",
+      "define": "É necessário separar estrutura legível, dados acessíveis e valores homologados; ausência de valor nunca pode virar zero.",
+      "develop": "O contorno atual usa modelo JSON e importação de evidências. A opção online permanece explicitamente não configurada e DAX fora do subconjunto fica sem valor.",
+      "deliver": "Pendência aberta para piloto real: adquirir evidências, reconciliar por escopo e registrar diagnóstico antes de automatizar novos ciclos."
+    },
+    "solution": "Contorno atual: evidências manuais com mesma baseline, filtro, período, moeda e identidade. Não declarar homologação autônoma ou migração completa.",
+    "prevention": ["Não copiar o valor original para mascarar divergência", "Não transformar null em zero", "Validar a fonte e o contexto de cada evidência"],
+    "evidence": ["docs/PLAYBOOK-USUARIO.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md", "app/README.md#limitações-conhecidas"],
+    "regression": ["app/server/powerbi-validation.test.ts", "Contrato 501 POWERBI_ONLINE_NOT_CONFIGURED em app/server/app.test.ts"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-17", "event": "Matriz estrutural e importação de evidências implementadas."},
+      {"date": "2026-12-19", "event": "Limitação mantida aberta para o piloto com relatório empresarial real."}
+    ]
+  },
+  {
+    "id": "SETUP-001",
+    "title": "Ausência do Databricks CLI bloqueava a configuração",
+    "status": "validated-local",
+    "areas": ["setup", "CLI", "fallback", "html", "oauth"],
+    "symptoms": ["databricks command not found", "setup não inicia", "empresa não permite instalar CLI", "não foi possível concluir readline was closed"],
+    "root_cause": "A configuração original dependia do executável mesmo para rotas que não precisavam dele; testes com entrada de terminal também exigem sincronização cuidadosa do readline.",
+    "double_diamond": {
+      "discover": "O requisito empresarial exigia alternativa sem Azure/Databricks CLI e o aceite executou processos com PATH vazio.",
+      "define": "HTML e URLs já publicadas não precisam de CLI; provisionamento continua exigindo permissões e ferramentas apropriadas.",
+      "develop": "Foram criados setup:no-cli e setup:auto, com recomendação publicado → OAuth pronto → HTML, health check e fallback explícito.",
+      "deliver": "Os fluxos direto, HTML, fallback e demo automática passaram localmente; não foram apresentados como provisionamento ou OAuth real."
+    },
+    "solution": "Usar setup:no-cli ou setup:auto; manter HTML como última rota e nunca contornar 401/403.",
+    "prevention": ["Executar aceite sem executável no PATH", "Não instalar CLI automaticamente", "Se readline was closed reaparecer somente na suíte paralela, reproduzir isolado antes de alterar regras"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#16-aceite-local--configuração-sem-cli", "docs/ACEITE-FUNCIONAL-GOVERNANCA.md#17-aceite-local--configuração-agêntica-e-automática"],
+    "regression": ["app/scripts/setup-databricks.test.mjs", "106 testes na regressão visual final"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-18", "event": "Rotas Sem CLI validadas localmente; duas falhas intermitentes não se repetiram nos testes isolado e completo."},
+      {"date": "2026-12-19", "event": "Aprendizado registrado sem classificar a intermitência como defeito confirmado."}
+    ]
+  },
+  {
+    "id": "DEPLOY-001",
+    "title": "Perfil padrão apontava para outro workspace",
+    "status": "published",
+    "areas": ["deploy", "databricks", "profile", "workspace"],
+    "symptoms": ["app does not exist or is deleted", "workspace diferente do esperado", "usuário autenticado diferente", "apps get não encontra app existente"],
+    "root_cause": "O perfil padrão do CLI era dbx-workshop, enquanto o app pertencia ao perfil dtd-workspace; autenticação válida não significa workspace correto.",
+    "double_diamond": {
+      "discover": "auth describe mostrou host e usuário diferentes do app de teste; apps get não encontrou o nome no workspace padrão.",
+      "define": "Não havia app excluído nem necessidade de criação: o contexto de autenticação estava errado.",
+      "develop": "Os perfis foram listados e dtd-workspace foi validado antes de qualquer deploy.",
+      "deliver": "O app existente foi localizado e atualizado no workspace correto, sem criar recursos no workspace errado."
+    },
+    "solution": "Confirmar auth describe e apps get com --profile dtd-workspace antes de validar ou publicar.",
+    "prevention": ["Nunca usar apenas o perfil default em ambientes com múltiplos workspaces", "Tratar app ausente como sinal para verificar contexto antes de criar outro"],
+    "evidence": ["docs/ACEITE-FUNCIONAL-GOVERNANCA.md#13-verificação-no-databricks-apps", "Saída auth describe e apps get de 2026-12-19"],
+    "regression": ["Checklist manual auth describe → apps get → bundle validate → deploy"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-19", "event": "Deploy interrompido antes de alterações no workspace errado e retomado com dtd-workspace."}
+    ]
+  },
+  {
+    "id": "DEPLOY-002",
+    "title": "Código enviado sem ativação e deploy direto sem variáveis",
+    "status": "published",
+    "areas": ["deploy", "databricks apps", "variáveis", "starter questions", "bundle"],
+    "symptoms": ["active_deployment antigo", "código enviado mas versão não muda", "perguntas genéricas após deploy", "env_vars null", "configuração perdida"],
+    "root_cause": "bundle deploy enviou arquivos sem criar a ativação necessária; em seguida, apps deploy APP_NAME --source-code-path criou deployment direto sem env_vars, removendo as configurações daquela ativação.",
+    "double_diamond": {
+      "discover": "O smoke test detectou sugestões genéricas e a API confirmou env_vars null na implantação intermediária.",
+      "define": "Havia duas etapas distintas: ativar o código e preservar a configuração. Upload concluído e app RUNNING não comprovam nenhuma delas isoladamente.",
+      "develop": "Foi usado o fluxo aprimorado databricks apps deploy sem APP_NAME, no diretório do bundle e com BUNDLE_VAR, em vez de repetir a ativação direta incompleta.",
+      "deliver": "A implantação 01f1fbe3956d1ebab61295ac3b595cc5 terminou SUCCEEDED, com variáveis, Genie, escopo e quatro perguntas confirmados na interface."
+    },
+    "solution": "No projeto do bundle, executar databricks apps deploy --skip-validation --auto-approve com as variáveis BUNDLE_VAR e verificar deployment_id, env_vars e smoke test.",
+    "prevention": ["Não considerar Files uploaded como deploy ativo", "Não usar ativação direta sem entender o efeito nas env_vars", "Sempre conferir as perguntas iniciais após deploy"],
+    "evidence": ["Saída databricks apps get de 2026-12-19", "Smoke test publicado com quatro perguntas Bakehouse"],
+    "regression": ["Checklist deployment_id novo + env_vars presentes + app RUNNING + homepage com quatro perguntas"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-19", "event": "Primeira ativação direta perdeu variáveis e foi substituída pela implantação final completa."},
+      {"date": "2026-12-19", "event": "Smoke test final confirmou configuração e código novos."}
+    ]
+  },
+  {
+    "id": "DEPLOY-003",
+    "title": "JSON com vírgulas rejeitado pelo parâmetro var do bundle",
+    "status": "published",
+    "areas": ["deploy", "bundle", "CLI", "JSON", "variáveis"],
+    "symptoms": ["bare quote in non-quoted-field", "invalid argument starter_questions", "parse error no --var", "perguntas JSON não aceitas"],
+    "root_cause": "O parser de --var interpreta vírgulas do JSON como separadores; o conteúdo válido para a aplicação não era válido para essa forma de passagem do CLI.",
+    "double_diamond": {
+      "discover": "O bundle validate rejeitou starter_questions antes de qualquer alteração no app.",
+      "define": "Não era JSON inválido nem problema nas perguntas; era a interface de linha de comando.",
+      "develop": "As variáveis foram passadas por BUNDLE_VAR_app_name, BUNDLE_VAR_genie_space_id, BUNDLE_VAR_starter_questions e BUNDLE_VAR_brand_config.",
+      "deliver": "A validação retornou Validation OK e a mesma forma foi usada no deploy final, preservando as quatro perguntas."
+    },
+    "solution": "Usar variáveis de ambiente BUNDLE_VAR_* para JSON com vírgulas, sem simplificar ou apagar o conteúdo.",
+    "prevention": ["Validar o bundle antes do deploy", "Não remover perguntas ou marca apenas para contornar parsing do CLI"],
+    "evidence": ["Saída Validation OK de 2026-12-19", "Homepage publicada com quatro perguntas Bakehouse"],
+    "regression": ["bundle validate e smoke test da implantação final"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-19", "event": "Falha de parsing corrigida antes do deploy usando BUNDLE_VAR_*."}
+    ]
+  },
+  {
+    "id": "GOV-001",
+    "title": "Governança multiusuário e persistência de sessões incompletas",
+    "status": "open",
+    "areas": ["governança", "sessões", "MemoryStore", "segunda identidade", "permissões"],
+    "symptoms": ["segunda identidade não testada", "acesso negado controlado pendente", "sessões somem ao reiniciar", "MemoryStore não escala em réplicas"],
+    "root_cause": "O MVP usa MemoryStore e a cobertura real concentrou-se em um workspace e uma identidade; persistência distribuída e testes negativos ainda não foram implementados/executados.",
+    "double_diamond": {
+      "discover": "Os aceites reais demonstraram funcionamento para uma identidade, sem comprovar isolamento e autorização para outras.",
+      "define": "Funcionalidade, autenticação e governança são gates diferentes; login válido não comprova negação adequada nem escala.",
+      "develop": "O limite está documentado e o contorno é manter piloto controlado, sem substituir OAuth/OBO por identidade compartilhada.",
+      "deliver": "Pendência para piloto ampliado: store externo protegido, segunda identidade, acesso negado e falhas reais."
+    },
+    "solution": "Restringir claims ao piloto controlado até implementar store externo e executar a matriz multiusuário.",
+    "prevention": ["Não usar PAT ou service principal compartilhado como simplificação", "Não declarar governança multiusuário a partir de testes unitários"],
+    "evidence": ["README.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md#19-limitações-e-riscos-conhecidos"],
+    "regression": ["app/server/apps-auth.test.ts", "app/server/app.test.ts cobrem contratos, não substituem o aceite real pendente"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-17", "event": "Limitação registrada após a validação com uma identidade."},
+      {"date": "2026-12-19", "event": "Mantida aberta após o deploy estrutural mais recente."}
+    ]
+  },
+  {
+    "id": "UX-001",
+    "title": "Narrativa HTML exibe marcadores Markdown",
+    "status": "open",
+    "areas": ["html", "narrativa", "markdown", "genie", "cosmético"],
+    "symptoms": ["asteriscos ** visíveis", "Markdown como texto", "negrito não renderizado no HTML"],
+    "root_cause": "A narrativa real é inserida como texto no runtime offline sem renderização segura da marcação Markdown.",
+    "double_diamond": {
+      "discover": "A revisão do HTML real v0.2.0 encontrou marcadores ** sem alteração dos números ou gráficos.",
+      "define": "Limitação cosmética localizada na narrativa; não é falha de consulta nem de dados.",
+      "develop": "O contorno é revisar o texto manualmente. Uma correção deve escapar HTML e usar renderer controlado, sem abrir XSS.",
+      "deliver": "Pendência separada do piloto Power BI, com necessidade de teste de escape e HTML real."
+    },
+    "solution": "Manter texto seguro e registrar a limitação até implementar renderização Markdown restrita e sanitizada.",
+    "prevention": ["Não usar innerHTML direto na narrativa", "Testar escape, links e marcação ao corrigir"],
+    "evidence": ["docs/ESPECIFICACAO-RECONSTRUCAO.md", "app/README.md#limitações-conhecidas"],
+    "regression": ["app/server/offline-html.test.ts cobre escape; falta aceite da futura renderização Markdown"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-17", "event": "Limitação observada no HTML real e registrada como cosmética."},
+      {"date": "2026-12-19", "event": "Item mantido aberto na memória de melhoria contínua."}
+    ]
+  },
+  {
+    "id": "HISTORY-001",
+    "title": "Busca do histórico apontava para o diretório errado",
+    "status": "validated-local",
+    "areas": ["melhoria contínua", "node", "path", "histórico"],
+    "symptoms": ["ENOENT registros.json", "app/melhoria-continua não existe", "history:validate falha ao iniciar"],
+    "root_cause": "A URL relativa subia apenas um diretório a partir de app/scripts, resolvendo para app/melhoria-continua em vez da pasta na raiz do repositório.",
+    "double_diamond": {
+      "discover": "A primeira execução real de history:validate encontrou ENOENT antes de validar os registros.",
+      "define": "O erro era exclusivamente a resolução do caminho relativo ao módulo, não o conteúdo JSON nem o diretório de execução npm.",
+      "develop": "A URL foi corrigida de ../melhoria-continua para ../../melhoria-continua, mantendo a resolução baseada em import.meta.url.",
+      "deliver": "A validação e as buscas por sintomas passaram a ser exercitadas na suíte final; o erro ficou registrado como aprendizado da própria memória."
+    },
+    "solution": "Resolver a fonte com new URL('../../melhoria-continua/registros.json', import.meta.url).",
+    "prevention": ["Executar o comando recém-criado antes de documentar seu uso", "Validar caminhos a partir do arquivo do módulo, não presumir o cwd"],
+    "evidence": ["app/scripts/improvement-history.mjs", "Saída ENOENT da primeira validação em 2026-12-19"],
+    "regression": ["npm run history:validate", "npm test e npm run build executam a validação da fonte"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-19", "event": "Caminho incorreto detectado na primeira execução e corrigido antes da entrega."}
+    ]
+  }
+]

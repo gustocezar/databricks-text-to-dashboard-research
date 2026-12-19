@@ -302,10 +302,12 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test                    # 93 testes: sessão, segurança, Genie, Teams, apresentação e Power BI
+npm test                    # 106 testes + validação da memória de erros
 npm run lint                # análise estática
-npm run build               # TypeScript + bundle de produção
+npm run build               # TypeScript + bundle de produção + memória de erros
 npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
+npm run history:search -- "sintoma ou erro" # consulta aprendizados anteriores
+npm run history:validate    # IDs, estados, duplo diamante e linha do tempo
 npm audit                   # vulnerabilidades conhecidas das dependências
 ```
 

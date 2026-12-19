@@ -59,6 +59,12 @@ Não editar `app/offline-runtime/` manualmente; ele é gerado por `npm run build
 
 Manter os seis IDs de modelos e os contratos de `shared/dashboard.ts` compatíveis. Novos tipos visuais exigem atualização conjunta do contrato, renderizador React, runtime offline e testes.
 
+## Memória de erros e melhoria contínua
+
+Antes de investigar uma falha, consulte `melhoria-continua/README.md` e execute `cd app && npm run history:search -- "<sintoma ou erro>"`. Use os registros como hipóteses priorizadas e confirme o contexto antes de reaplicar uma solução.
+
+Ao corrigir um problema, crie ou atualize seu ID em `melhoria-continua/registros.json` com as quatro fases do duplo diamante, causa raiz, tentativas frustradas, prevenção, evidências e teste de regressão. Reincidência usa o mesmo ID, incrementa `occurrences` e acrescenta a linha do tempo; não crie duplicata nem apague o histórico. A validação do histórico faz parte de `npm test` e `npm run build`.
+
 ## Git
 
 Não fazer commit nem push sem pedido explícito. Antes de publicar, conferir `git diff --check`, status e ausência de credenciais.

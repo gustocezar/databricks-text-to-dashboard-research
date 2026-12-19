@@ -11,5 +11,6 @@ Leia também `AGENTS.md` e `docs/ESPECIFICACAO-RECONSTRUCAO.md`.
 - Antes de criar qualquer recurso Databricks, apresente o resumo e obtenha a confirmação explícita `CRIAR` no assistente.
 - Preserve OAuth/OBO, BFF e permissões por identidade; não substitua por PAT ou service principal compartilhado.
 - Execute `npm test`, `npm run lint` e `npm run build` após alterações no aplicativo.
+- Antes de investigar falhas, consulte `melhoria-continua/README.md` e execute `npm run history:search -- "<sintoma>"`. Ao corrigir, atualize o registro existente ou crie um novo com duplo diamante, causa raiz, tentativas frustradas, prevenção, evidência e regressão. Reincidência usa o mesmo ID e conserva a linha do tempo.
 - Não afirme que a conexão real foi validada sem evidência de login, consulta e permissões no workspace.
 - Não faça commit ou push sem solicitação explícita.
