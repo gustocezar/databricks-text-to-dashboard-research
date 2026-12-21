@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Valida o pacote sanitizado F0/A1 sem rede, modelos ou alterações externas."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = ROOT / "powerbi-models"
+ANALYSIS = PACKAGE / "analysis"
+
+
+def load(name: str):
+    return json.loads((ANALYSIS / name).read_text(encoding="utf-8"))
+
+
+def main() -> None:
+    required_files = {
+        "manifest.json",
+        "comparacao-modelos.json",
+        "matriz-semantica.json",
+        "matriz-equivalencia-visuais.json",
+        "fila-decisoes-negocio.json",
+        "fila-decisoes-negocio.md",
+        "plano-versao-madura.md",
+        "backlog-versao-madura.json",
+        "estado-execucao-local.json",
+        "matriz-aceite-multiusuario.json",
+        "matriz-suporte-aquisicao.json",
+        "g04-checklist.md",
+        "g04-readiness.json",
+        "g03-resumo-sanitizado.json",
+        "regressao-inicial.json",
+        "regressao-pos-ux001.json",
+        "ux001-html-real.json",
+        "ROTEIRO-COMPLETO-VERSAO-MADURA.md",
+    }
+    assert required_files <= {path.name for path in ANALYSIS.iterdir() if path.is_file()}
+
+    documents = {path.name: load(path.name) for path in ANALYSIS.glob("*.json")}
+    state = documents["estado-execucao-local.json"]
+    assert state["versionMatureDone"] is False
+    assert state["executionFoundation"]["F0"] == "done"
+    assert state["executionFoundation"]["A1Package"] == "prepared-pending-human-decisions"
+    assert state["executionFoundation"]["pendingBusinessDecisions"] == 20
+    assert state["executionFoundation"]["A1Review"] == "ready-for-human-review"
+    assert state["executionFoundation"]["decisionsWithOptions"] == 20
+    assert state["executionFoundation"]["decisionOptionSets"] == 7
+    assert state["executionFoundation"]["selectedOptions"] == 0
+    evidence = state["evidence"]
+    assert evidence["applicationTestsPassed"] == 131
+    assert evidence["applicationTestsFailed"] == 0
+    assert evidence["harnessTestsPassed"] == 68
+    assert evidence["auditVulnerabilities"] == 0
+    assert evidence["productDeployment"]["deploymentId"] == "01f1fcd050ae1e6ebf4df5a6866fbb33"
+    assert evidence["productDeployment"]["status"] == "published"
+    assert evidence["productDeployment"]["connectedAcceptanceIdentities"] == 1
+    assert {"UX-001", "UX-002", "UX-003", "DEPLOY-005"} <= set(evidence["publishedHistoryIds"])
+    assert evidence["visualVariants"] == 6
+    assert evidence["presentationNarratives"] == 5
+    assert evidence["pptxGenerated"] is False
+    assert evidence["g04ReadyForExecution"] is False
+    assert evidence["modelCallsExecuted"] == 0
+    assert evidence["smokeRunsExecuted"] == 0
+    assert set(state["notExecuted"]) == {
+        "migração", "aquisição online", "OAuth/consentimento", "store externo",
+        "identidades reais", "modelos", "smokes", "cleanup", "campanha",
+    }
+
+    decisions = documents["fila-decisoes-negocio.json"]["decisions"]
+    assert len(decisions) == 20
+    assert len({item["id"] for item in decisions}) == 20
+    assert sum(item["id"].startswith("TABLE-") for item in decisions) == 17
+    assert sum(item["id"].startswith("MEASURE-") for item in decisions) == 2
+    assert sum(item["id"] == "PILOT-001" for item in decisions) == 1
+    assert all(item["status"].startswith("pending-") and item["decision"] is None for item in decisions)
+    decision_queue = documents["fila-decisoes-negocio.json"]
+    review = decision_queue["reviewPreparation"]
+    assert review["status"] == "ready-for-human-review"
+    assert review["automaticRecommendation"] is False and review["selectedOptions"] == 0
+    assert len(review["reviewSequence"]) == 20
+    assert sorted(item["reviewOrder"] for item in decisions) == list(range(1, 21))
+    assert len(decision_queue["optionSets"]) == 7
+    assert all(item["selectedOption"] is None for item in decisions)
+    assert all(len(decision_queue["optionSets"][item["optionSet"]]) >= 3 for item in decisions)
+    review_markdown = (ANALYSIS / "fila-decisoes-negocio.md").read_text(encoding="utf-8")
+    assert "## Ordem sugerida de revisão" in review_markdown
+    assert sum(line.startswith("### ") for line in review_markdown.splitlines()) == 20
+
+    manifest = documents["manifest.json"]
+    assert manifest["containsData"] is False
+    assert manifest["reportCount"] == 4
+    assert manifest["totals"] == {
+        "pages": 21, "visuals": 1085, "tables": 85, "columns": 574,
+        "measures": 254, "relationships": 68, "roles": 0, "filters": 0,
+    }
+    comparison = documents["comparacao-modelos.json"]
+    assert comparison["containsData"] is False
+    assert comparison["shared_table_count"] == 17
+    assert comparison["shared_measure_count"] == 15
+    assert comparison["conflicting_shared_measures"] == 2
+    assert sum(comparison["unmapped_visual_types"].values()) == 460
+
+    semantic = documents["matriz-semantica.json"]
+    assert semantic["containsData"] is False
+    assert semantic["containsRawExpressions"] is False
+    assert semantic["summary"]["pending_decisions"] == 20
+    assert len(semantic["tables"]) == 17
+
+    visuals = documents["matriz-equivalencia-visuais.json"]
+    assert visuals["containsData"] is False
+    assert visuals["summary"]["total_unmapped"] == 460
+    assert visuals["summary"]["pending"] == 460
+    assert visuals["summary"]["approved"] == 0
+    assert len(visuals["items"]) == 460
+
+    acquisition = documents["matriz-suporte-aquisicao.json"]
+    assert len(acquisition["capabilities"]) == 18
+    assert acquisition["humanDecisionDependencies"]["pendingCount"] == 20
+    assert acquisition["realPilotExecutable"] is False
+    assert acquisition["noCloudOrModelCallsExecuted"] is True
+
+    multiuser = documents["matriz-aceite-multiusuario.json"]
+    assert len(multiuser["cases"]) == 14
+    assert multiuser["cloudChangesExecuted"] is False
+    assert multiuser["realIdentityTestsExecuted"] is False
+    assert len(multiuser["environment"]["requiredIdentities"]) == 3
+    assert all(item["realIdentity"] is None for item in multiuser["environment"]["requiredIdentities"])
+
+    backlog = documents["backlog-versao-madura.json"]
+    items = {item["id"]: item for item in backlog["items"]}
+    assert len(items) == 19
+    assert items["B3"]["status"] == "done"
+    assert "01f1fcd050ae1e6ebf4df5a6866fbb33" in " ".join(items["B3"]["acceptance"])
+    assert not any("não publicado" in text for text in items["B3"]["acceptance"])
+    assert items["B1"]["status"] != "done" and items["B2"]["status"] != "done"
+    assert items["A1"]["status"] == "blocked-human-decision"
+
+    readiness = documents["g04-readiness.json"]
+    assert readiness["ready_for_execution"] is False
+    authorization = readiness["authorization"]
+    assert authorization["authorization_text"] is None
+    assert all(value is False for key, value in authorization.items() if key != "authorization_text")
+    assert all(value == 0 for value in readiness["execution_counters"].values())
+    g03 = documents["g03-resumo-sanitizado.json"]
+    assert g03["passed"] is True and g03["human_memory_approval"] == "approved"
+    assert g03["pilot_check_tests_passed"] == 68 and g03["smoke_plan_cases"] == 9
+    assert g03["ready_for_G04"] is False
+
+    assert documents["regressao-pos-ux001.json"]["commands"][0]["tests"] == 111
+    plan = (ANALYSIS / "plano-versao-madura.md").read_text(encoding="utf-8")
+    assert "**Histórico de execução local" in plan and "111 testes" in plan
+    assert "**Estado vigente:**" in plan and "131 testes" in plan
+
+    roadmap = (ANALYSIS / "ROTEIRO-COMPLETO-VERSAO-MADURA.md").read_text(encoding="utf-8")
+    decision_ids = [item["id"] for item in decisions]
+    gates = [f"{track}{number}" for track, last in (("A", 6), ("B", 4), ("C", 6)) for number in range(last + 1)]
+    coverage = [
+        "F0 concluído", "Pacote A1 preparado", "131 testes", "68 testes",
+        "01f1fcd050ae1e6ebf4df5a6866fbb33", "a3fdd0c0353ff3a0", "044b8e7372ba8995",
+        "b55d46aa7cee0d7d", "2039607ee829cc4b", "1.085", "254", "460", "248",
+        "Números & indicadores", "Storytelling técnico", "Mista", "Diretoria/executiva",
+        "Defesa de indicador", "1,5 × IQR", "PPTX", "Teams", "PBIP/TMDL",
+        "PBI-005", "GOV-001", "UX-001", "UX-002", "UX-003", "DEPLOY-005", "AF-05", "AF-06",
+        "smoke-model-access", "cleanup", "pilot-execution", "144 execuções", "108 execuções obrigatórias",
+        "36 repetições", "48 por harness", "duas réplicas", "três identidades", "14 casos",
+        "Power BI + Databricks SQL", "AI/BI + metric views", "React + BFF", "transição híbrida",
+        "Graphify", "Whyloom", "nenhum", "deploy", "rollback", "coexistência", "approved-scope",
+        "200/1.000 linhas", "90 segundos", "180 segundos", "500 kB", "OAuth/OBO",
+        "x-forwarded-access-token", "sourceValue", "targetValue", "baselineId", "sourceFingerprint",
+    ] + decision_ids + gates
+    missing = [token for token in coverage if token not in roadmap]
+    assert not missing, f"Cobertura do roteiro ausente: {missing}"
+    assert len(coverage) >= 92
+    assert roadmap.count("```") % 2 == 0
+    assert "- [x] Atualizar `estado-execucao-local.json`" in roadmap
+    assert "- [ ] Revisar as 20 decisões" not in roadmap
+
+    prohibited_suffixes = {".pbit", ".pbix", ".pbip", ".zip"}
+    assert not [path for path in PACKAGE.rglob("*") if path.is_file() and path.suffix.lower() in prohibited_suffixes]
+    assert not list(PACKAGE.rglob("*.spec.json"))
+    assert not list(PACKAGE.rglob(".sandboxes"))
+    for path in PACKAGE.rglob("*"):
+        if not path.is_file() or path.resolve() == Path(__file__).resolve():
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert "/Users/" not in text, path
+        assert "-----BEGIN" not in text, path
+        assert not re.search(r"dapi[0-9a-f]{16,}", text), path
+        assert not re.search(r'"(?:expression|rows|data|sourceValue|targetValue)"\s*:', text), path
+        assert "repo/" not in text, path
+
+    print(json.dumps({
+        "ok": True,
+        "jsonDocuments": len(documents),
+        "businessDecisionsPending": len(decisions),
+        "decisionOptionSets": len(decision_queue["optionSets"]),
+        "selectedOptions": review["selectedOptions"],
+        "visualsPending": len(visuals["items"]),
+        "acquisitionCapabilities": len(acquisition["capabilities"]),
+        "multiuserCases": len(multiuser["cases"]),
+        "roadmapCoverageAssertions": len(coverage),
+        "applicationTestsPassed": evidence["applicationTestsPassed"],
+        "harnessTestsPassed": evidence["harnessTestsPassed"],
+        "F0": "done",
+        "A1": "prepared-pending-human-decisions",
+        "rawModelsOrDataIncluded": False,
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
