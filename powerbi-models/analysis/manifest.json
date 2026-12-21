@@ -19,150 +19,150 @@
     {
       "table": "Calendário",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Catálogo",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Corretores",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "DateTableTemplate_f40777d5-17e0-44b3-94f9-00448fdd7ee7",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "fato_propostas_vida",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "Filial",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "Forma de Pagamento",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Indicadores",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "LocalDateTable_215dcac6-9301-402f-9f55-378bfb7863f5",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "LocalDateTable_25ed8b92-24c8-43c1-94ed-197131d0b609",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "LocalDateTable_72b6b4de-d8ac-4003-a96e-a820603a9ada",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "Parâmetro",
       "reports": [
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Parâmetro Propostas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Parceria",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Periodicidade",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     },
     {
       "table": "Ponto de Venda",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ]
     },
     {
       "table": "Produto",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit",
-        "ICATU.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit",
+        "RELATORIO-D.pbit"
       ]
     }
   ],
   "reports": [
     {
-      "fileName": "[Vida] Clientes.pbit",
+      "fileName": "RELATORIO-A.pbit",
       "sha256": "8baa9af972232bddbcba75991d4ae914753a4c517a8e48129e28609551b01c16",
-      "specFile": "vida-clientes.spec.json",
+      "specFile": "relatorio-a.spec.json",
       "title": "31509ce1-1cfb-4af3-8d46-a03257c9bbf2",
       "source": {
-        "fileName": "[Vida] Clientes.pbit",
+        "fileName": "RELATORIO-A.pbit",
         "inputKind": "pbit",
         "fileSize": 683013,
         "reportFormat": "pbir",
@@ -233,7 +233,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "fato_propostas_vida"
             }
@@ -260,7 +260,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_produto"
             }
@@ -275,7 +275,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_periodicidade"
             }
@@ -290,7 +290,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_parceria"
             }
@@ -305,7 +305,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_forma_pagamento"
             }
@@ -320,7 +320,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_corretores"
             }
@@ -359,7 +359,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_calendario"
             }
@@ -410,7 +410,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "mapeamento_metrics_views"
             }
@@ -425,7 +425,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_clientes"
             }
@@ -452,7 +452,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_estado"
             }
@@ -467,7 +467,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_idade"
             }
@@ -482,7 +482,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_salario"
             }
@@ -497,7 +497,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_filial"
             }
@@ -512,7 +512,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_ponto_venda"
             }
@@ -573,12 +573,12 @@
       ]
     },
     {
-      "fileName": "[Vida] Cotação.pbit",
+      "fileName": "RELATORIO-B.pbit",
       "sha256": "d9c9b5e581371d5c29098bd96e45b464290034e506186ac69b6f84f61ad3dbd5",
-      "specFile": "vida-cotacao.spec.json",
+      "specFile": "relatorio-b.spec.json",
       "title": "9ab62a37-81df-4df2-b434-8b9a65a26c6b",
       "source": {
-        "fileName": "[Vida] Cotação.pbit",
+        "fileName": "RELATORIO-B.pbit",
         "inputKind": "pbit",
         "fileSize": 918897,
         "reportFormat": "pbir",
@@ -679,7 +679,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_produto"
             }
@@ -694,7 +694,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_periodicidade"
             }
@@ -709,7 +709,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_corretores"
             }
@@ -748,7 +748,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_calendario"
             }
@@ -787,7 +787,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "fato_simulacoes_vida"
             }
@@ -802,7 +802,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "mapeamento_metrics_views"
             }
@@ -817,7 +817,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_etapa_simulacao"
             }
@@ -962,12 +962,12 @@
       ]
     },
     {
-      "fileName": "[Vida] Implantação.pbit",
+      "fileName": "RELATORIO-C.pbit",
       "sha256": "0ef0c76030d06ab3b8e2d67442a55920732e2bfb927f46c7e5dffddd8618a23b",
-      "specFile": "vida-implantacao.spec.json",
+      "specFile": "relatorio-c.spec.json",
       "title": "5724fd38-55c3-4bed-b9e0-30b5f67d969e",
       "source": {
-        "fileName": "[Vida] Implantação.pbit",
+        "fileName": "RELATORIO-C.pbit",
         "inputKind": "pbit",
         "fileSize": 635502,
         "reportFormat": "pbir",
@@ -1044,7 +1044,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "fato_propostas_vida"
             }
@@ -1071,7 +1071,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_produto"
             }
@@ -1086,7 +1086,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_periodicidade"
             }
@@ -1101,7 +1101,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_parceria"
             }
@@ -1116,7 +1116,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_forma_pagamento"
             }
@@ -1131,7 +1131,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_corretores"
             }
@@ -1170,7 +1170,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_calendario"
             }
@@ -1221,7 +1221,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "mapeamento_metrics_views"
             }
@@ -1260,7 +1260,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_filial"
             }
@@ -1275,7 +1275,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_ponto_venda"
             }
@@ -1336,12 +1336,12 @@
       ]
     },
     {
-      "fileName": "ICATU.pbit",
+      "fileName": "RELATORIO-D.pbit",
       "sha256": "2b0a8b2eab779a482e3e0be72a9f43563c2ef4ea11a2187e1725998e1fcdfb1f",
-      "specFile": "icatu.spec.json",
+      "specFile": "relatorio-d.spec.json",
       "title": "1113a551-d277-41c1-a6bb-21045fa69126",
       "source": {
-        "fileName": "ICATU.pbit",
+        "fileName": "RELATORIO-D.pbit",
         "inputKind": "pbit",
         "fileSize": 479509,
         "reportFormat": "pbir",
@@ -1384,7 +1384,7 @@
       },
       "pages": [
         {
-          "name": "Icatu",
+          "name": "relatorio_d",
           "ordinal": 0,
           "visuals": 1,
           "filters": 0
@@ -1550,7 +1550,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_corretores"
             }
@@ -1565,7 +1565,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_calendario"
             }
@@ -1580,7 +1580,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_produto"
             }
@@ -1595,7 +1595,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_parceria"
             }
@@ -1610,7 +1610,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "mapeamento_metrics_views"
             }
@@ -1625,7 +1625,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_periodicidade"
             }
@@ -1640,7 +1640,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "prd_icatu",
+              "catalog": "catalogo_d",
               "schema": "gold",
               "table": "dim_forma_pagamento"
             }
@@ -1667,7 +1667,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_qualidade_volume_propostas"
             }
@@ -1694,7 +1694,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_qualidade_volume_simulacoes"
             }
@@ -1721,7 +1721,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_qualidade_volume_clientes"
             }
@@ -1760,7 +1760,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_violacoes_propostas"
             }
@@ -1775,7 +1775,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_violacoes_clientes"
             }
@@ -1790,7 +1790,7 @@
           "sources": [
             {
               "connector": "Databricks",
-              "catalog": "dsv_icatu",
+              "catalog": "dsv_relatorio_d",
               "schema": "quality",
               "table": "fato_violacoes_simulacoes"
             }

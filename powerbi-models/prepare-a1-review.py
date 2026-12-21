@@ -168,7 +168,7 @@ def main() -> None:
     assert all(item["decision"] is None and item["status"].startswith("pending-") for item in decisions)
 
     pilot = next(item for item in decisions if item["id"] == "PILOT-001")
-    clients = next(item for item in manifest["reports"] if item["fileName"] == "[Vida] Clientes.pbit")
+    clients = next(item for item in manifest["reports"] if item["fileName"] == "RELATORIO-A.pbit")
     pilot_options = []
     for page in sorted(clients["pages"], key=lambda item: item["ordinal"]):
         pilot_options.append({

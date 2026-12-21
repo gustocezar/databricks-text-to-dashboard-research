@@ -44,7 +44,7 @@ Nenhuma célula representa medição de desempenho ou custo. Esses valores perma
 | `[Vida] Clientes` | Power BI como referência; React + BFF para a fatia de texto livre; avaliação nativa somente após A1 | Aprovar página/indicadores, dependências e evidências da baseline `a3fdd0c0353ff3a0` |
 | `[Vida] Implantação` | Manter separado de Clientes até reconciliar fato, medidas e relações | Reusar apenas objetos aprovados; sem herdar o aceite do piloto |
 | `[Vida] Cotação` | Tratar como contexto próprio, com 140 medidas e seis páginas | Resolver calendário, parâmetros, medidas divergentes e 200 visuais não mapeados |
-| `ICATU` | Domínio de qualidade separado; não tratá-lo como extensão automática de Vida | Verificar fontes de qualidade, data de execução, 31 relacionamentos e regras próprias |
+| `Relatório D` | Domínio de qualidade separado; não tratá-lo como extensão automática de Vida | Verificar fontes de qualidade, data de execução, 31 relacionamentos e regras próprias |
 
 ## 5. Linhagem e núcleo semântico
 

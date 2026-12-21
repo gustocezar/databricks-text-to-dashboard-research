@@ -21,7 +21,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 | 3 | TABLE-017 | fato_propostas_vida | high | `pending-domain-owner` |
 | 4 | TABLE-001 | Calendário | high | `pending-domain-owner` |
 | 5 | TABLE-007 | Indicadores | high | `pending-domain-owner` |
-| 6 | PILOT-001 | [Vida] Clientes.pbit | blocking | `pending-product-and-domain-owner` |
+| 6 | PILOT-001 | RELATORIO-A.pbit | blocking | `pending-product-and-domain-owner` |
 | 7 | TABLE-002 | Catálogo | normal | `pending-domain-owner` |
 | 8 | TABLE-003 | Corretores | normal | `pending-domain-owner` |
 | 9 | TABLE-016 | Produto | normal | `pending-domain-owner` |
@@ -149,7 +149,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 - **Quando cabe:** Quando houver medidas reutilizáveis já reconciliadas.
 - **Evidência obrigatória:** Decisões por medida, versões, testes e plano de descontinuação.
 
-### 06. PILOT-001 — [Vida] Clientes.pbit
+### 06. PILOT-001 — RELATORIO-A.pbit
 
 - **Classificação observada:** `preferred-candidate-not-yet-approved`
 - **Decisão necessária:** Escolher uma página e os indicadores essenciais da fatia vertical; confirmar filtros, identidades, interações e exclusões do escopo.

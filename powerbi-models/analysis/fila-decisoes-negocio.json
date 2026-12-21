@@ -15,8 +15,8 @@
       "object_type": "measure",
       "object": "Conversão de Valor de Prêmio de Propostas Assinadas em Não Pagas",
       "reports": [
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "conflict-requires-business-decision",
       "required_decision": "Definir se as variantes permanecem separadas, recebem nomes/versões distintos ou uma será substituída; registrar definição de negócio e valores esperados.",
@@ -41,8 +41,8 @@
       "object_type": "measure",
       "object": "Data de Atualização",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Cotação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-B.pbit"
       ],
       "observed_classification": "conflict-requires-business-decision",
       "required_decision": "Definir se as variantes permanecem separadas, recebem nomes/versões distintos ou uma será substituída; registrar definição de negócio e valores esperados.",
@@ -67,8 +67,8 @@
       "object_type": "table",
       "object": "fato_propostas_vida",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "canonical-candidate-with-relationship-or-measure-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -92,10 +92,10 @@
       "object_type": "table",
       "object": "Calendário",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -119,10 +119,10 @@
       "object_type": "table",
       "object": "Indicadores",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "measure-container-not-a-canonical-dimension",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -144,9 +144,9 @@
       "kind": "select-vertical-slice",
       "priority": "blocking",
       "object_type": "pilot",
-      "object": "[Vida] Clientes.pbit",
+      "object": "RELATORIO-A.pbit",
       "reports": [
-        "[Vida] Clientes.pbit"
+        "RELATORIO-A.pbit"
       ],
       "observed_classification": "preferred-candidate-not-yet-approved",
       "required_decision": "Escolher uma página e os indicadores essenciais da fatia vertical; confirmar filtros, identidades, interações e exclusões do escopo.",
@@ -171,10 +171,10 @@
       "object_type": "table",
       "object": "Catálogo",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -198,10 +198,10 @@
       "object_type": "table",
       "object": "Corretores",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -225,10 +225,10 @@
       "object_type": "table",
       "object": "Produto",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -252,10 +252,10 @@
       "object_type": "table",
       "object": "Periodicidade",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -279,9 +279,9 @@
       "object_type": "table",
       "object": "Forma de Pagamento",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -305,9 +305,9 @@
       "object_type": "table",
       "object": "Parceria",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -331,8 +331,8 @@
       "object_type": "table",
       "object": "Filial",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "canonical-candidate-with-relationship-or-measure-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -356,8 +356,8 @@
       "object_type": "table",
       "object": "Ponto de Venda",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "canonical-candidate-with-relationship-or-measure-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -381,9 +381,9 @@
       "object_type": "table",
       "object": "Parâmetro",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -407,8 +407,8 @@
       "object_type": "table",
       "object": "Parâmetro Propostas",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit"
       ],
       "observed_classification": "core-plus-extension-candidate-requires-review",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -432,9 +432,9 @@
       "object_type": "table",
       "object": "DateTableTemplate_f40777d5-17e0-44b3-94f9-00448fdd7ee7",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "technical-hidden",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -458,9 +458,9 @@
       "object_type": "table",
       "object": "LocalDateTable_215dcac6-9301-402f-9f55-378bfb7863f5",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "technical-hidden",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -484,9 +484,9 @@
       "object_type": "table",
       "object": "LocalDateTable_25ed8b92-24c8-43c1-94ed-197131d0b609",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "technical-hidden",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",
@@ -510,9 +510,9 @@
       "object_type": "table",
       "object": "LocalDateTable_72b6b4de-d8ac-4003-a96e-a820603a9ada",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "observed_classification": "technical-hidden",
       "required_decision": "Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.",

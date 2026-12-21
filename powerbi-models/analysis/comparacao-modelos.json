@@ -48,23 +48,23 @@
     {
       "table": "Calendário",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 11,
-        "[Vida] Cotação.pbit": 11,
-        "[Vida] Implantação.pbit": 11,
-        "ICATU.pbit": 11
+        "RELATORIO-A.pbit": 11,
+        "RELATORIO-B.pbit": 11,
+        "RELATORIO-C.pbit": 11,
+        "RELATORIO-D.pbit": 11
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 4,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 4,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": false,
@@ -74,23 +74,23 @@
     {
       "table": "Catálogo",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 9,
-        "[Vida] Cotação.pbit": 9,
-        "[Vida] Implantação.pbit": 9,
-        "ICATU.pbit": 9
+        "RELATORIO-A.pbit": 9,
+        "RELATORIO-B.pbit": 9,
+        "RELATORIO-C.pbit": 9,
+        "RELATORIO-D.pbit": 9
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -100,23 +100,23 @@
     {
       "table": "Corretores",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 14,
-        "[Vida] Cotação.pbit": 15,
-        "[Vida] Implantação.pbit": 14,
-        "ICATU.pbit": 14
+        "RELATORIO-A.pbit": 14,
+        "RELATORIO-B.pbit": 15,
+        "RELATORIO-C.pbit": 14,
+        "RELATORIO-D.pbit": 14
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -126,20 +126,20 @@
     {
       "table": "DateTableTemplate_f40777d5-17e0-44b3-94f9-00448fdd7ee7",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 7,
-        "[Vida] Cotação.pbit": 7,
-        "[Vida] Implantação.pbit": 7
+        "RELATORIO-A.pbit": 7,
+        "RELATORIO-B.pbit": 7,
+        "RELATORIO-C.pbit": 7
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -149,17 +149,17 @@
     {
       "table": "Filial",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 4,
-        "[Vida] Implantação.pbit": 4
+        "RELATORIO-A.pbit": 4,
+        "RELATORIO-C.pbit": 4
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -169,20 +169,20 @@
     {
       "table": "Forma de Pagamento",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 7,
-        "[Vida] Implantação.pbit": 7,
-        "ICATU.pbit": 6
+        "RELATORIO-A.pbit": 7,
+        "RELATORIO-C.pbit": 7,
+        "RELATORIO-D.pbit": 6
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -192,23 +192,23 @@
     {
       "table": "Indicadores",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 1
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 1
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 20,
-        "[Vida] Cotação.pbit": 140,
-        "[Vida] Implantação.pbit": 63,
-        "ICATU.pbit": 16
+        "RELATORIO-A.pbit": 20,
+        "RELATORIO-B.pbit": 140,
+        "RELATORIO-C.pbit": 63,
+        "RELATORIO-D.pbit": 16
       },
       "columns_identical": false,
       "measures_identical": false,
@@ -218,20 +218,20 @@
     {
       "table": "LocalDateTable_215dcac6-9301-402f-9f55-378bfb7863f5",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 7,
-        "[Vida] Cotação.pbit": 7,
-        "[Vida] Implantação.pbit": 7
+        "RELATORIO-A.pbit": 7,
+        "RELATORIO-B.pbit": 7,
+        "RELATORIO-C.pbit": 7
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -241,20 +241,20 @@
     {
       "table": "LocalDateTable_25ed8b92-24c8-43c1-94ed-197131d0b609",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 7,
-        "[Vida] Cotação.pbit": 7,
-        "[Vida] Implantação.pbit": 7
+        "RELATORIO-A.pbit": 7,
+        "RELATORIO-B.pbit": 7,
+        "RELATORIO-C.pbit": 7
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -264,20 +264,20 @@
     {
       "table": "LocalDateTable_72b6b4de-d8ac-4003-a96e-a820603a9ada",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 7,
-        "[Vida] Cotação.pbit": 7,
-        "[Vida] Implantação.pbit": 7
+        "RELATORIO-A.pbit": 7,
+        "RELATORIO-B.pbit": 7,
+        "RELATORIO-C.pbit": 7
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -287,20 +287,20 @@
     {
       "table": "Parceria",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 4,
-        "[Vida] Implantação.pbit": 4,
-        "ICATU.pbit": 3
+        "RELATORIO-A.pbit": 4,
+        "RELATORIO-C.pbit": 4,
+        "RELATORIO-D.pbit": 3
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -310,20 +310,20 @@
     {
       "table": "Parâmetro",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Cotação.pbit": 3,
-        "[Vida] Implantação.pbit": 3,
-        "ICATU.pbit": 3
+        "RELATORIO-B.pbit": 3,
+        "RELATORIO-C.pbit": 3,
+        "RELATORIO-D.pbit": 3
       },
       "measure_counts": {
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -333,17 +333,17 @@
     {
       "table": "Parâmetro Propostas",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 3,
-        "ICATU.pbit": 3
+        "RELATORIO-A.pbit": 3,
+        "RELATORIO-D.pbit": 3
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -353,23 +353,23 @@
     {
       "table": "Periodicidade",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 4,
-        "[Vida] Cotação.pbit": 4,
-        "[Vida] Implantação.pbit": 4,
-        "ICATU.pbit": 3
+        "RELATORIO-A.pbit": 4,
+        "RELATORIO-B.pbit": 4,
+        "RELATORIO-C.pbit": 4,
+        "RELATORIO-D.pbit": 3
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -379,17 +379,17 @@
     {
       "table": "Ponto de Venda",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 4,
-        "[Vida] Implantação.pbit": 4
+        "RELATORIO-A.pbit": 4,
+        "RELATORIO-C.pbit": 4
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -399,23 +399,23 @@
     {
       "table": "Produto",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Clientes.pbit",
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-A.pbit",
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": true,
       "column_counts": {
-        "[Vida] Clientes.pbit": 8,
-        "[Vida] Cotação.pbit": 8,
-        "[Vida] Implantação.pbit": 8,
-        "ICATU.pbit": 7
+        "RELATORIO-A.pbit": 8,
+        "RELATORIO-B.pbit": 8,
+        "RELATORIO-C.pbit": 8,
+        "RELATORIO-D.pbit": 7
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Cotação.pbit": 0,
-        "[Vida] Implantação.pbit": 0,
-        "ICATU.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-B.pbit": 0,
+        "RELATORIO-C.pbit": 0,
+        "RELATORIO-D.pbit": 0
       },
       "columns_identical": false,
       "measures_identical": true,
@@ -425,17 +425,17 @@
     {
       "table": "fato_propostas_vida",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "common_to_all": false,
       "column_counts": {
-        "[Vida] Clientes.pbit": 36,
-        "[Vida] Implantação.pbit": 36
+        "RELATORIO-A.pbit": 36,
+        "RELATORIO-C.pbit": 36
       },
       "measure_counts": {
-        "[Vida] Clientes.pbit": 0,
-        "[Vida] Implantação.pbit": 0
+        "RELATORIO-A.pbit": 0,
+        "RELATORIO-C.pbit": 0
       },
       "columns_identical": true,
       "measures_identical": true,
@@ -447,19 +447,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Aceitas em Pagas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "b114d74271ddfa74"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "b114d74271ddfa74"
         }
@@ -468,19 +468,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Assinadas em Aceitas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "ea6d34f2a48385df"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Calendário",
           "expression_sha256": "ea6d34f2a48385df"
         }
@@ -489,19 +489,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Assinadas em Em Análise",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "ee1966fb0576d5fe"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "ee1966fb0576d5fe"
         }
@@ -510,19 +510,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Assinadas em Não Pagas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "e0543d9d16888900"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "e0543d9d16888900"
         }
@@ -531,19 +531,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Assinadas em Pagas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "4b1b16eb128748f9"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "4b1b16eb128748f9"
         }
@@ -552,19 +552,19 @@
     {
       "measure": "Conversão de Clientes com Propostas Assinadas em Recusadas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "7c8e9448defc526d"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Calendário",
           "expression_sha256": "7c8e9448defc526d"
         }
@@ -573,19 +573,19 @@
     {
       "measure": "Conversão de Valor de Prêmio de Propostas Assinadas em Não Pagas",
       "reports": [
-        "[Vida] Cotação.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-B.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 2,
       "identical": false,
       "occurrences": [
         {
-          "report": "[Vida] Cotação.pbit",
+          "report": "RELATORIO-B.pbit",
           "table": "Indicadores",
           "expression_sha256": "b7d659c56076d410"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "f90a42a2d2b7eb12"
         }
@@ -594,19 +594,19 @@
     {
       "measure": "Data de Atualização",
       "reports": [
-        "ICATU.pbit",
-        "[Vida] Cotação.pbit"
+        "RELATORIO-D.pbit",
+        "RELATORIO-B.pbit"
       ],
       "variant_count": 2,
       "identical": false,
       "occurrences": [
         {
-          "report": "[Vida] Cotação.pbit",
+          "report": "RELATORIO-B.pbit",
           "table": "Indicadores",
           "expression_sha256": "6cccbd084b9d5559"
         },
         {
-          "report": "ICATU.pbit",
+          "report": "RELATORIO-D.pbit",
           "table": "Medidas_Proposta",
           "expression_sha256": "7dab27671d110b17"
         }
@@ -615,19 +615,19 @@
     {
       "measure": "Data de Atualização Implantação",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "9c0234fc56b434a3"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "9c0234fc56b434a3"
         }
@@ -636,19 +636,19 @@
     {
       "measure": "Diferença Entre Clientes com Propostas Assinadas e Pagas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "e1eb72f6a3011d2b"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "e1eb72f6a3011d2b"
         }
@@ -657,19 +657,19 @@
     {
       "measure": "Quantidade de Clientes por Propostas Aceitas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "6206e9f9fcf06a06"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "6206e9f9fcf06a06"
         }
@@ -678,19 +678,19 @@
     {
       "measure": "Quantidade de Clientes por Propostas Assinadas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "31df1f792b148db0"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "31df1f792b148db0"
         }
@@ -699,19 +699,19 @@
     {
       "measure": "Quantidade de Clientes por Propostas Em Análise",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "69af1ccdf6a96491"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "69af1ccdf6a96491"
         }
@@ -720,19 +720,19 @@
     {
       "measure": "Quantidade de Clientes por Propostas Pagas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "d20f1d6278092c84"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "d20f1d6278092c84"
         }
@@ -741,19 +741,19 @@
     {
       "measure": "Quantidade de Clientes por Propostas Recusadas",
       "reports": [
-        "[Vida] Clientes.pbit",
-        "[Vida] Implantação.pbit"
+        "RELATORIO-A.pbit",
+        "RELATORIO-C.pbit"
       ],
       "variant_count": 1,
       "identical": true,
       "occurrences": [
         {
-          "report": "[Vida] Clientes.pbit",
+          "report": "RELATORIO-A.pbit",
           "table": "Indicadores",
           "expression_sha256": "9e18940a65e90a60"
         },
         {
-          "report": "[Vida] Implantação.pbit",
+          "report": "RELATORIO-C.pbit",
           "table": "Indicadores",
           "expression_sha256": "9e18940a65e90a60"
         }
@@ -761,7 +761,7 @@
     }
   ],
   "reports": {
-    "[Vida] Clientes.pbit": {
+    "RELATORIO-A.pbit": {
       "baseline_id": "a3fdd0c0353ff3a0",
       "summary": {
         "pages": 3,
@@ -820,14 +820,14 @@
           "rationale": "14 caminho(s) Databricks completo(s) foram recuperados do Power BI. Isso cria um mapa candidato, mas ainda não prova existência, permissões ou atualidade no Unity Catalog.",
           "action": "Validar catalogo.schema.tabela e privilégios com a identidade de teste, revisar owners e certificação e, se aplicável, configurar a integração oficial de metadados Power BI para exibir os relatórios como downstream das tabelas. O conector oficial de metadados não substitui OAuth/OBO nas consultas.",
           "evidence": [
-            "fato_propostas_vida → prd_icatu.gold.fato_propostas_vida",
-            "Produto → prd_icatu.gold.dim_produto",
-            "Periodicidade → prd_icatu.gold.dim_periodicidade",
-            "Parceria → prd_icatu.gold.dim_parceria",
-            "Forma de Pagamento → prd_icatu.gold.dim_forma_pagamento",
-            "Corretores → prd_icatu.gold.dim_corretores",
-            "Calendário → prd_icatu.gold.dim_calendario",
-            "Catálogo → prd_icatu.gold.mapeamento_metrics_views"
+            "fato_propostas_vida → catalogo_d.gold.fato_propostas_vida",
+            "Produto → catalogo_d.gold.dim_produto",
+            "Periodicidade → catalogo_d.gold.dim_periodicidade",
+            "Parceria → catalogo_d.gold.dim_parceria",
+            "Forma de Pagamento → catalogo_d.gold.dim_forma_pagamento",
+            "Corretores → catalogo_d.gold.dim_corretores",
+            "Calendário → catalogo_d.gold.dim_calendario",
+            "Catálogo → catalogo_d.gold.mapeamento_metrics_views"
           ],
           "reference": {
             "label": "Linhagem entre Power BI e Databricks",
@@ -844,10 +844,10 @@
           "evidence": [
             "0 partições DirectQuery",
             "160 visuais no relatório",
-            "prd_icatu.gold.fato_propostas_vida",
-            "prd_icatu.gold.dim_produto",
-            "prd_icatu.gold.dim_periodicidade",
-            "prd_icatu.gold.dim_parceria"
+            "catalogo_d.gold.fato_propostas_vida",
+            "catalogo_d.gold.dim_produto",
+            "catalogo_d.gold.dim_periodicidade",
+            "catalogo_d.gold.dim_parceria"
           ],
           "reference": {
             "label": "Otimizações no Databricks",
@@ -925,176 +925,176 @@
       ],
       "databricks_lineage": [
         {
-          "id": "fato_propostas_vida:prd_icatu.gold.fato_propostas_vida:0",
+          "id": "fato_propostas_vida:catalogo_d.gold.fato_propostas_vida:0",
           "powerBITable": "fato_propostas_vida",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "fato_propostas_vida",
-          "fullyQualifiedName": "prd_icatu.gold.fato_propostas_vida",
+          "fullyQualifiedName": "catalogo_d.gold.fato_propostas_vida",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Produto:prd_icatu.gold.dim_produto:0",
+          "id": "Produto:catalogo_d.gold.dim_produto:0",
           "powerBITable": "Produto",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_produto",
-          "fullyQualifiedName": "prd_icatu.gold.dim_produto",
+          "fullyQualifiedName": "catalogo_d.gold.dim_produto",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Periodicidade:prd_icatu.gold.dim_periodicidade:0",
+          "id": "Periodicidade:catalogo_d.gold.dim_periodicidade:0",
           "powerBITable": "Periodicidade",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_periodicidade",
-          "fullyQualifiedName": "prd_icatu.gold.dim_periodicidade",
+          "fullyQualifiedName": "catalogo_d.gold.dim_periodicidade",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Parceria:prd_icatu.gold.dim_parceria:0",
+          "id": "Parceria:catalogo_d.gold.dim_parceria:0",
           "powerBITable": "Parceria",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_parceria",
-          "fullyQualifiedName": "prd_icatu.gold.dim_parceria",
+          "fullyQualifiedName": "catalogo_d.gold.dim_parceria",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Forma de Pagamento:prd_icatu.gold.dim_forma_pagamento:0",
+          "id": "Forma de Pagamento:catalogo_d.gold.dim_forma_pagamento:0",
           "powerBITable": "Forma de Pagamento",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_forma_pagamento",
-          "fullyQualifiedName": "prd_icatu.gold.dim_forma_pagamento",
+          "fullyQualifiedName": "catalogo_d.gold.dim_forma_pagamento",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Corretores:prd_icatu.gold.dim_corretores:0",
+          "id": "Corretores:catalogo_d.gold.dim_corretores:0",
           "powerBITable": "Corretores",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_corretores",
-          "fullyQualifiedName": "prd_icatu.gold.dim_corretores",
+          "fullyQualifiedName": "catalogo_d.gold.dim_corretores",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Calendário:prd_icatu.gold.dim_calendario:0",
+          "id": "Calendário:catalogo_d.gold.dim_calendario:0",
           "powerBITable": "Calendário",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_calendario",
-          "fullyQualifiedName": "prd_icatu.gold.dim_calendario",
+          "fullyQualifiedName": "catalogo_d.gold.dim_calendario",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Catálogo:prd_icatu.gold.mapeamento_metrics_views:0",
+          "id": "Catálogo:catalogo_d.gold.mapeamento_metrics_views:0",
           "powerBITable": "Catálogo",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "mapeamento_metrics_views",
-          "fullyQualifiedName": "prd_icatu.gold.mapeamento_metrics_views",
+          "fullyQualifiedName": "catalogo_d.gold.mapeamento_metrics_views",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Clientes:prd_icatu.gold.dim_clientes:0",
+          "id": "Clientes:catalogo_d.gold.dim_clientes:0",
           "powerBITable": "Clientes",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_clientes",
-          "fullyQualifiedName": "prd_icatu.gold.dim_clientes",
+          "fullyQualifiedName": "catalogo_d.gold.dim_clientes",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Região:prd_icatu.gold.dim_estado:0",
+          "id": "Região:catalogo_d.gold.dim_estado:0",
           "powerBITable": "Região",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_estado",
-          "fullyQualifiedName": "prd_icatu.gold.dim_estado",
+          "fullyQualifiedName": "catalogo_d.gold.dim_estado",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Faixa Etária:prd_icatu.gold.dim_idade:0",
+          "id": "Faixa Etária:catalogo_d.gold.dim_idade:0",
           "powerBITable": "Faixa Etária",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_idade",
-          "fullyQualifiedName": "prd_icatu.gold.dim_idade",
+          "fullyQualifiedName": "catalogo_d.gold.dim_idade",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Faixa Salarial:prd_icatu.gold.dim_salario:0",
+          "id": "Faixa Salarial:catalogo_d.gold.dim_salario:0",
           "powerBITable": "Faixa Salarial",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_salario",
-          "fullyQualifiedName": "prd_icatu.gold.dim_salario",
+          "fullyQualifiedName": "catalogo_d.gold.dim_salario",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Filial:prd_icatu.gold.dim_filial:0",
+          "id": "Filial:catalogo_d.gold.dim_filial:0",
           "powerBITable": "Filial",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_filial",
-          "fullyQualifiedName": "prd_icatu.gold.dim_filial",
+          "fullyQualifiedName": "catalogo_d.gold.dim_filial",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Ponto de Venda:prd_icatu.gold.dim_ponto_venda:0",
+          "id": "Ponto de Venda:catalogo_d.gold.dim_ponto_venda:0",
           "powerBITable": "Ponto de Venda",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_ponto_venda",
-          "fullyQualifiedName": "prd_icatu.gold.dim_ponto_venda",
+          "fullyQualifiedName": "catalogo_d.gold.dim_ponto_venda",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         }
       ]
     },
-    "[Vida] Cotação.pbit": {
+    "RELATORIO-B.pbit": {
       "baseline_id": "044b8e7372ba8995",
       "summary": {
         "pages": 6,
@@ -1154,13 +1154,13 @@
           "rationale": "7 caminho(s) Databricks completo(s) foram recuperados do Power BI. Isso cria um mapa candidato, mas ainda não prova existência, permissões ou atualidade no Unity Catalog.",
           "action": "Validar catalogo.schema.tabela e privilégios com a identidade de teste, revisar owners e certificação e, se aplicável, configurar a integração oficial de metadados Power BI para exibir os relatórios como downstream das tabelas. O conector oficial de metadados não substitui OAuth/OBO nas consultas.",
           "evidence": [
-            "Produto → prd_icatu.gold.dim_produto",
-            "Periodicidade → prd_icatu.gold.dim_periodicidade",
-            "Corretores → prd_icatu.gold.dim_corretores",
-            "Calendário → prd_icatu.gold.dim_calendario",
-            "fato_simulacoes_vida → prd_icatu.gold.fato_simulacoes_vida",
-            "Catálogo → prd_icatu.gold.mapeamento_metrics_views",
-            "Etapas de Simulação → prd_icatu.gold.dim_etapa_simulacao"
+            "Produto → catalogo_d.gold.dim_produto",
+            "Periodicidade → catalogo_d.gold.dim_periodicidade",
+            "Corretores → catalogo_d.gold.dim_corretores",
+            "Calendário → catalogo_d.gold.dim_calendario",
+            "fato_simulacoes_vida → catalogo_d.gold.fato_simulacoes_vida",
+            "Catálogo → catalogo_d.gold.mapeamento_metrics_views",
+            "Etapas de Simulação → catalogo_d.gold.dim_etapa_simulacao"
           ],
           "reference": {
             "label": "Linhagem entre Power BI e Databricks",
@@ -1177,10 +1177,10 @@
           "evidence": [
             "0 partições DirectQuery",
             "448 visuais no relatório",
-            "prd_icatu.gold.dim_produto",
-            "prd_icatu.gold.dim_periodicidade",
-            "prd_icatu.gold.dim_corretores",
-            "prd_icatu.gold.dim_calendario"
+            "catalogo_d.gold.dim_produto",
+            "catalogo_d.gold.dim_periodicidade",
+            "catalogo_d.gold.dim_corretores",
+            "catalogo_d.gold.dim_calendario"
           ],
           "reference": {
             "label": "Otimizações no Databricks",
@@ -1258,92 +1258,92 @@
       ],
       "databricks_lineage": [
         {
-          "id": "Produto:prd_icatu.gold.dim_produto:0",
+          "id": "Produto:catalogo_d.gold.dim_produto:0",
           "powerBITable": "Produto",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_produto",
-          "fullyQualifiedName": "prd_icatu.gold.dim_produto",
+          "fullyQualifiedName": "catalogo_d.gold.dim_produto",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Periodicidade:prd_icatu.gold.dim_periodicidade:0",
+          "id": "Periodicidade:catalogo_d.gold.dim_periodicidade:0",
           "powerBITable": "Periodicidade",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_periodicidade",
-          "fullyQualifiedName": "prd_icatu.gold.dim_periodicidade",
+          "fullyQualifiedName": "catalogo_d.gold.dim_periodicidade",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Corretores:prd_icatu.gold.dim_corretores:0",
+          "id": "Corretores:catalogo_d.gold.dim_corretores:0",
           "powerBITable": "Corretores",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_corretores",
-          "fullyQualifiedName": "prd_icatu.gold.dim_corretores",
+          "fullyQualifiedName": "catalogo_d.gold.dim_corretores",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Calendário:prd_icatu.gold.dim_calendario:0",
+          "id": "Calendário:catalogo_d.gold.dim_calendario:0",
           "powerBITable": "Calendário",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_calendario",
-          "fullyQualifiedName": "prd_icatu.gold.dim_calendario",
+          "fullyQualifiedName": "catalogo_d.gold.dim_calendario",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_simulacoes_vida:prd_icatu.gold.fato_simulacoes_vida:0",
+          "id": "fato_simulacoes_vida:catalogo_d.gold.fato_simulacoes_vida:0",
           "powerBITable": "fato_simulacoes_vida",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "fato_simulacoes_vida",
-          "fullyQualifiedName": "prd_icatu.gold.fato_simulacoes_vida",
+          "fullyQualifiedName": "catalogo_d.gold.fato_simulacoes_vida",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Catálogo:prd_icatu.gold.mapeamento_metrics_views:0",
+          "id": "Catálogo:catalogo_d.gold.mapeamento_metrics_views:0",
           "powerBITable": "Catálogo",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "mapeamento_metrics_views",
-          "fullyQualifiedName": "prd_icatu.gold.mapeamento_metrics_views",
+          "fullyQualifiedName": "catalogo_d.gold.mapeamento_metrics_views",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Etapas de Simulação:prd_icatu.gold.dim_etapa_simulacao:0",
+          "id": "Etapas de Simulação:catalogo_d.gold.dim_etapa_simulacao:0",
           "powerBITable": "Etapas de Simulação",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_etapa_simulacao",
-          "fullyQualifiedName": "prd_icatu.gold.dim_etapa_simulacao",
+          "fullyQualifiedName": "catalogo_d.gold.dim_etapa_simulacao",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         }
       ]
     },
-    "[Vida] Implantação.pbit": {
+    "RELATORIO-C.pbit": {
       "baseline_id": "b55d46aa7cee0d7d",
       "summary": {
         "pages": 4,
@@ -1401,14 +1401,14 @@
           "rationale": "10 caminho(s) Databricks completo(s) foram recuperados do Power BI. Isso cria um mapa candidato, mas ainda não prova existência, permissões ou atualidade no Unity Catalog.",
           "action": "Validar catalogo.schema.tabela e privilégios com a identidade de teste, revisar owners e certificação e, se aplicável, configurar a integração oficial de metadados Power BI para exibir os relatórios como downstream das tabelas. O conector oficial de metadados não substitui OAuth/OBO nas consultas.",
           "evidence": [
-            "fato_propostas_vida → prd_icatu.gold.fato_propostas_vida",
-            "Produto → prd_icatu.gold.dim_produto",
-            "Periodicidade → prd_icatu.gold.dim_periodicidade",
-            "Parceria → prd_icatu.gold.dim_parceria",
-            "Forma de Pagamento → prd_icatu.gold.dim_forma_pagamento",
-            "Corretores → prd_icatu.gold.dim_corretores",
-            "Calendário → prd_icatu.gold.dim_calendario",
-            "Catálogo → prd_icatu.gold.mapeamento_metrics_views"
+            "fato_propostas_vida → catalogo_d.gold.fato_propostas_vida",
+            "Produto → catalogo_d.gold.dim_produto",
+            "Periodicidade → catalogo_d.gold.dim_periodicidade",
+            "Parceria → catalogo_d.gold.dim_parceria",
+            "Forma de Pagamento → catalogo_d.gold.dim_forma_pagamento",
+            "Corretores → catalogo_d.gold.dim_corretores",
+            "Calendário → catalogo_d.gold.dim_calendario",
+            "Catálogo → catalogo_d.gold.mapeamento_metrics_views"
           ],
           "reference": {
             "label": "Linhagem entre Power BI e Databricks",
@@ -1425,10 +1425,10 @@
           "evidence": [
             "0 partições DirectQuery",
             "287 visuais no relatório",
-            "prd_icatu.gold.fato_propostas_vida",
-            "prd_icatu.gold.dim_produto",
-            "prd_icatu.gold.dim_periodicidade",
-            "prd_icatu.gold.dim_parceria"
+            "catalogo_d.gold.fato_propostas_vida",
+            "catalogo_d.gold.dim_produto",
+            "catalogo_d.gold.dim_periodicidade",
+            "catalogo_d.gold.dim_parceria"
           ],
           "reference": {
             "label": "Otimizações no Databricks",
@@ -1506,128 +1506,128 @@
       ],
       "databricks_lineage": [
         {
-          "id": "fato_propostas_vida:prd_icatu.gold.fato_propostas_vida:0",
+          "id": "fato_propostas_vida:catalogo_d.gold.fato_propostas_vida:0",
           "powerBITable": "fato_propostas_vida",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "fato_propostas_vida",
-          "fullyQualifiedName": "prd_icatu.gold.fato_propostas_vida",
+          "fullyQualifiedName": "catalogo_d.gold.fato_propostas_vida",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Produto:prd_icatu.gold.dim_produto:0",
+          "id": "Produto:catalogo_d.gold.dim_produto:0",
           "powerBITable": "Produto",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_produto",
-          "fullyQualifiedName": "prd_icatu.gold.dim_produto",
+          "fullyQualifiedName": "catalogo_d.gold.dim_produto",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Periodicidade:prd_icatu.gold.dim_periodicidade:0",
+          "id": "Periodicidade:catalogo_d.gold.dim_periodicidade:0",
           "powerBITable": "Periodicidade",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_periodicidade",
-          "fullyQualifiedName": "prd_icatu.gold.dim_periodicidade",
+          "fullyQualifiedName": "catalogo_d.gold.dim_periodicidade",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Parceria:prd_icatu.gold.dim_parceria:0",
+          "id": "Parceria:catalogo_d.gold.dim_parceria:0",
           "powerBITable": "Parceria",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_parceria",
-          "fullyQualifiedName": "prd_icatu.gold.dim_parceria",
+          "fullyQualifiedName": "catalogo_d.gold.dim_parceria",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Forma de Pagamento:prd_icatu.gold.dim_forma_pagamento:0",
+          "id": "Forma de Pagamento:catalogo_d.gold.dim_forma_pagamento:0",
           "powerBITable": "Forma de Pagamento",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_forma_pagamento",
-          "fullyQualifiedName": "prd_icatu.gold.dim_forma_pagamento",
+          "fullyQualifiedName": "catalogo_d.gold.dim_forma_pagamento",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Corretores:prd_icatu.gold.dim_corretores:0",
+          "id": "Corretores:catalogo_d.gold.dim_corretores:0",
           "powerBITable": "Corretores",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_corretores",
-          "fullyQualifiedName": "prd_icatu.gold.dim_corretores",
+          "fullyQualifiedName": "catalogo_d.gold.dim_corretores",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Calendário:prd_icatu.gold.dim_calendario:0",
+          "id": "Calendário:catalogo_d.gold.dim_calendario:0",
           "powerBITable": "Calendário",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_calendario",
-          "fullyQualifiedName": "prd_icatu.gold.dim_calendario",
+          "fullyQualifiedName": "catalogo_d.gold.dim_calendario",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Catálogo:prd_icatu.gold.mapeamento_metrics_views:0",
+          "id": "Catálogo:catalogo_d.gold.mapeamento_metrics_views:0",
           "powerBITable": "Catálogo",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "mapeamento_metrics_views",
-          "fullyQualifiedName": "prd_icatu.gold.mapeamento_metrics_views",
+          "fullyQualifiedName": "catalogo_d.gold.mapeamento_metrics_views",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Filial:prd_icatu.gold.dim_filial:0",
+          "id": "Filial:catalogo_d.gold.dim_filial:0",
           "powerBITable": "Filial",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_filial",
-          "fullyQualifiedName": "prd_icatu.gold.dim_filial",
+          "fullyQualifiedName": "catalogo_d.gold.dim_filial",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Ponto de Venda:prd_icatu.gold.dim_ponto_venda:0",
+          "id": "Ponto de Venda:catalogo_d.gold.dim_ponto_venda:0",
           "powerBITable": "Ponto de Venda",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_ponto_venda",
-          "fullyQualifiedName": "prd_icatu.gold.dim_ponto_venda",
+          "fullyQualifiedName": "catalogo_d.gold.dim_ponto_venda",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         }
       ]
     },
-    "ICATU.pbit": {
+    "RELATORIO-D.pbit": {
       "baseline_id": "2039607ee829cc4b",
       "summary": {
         "pages": 8,
@@ -1685,14 +1685,14 @@
           "rationale": "13 caminho(s) Databricks completo(s) foram recuperados do Power BI. Isso cria um mapa candidato, mas ainda não prova existência, permissões ou atualidade no Unity Catalog.",
           "action": "Validar catalogo.schema.tabela e privilégios com a identidade de teste, revisar owners e certificação e, se aplicável, configurar a integração oficial de metadados Power BI para exibir os relatórios como downstream das tabelas. O conector oficial de metadados não substitui OAuth/OBO nas consultas.",
           "evidence": [
-            "Corretores → prd_icatu.gold.dim_corretores",
-            "Calendário → prd_icatu.gold.dim_calendario",
-            "Produto → prd_icatu.gold.dim_produto",
-            "Parceria → prd_icatu.gold.dim_parceria",
-            "Catálogo → prd_icatu.gold.mapeamento_metrics_views",
-            "Periodicidade → prd_icatu.gold.dim_periodicidade",
-            "Forma de Pagamento → prd_icatu.gold.dim_forma_pagamento",
-            "fato_qualidade_volume_propostas → dsv_icatu.quality.fato_qualidade_volume_propostas"
+            "Corretores → catalogo_d.gold.dim_corretores",
+            "Calendário → catalogo_d.gold.dim_calendario",
+            "Produto → catalogo_d.gold.dim_produto",
+            "Parceria → catalogo_d.gold.dim_parceria",
+            "Catálogo → catalogo_d.gold.mapeamento_metrics_views",
+            "Periodicidade → catalogo_d.gold.dim_periodicidade",
+            "Forma de Pagamento → catalogo_d.gold.dim_forma_pagamento",
+            "fato_qualidade_volume_propostas → dsv_relatorio_d.quality.fato_qualidade_volume_propostas"
           ],
           "reference": {
             "label": "Linhagem entre Power BI e Databricks",
@@ -1709,10 +1709,10 @@
           "evidence": [
             "0 partições DirectQuery",
             "190 visuais no relatório",
-            "prd_icatu.gold.dim_corretores",
-            "prd_icatu.gold.dim_calendario",
-            "prd_icatu.gold.dim_produto",
-            "prd_icatu.gold.dim_parceria"
+            "catalogo_d.gold.dim_corretores",
+            "catalogo_d.gold.dim_calendario",
+            "catalogo_d.gold.dim_produto",
+            "catalogo_d.gold.dim_parceria"
           ],
           "reference": {
             "label": "Otimizações no Databricks",
@@ -1816,121 +1816,121 @@
           "verificationDetail": "Conector Databricks identificado, mas o caminho catalogo.schema.tabela está incompleto; Unity Catalog não consultado."
         },
         {
-          "id": "Corretores:prd_icatu.gold.dim_corretores:0",
+          "id": "Corretores:catalogo_d.gold.dim_corretores:0",
           "powerBITable": "Corretores",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_corretores",
-          "fullyQualifiedName": "prd_icatu.gold.dim_corretores",
+          "fullyQualifiedName": "catalogo_d.gold.dim_corretores",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Calendário:prd_icatu.gold.dim_calendario:0",
+          "id": "Calendário:catalogo_d.gold.dim_calendario:0",
           "powerBITable": "Calendário",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_calendario",
-          "fullyQualifiedName": "prd_icatu.gold.dim_calendario",
+          "fullyQualifiedName": "catalogo_d.gold.dim_calendario",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Produto:prd_icatu.gold.dim_produto:0",
+          "id": "Produto:catalogo_d.gold.dim_produto:0",
           "powerBITable": "Produto",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_produto",
-          "fullyQualifiedName": "prd_icatu.gold.dim_produto",
+          "fullyQualifiedName": "catalogo_d.gold.dim_produto",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Parceria:prd_icatu.gold.dim_parceria:0",
+          "id": "Parceria:catalogo_d.gold.dim_parceria:0",
           "powerBITable": "Parceria",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_parceria",
-          "fullyQualifiedName": "prd_icatu.gold.dim_parceria",
+          "fullyQualifiedName": "catalogo_d.gold.dim_parceria",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Catálogo:prd_icatu.gold.mapeamento_metrics_views:0",
+          "id": "Catálogo:catalogo_d.gold.mapeamento_metrics_views:0",
           "powerBITable": "Catálogo",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "mapeamento_metrics_views",
-          "fullyQualifiedName": "prd_icatu.gold.mapeamento_metrics_views",
+          "fullyQualifiedName": "catalogo_d.gold.mapeamento_metrics_views",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Periodicidade:prd_icatu.gold.dim_periodicidade:0",
+          "id": "Periodicidade:catalogo_d.gold.dim_periodicidade:0",
           "powerBITable": "Periodicidade",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_periodicidade",
-          "fullyQualifiedName": "prd_icatu.gold.dim_periodicidade",
+          "fullyQualifiedName": "catalogo_d.gold.dim_periodicidade",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "Forma de Pagamento:prd_icatu.gold.dim_forma_pagamento:0",
+          "id": "Forma de Pagamento:catalogo_d.gold.dim_forma_pagamento:0",
           "powerBITable": "Forma de Pagamento",
           "connector": "Databricks",
-          "catalog": "prd_icatu",
+          "catalog": "catalogo_d",
           "schema": "gold",
           "table": "dim_forma_pagamento",
-          "fullyQualifiedName": "prd_icatu.gold.dim_forma_pagamento",
+          "fullyQualifiedName": "catalogo_d.gold.dim_forma_pagamento",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_qualidade_volume_propostas:dsv_icatu.quality.fato_qualidade_volume_propostas:0",
+          "id": "fato_qualidade_volume_propostas:dsv_relatorio_d.quality.fato_qualidade_volume_propostas:0",
           "powerBITable": "fato_qualidade_volume_propostas",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_qualidade_volume_propostas",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_qualidade_volume_propostas",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_qualidade_volume_propostas",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_qualidade_volume_simulacoes:dsv_icatu.quality.fato_qualidade_volume_simulacoes:0",
+          "id": "fato_qualidade_volume_simulacoes:dsv_relatorio_d.quality.fato_qualidade_volume_simulacoes:0",
           "powerBITable": "fato_qualidade_volume_simulacoes",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_qualidade_volume_simulacoes",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_qualidade_volume_simulacoes",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_qualidade_volume_simulacoes",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_qualidade_volume_clientes:dsv_icatu.quality.fato_qualidade_volume_clientes:0",
+          "id": "fato_qualidade_volume_clientes:dsv_relatorio_d.quality.fato_qualidade_volume_clientes:0",
           "powerBITable": "fato_qualidade_volume_clientes",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_qualidade_volume_clientes",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_qualidade_volume_clientes",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_qualidade_volume_clientes",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
@@ -1954,37 +1954,37 @@
           "verificationDetail": "Conector Databricks identificado, mas o caminho catalogo.schema.tabela está incompleto; Unity Catalog não consultado."
         },
         {
-          "id": "fato_violacoes_propostas:dsv_icatu.quality.fato_violacoes_propostas:0",
+          "id": "fato_violacoes_propostas:dsv_relatorio_d.quality.fato_violacoes_propostas:0",
           "powerBITable": "fato_violacoes_propostas",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_violacoes_propostas",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_violacoes_propostas",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_violacoes_propostas",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_violacoes_clientes:dsv_icatu.quality.fato_violacoes_clientes:0",
+          "id": "fato_violacoes_clientes:dsv_relatorio_d.quality.fato_violacoes_clientes:0",
           "powerBITable": "fato_violacoes_clientes",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_violacoes_clientes",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_violacoes_clientes",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_violacoes_clientes",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."
         },
         {
-          "id": "fato_violacoes_simulacoes:dsv_icatu.quality.fato_violacoes_simulacoes:0",
+          "id": "fato_violacoes_simulacoes:dsv_relatorio_d.quality.fato_violacoes_simulacoes:0",
           "powerBITable": "fato_violacoes_simulacoes",
           "connector": "Databricks",
-          "catalog": "dsv_icatu",
+          "catalog": "dsv_relatorio_d",
           "schema": "quality",
           "table": "fato_violacoes_simulacoes",
-          "fullyQualifiedName": "dsv_icatu.quality.fato_violacoes_simulacoes",
+          "fullyQualifiedName": "dsv_relatorio_d.quality.fato_violacoes_simulacoes",
           "mappingStatus": "complete",
           "unityCatalogStatus": "not-verified",
           "verificationDetail": "Mapeado da definição Power BI; existência, owner e permissões no Unity Catalog ainda não consultados."

@@ -11,11 +11,11 @@
   "approvedSharedSemanticCore": [],
   "objects": [
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "fato_propostas_vida",
-      "candidatePath": "prd_icatu.gold.fato_propostas_vida",
+      "candidatePath": "catalogo_d.gold.fato_propostas_vida",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -24,11 +24,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Produto",
-      "candidatePath": "prd_icatu.gold.dim_produto",
+      "candidatePath": "catalogo_d.gold.dim_produto",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -37,11 +37,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Periodicidade",
-      "candidatePath": "prd_icatu.gold.dim_periodicidade",
+      "candidatePath": "catalogo_d.gold.dim_periodicidade",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -50,11 +50,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Parceria",
-      "candidatePath": "prd_icatu.gold.dim_parceria",
+      "candidatePath": "catalogo_d.gold.dim_parceria",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -63,11 +63,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Forma de Pagamento",
-      "candidatePath": "prd_icatu.gold.dim_forma_pagamento",
+      "candidatePath": "catalogo_d.gold.dim_forma_pagamento",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -76,11 +76,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Corretores",
-      "candidatePath": "prd_icatu.gold.dim_corretores",
+      "candidatePath": "catalogo_d.gold.dim_corretores",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -89,11 +89,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Calendário",
-      "candidatePath": "prd_icatu.gold.dim_calendario",
+      "candidatePath": "catalogo_d.gold.dim_calendario",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -102,11 +102,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Catálogo",
-      "candidatePath": "prd_icatu.gold.mapeamento_metrics_views",
+      "candidatePath": "catalogo_d.gold.mapeamento_metrics_views",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -115,11 +115,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Clientes",
-      "candidatePath": "prd_icatu.gold.dim_clientes",
+      "candidatePath": "catalogo_d.gold.dim_clientes",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -128,11 +128,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Região",
-      "candidatePath": "prd_icatu.gold.dim_estado",
+      "candidatePath": "catalogo_d.gold.dim_estado",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -141,11 +141,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Faixa Etária",
-      "candidatePath": "prd_icatu.gold.dim_idade",
+      "candidatePath": "catalogo_d.gold.dim_idade",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -154,11 +154,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Faixa Salarial",
-      "candidatePath": "prd_icatu.gold.dim_salario",
+      "candidatePath": "catalogo_d.gold.dim_salario",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -167,11 +167,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Filial",
-      "candidatePath": "prd_icatu.gold.dim_filial",
+      "candidatePath": "catalogo_d.gold.dim_filial",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -180,11 +180,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Clientes.pbit",
+      "report": "RELATORIO-A.pbit",
       "baselineId": "a3fdd0c0353ff3a0",
       "sourceFingerprint": "a3fdd0c0353ff3a0a6749e6be7b0d7d9e446d290bc6f9a90eeaefd71a9053f08",
       "powerBITable": "Ponto de Venda",
-      "candidatePath": "prd_icatu.gold.dim_ponto_venda",
+      "candidatePath": "catalogo_d.gold.dim_ponto_venda",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -193,11 +193,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Produto",
-      "candidatePath": "prd_icatu.gold.dim_produto",
+      "candidatePath": "catalogo_d.gold.dim_produto",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -206,11 +206,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Periodicidade",
-      "candidatePath": "prd_icatu.gold.dim_periodicidade",
+      "candidatePath": "catalogo_d.gold.dim_periodicidade",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -219,11 +219,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Corretores",
-      "candidatePath": "prd_icatu.gold.dim_corretores",
+      "candidatePath": "catalogo_d.gold.dim_corretores",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -232,11 +232,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Calendário",
-      "candidatePath": "prd_icatu.gold.dim_calendario",
+      "candidatePath": "catalogo_d.gold.dim_calendario",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -245,11 +245,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "fato_simulacoes_vida",
-      "candidatePath": "prd_icatu.gold.fato_simulacoes_vida",
+      "candidatePath": "catalogo_d.gold.fato_simulacoes_vida",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -258,11 +258,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Catálogo",
-      "candidatePath": "prd_icatu.gold.mapeamento_metrics_views",
+      "candidatePath": "catalogo_d.gold.mapeamento_metrics_views",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -271,11 +271,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Cotação.pbit",
+      "report": "RELATORIO-B.pbit",
       "baselineId": "044b8e7372ba8995",
       "sourceFingerprint": "044b8e7372ba8995a1c0fd9761d48095d2819a4b1f3e8688f8a7777eef824c72",
       "powerBITable": "Etapas de Simulação",
-      "candidatePath": "prd_icatu.gold.dim_etapa_simulacao",
+      "candidatePath": "catalogo_d.gold.dim_etapa_simulacao",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -284,11 +284,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "fato_propostas_vida",
-      "candidatePath": "prd_icatu.gold.fato_propostas_vida",
+      "candidatePath": "catalogo_d.gold.fato_propostas_vida",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -297,11 +297,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Produto",
-      "candidatePath": "prd_icatu.gold.dim_produto",
+      "candidatePath": "catalogo_d.gold.dim_produto",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -310,11 +310,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Periodicidade",
-      "candidatePath": "prd_icatu.gold.dim_periodicidade",
+      "candidatePath": "catalogo_d.gold.dim_periodicidade",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -323,11 +323,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Parceria",
-      "candidatePath": "prd_icatu.gold.dim_parceria",
+      "candidatePath": "catalogo_d.gold.dim_parceria",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -336,11 +336,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Forma de Pagamento",
-      "candidatePath": "prd_icatu.gold.dim_forma_pagamento",
+      "candidatePath": "catalogo_d.gold.dim_forma_pagamento",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -349,11 +349,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Corretores",
-      "candidatePath": "prd_icatu.gold.dim_corretores",
+      "candidatePath": "catalogo_d.gold.dim_corretores",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -362,11 +362,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Calendário",
-      "candidatePath": "prd_icatu.gold.dim_calendario",
+      "candidatePath": "catalogo_d.gold.dim_calendario",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -375,11 +375,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Catálogo",
-      "candidatePath": "prd_icatu.gold.mapeamento_metrics_views",
+      "candidatePath": "catalogo_d.gold.mapeamento_metrics_views",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -388,11 +388,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Filial",
-      "candidatePath": "prd_icatu.gold.dim_filial",
+      "candidatePath": "catalogo_d.gold.dim_filial",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -401,11 +401,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "[Vida] Implantação.pbit",
+      "report": "RELATORIO-C.pbit",
       "baselineId": "b55d46aa7cee0d7d",
       "sourceFingerprint": "b55d46aa7cee0d7df86d27dfbbf33583effd0a87f990259990770d668ca9a7c6",
       "powerBITable": "Ponto de Venda",
-      "candidatePath": "prd_icatu.gold.dim_ponto_venda",
+      "candidatePath": "catalogo_d.gold.dim_ponto_venda",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -414,7 +414,7 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "dim_dq_origem_propostas",
@@ -427,11 +427,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Corretores",
-      "candidatePath": "prd_icatu.gold.dim_corretores",
+      "candidatePath": "catalogo_d.gold.dim_corretores",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -440,11 +440,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Calendário",
-      "candidatePath": "prd_icatu.gold.dim_calendario",
+      "candidatePath": "catalogo_d.gold.dim_calendario",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -453,11 +453,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Produto",
-      "candidatePath": "prd_icatu.gold.dim_produto",
+      "candidatePath": "catalogo_d.gold.dim_produto",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -466,11 +466,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Parceria",
-      "candidatePath": "prd_icatu.gold.dim_parceria",
+      "candidatePath": "catalogo_d.gold.dim_parceria",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -479,11 +479,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Catálogo",
-      "candidatePath": "prd_icatu.gold.mapeamento_metrics_views",
+      "candidatePath": "catalogo_d.gold.mapeamento_metrics_views",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -492,11 +492,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Periodicidade",
-      "candidatePath": "prd_icatu.gold.dim_periodicidade",
+      "candidatePath": "catalogo_d.gold.dim_periodicidade",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -505,11 +505,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "Forma de Pagamento",
-      "candidatePath": "prd_icatu.gold.dim_forma_pagamento",
+      "candidatePath": "catalogo_d.gold.dim_forma_pagamento",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -518,11 +518,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_qualidade_volume_propostas",
-      "candidatePath": "dsv_icatu.quality.fato_qualidade_volume_propostas",
+      "candidatePath": "dsv_relatorio_d.quality.fato_qualidade_volume_propostas",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -531,11 +531,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_qualidade_volume_simulacoes",
-      "candidatePath": "dsv_icatu.quality.fato_qualidade_volume_simulacoes",
+      "candidatePath": "dsv_relatorio_d.quality.fato_qualidade_volume_simulacoes",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -544,11 +544,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_qualidade_volume_clientes",
-      "candidatePath": "dsv_icatu.quality.fato_qualidade_volume_clientes",
+      "candidatePath": "dsv_relatorio_d.quality.fato_qualidade_volume_clientes",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -557,7 +557,7 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "dim_regra",
@@ -570,7 +570,7 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "dim_execucao",
@@ -583,11 +583,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_violacoes_propostas",
-      "candidatePath": "dsv_icatu.quality.fato_violacoes_propostas",
+      "candidatePath": "dsv_relatorio_d.quality.fato_violacoes_propostas",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -596,11 +596,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_violacoes_clientes",
-      "candidatePath": "dsv_icatu.quality.fato_violacoes_clientes",
+      "candidatePath": "dsv_relatorio_d.quality.fato_violacoes_clientes",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,
@@ -609,11 +609,11 @@
       "lastVerifiedAt": null
     },
     {
-      "report": "ICATU.pbit",
+      "report": "RELATORIO-D.pbit",
       "baselineId": "2039607ee829cc4b",
       "sourceFingerprint": "2039607ee829cc4b3cd1624f3b9c9ed20d5a42deed163b8b4fdf98b7904d542b",
       "powerBITable": "fato_violacoes_simulacoes",
-      "candidatePath": "dsv_icatu.quality.fato_violacoes_simulacoes",
+      "candidatePath": "dsv_relatorio_d.quality.fato_violacoes_simulacoes",
       "pathComplete": true,
       "verificationStatus": "not-verified",
       "exists": null,

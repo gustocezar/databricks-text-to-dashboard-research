@@ -74,7 +74,7 @@
     },
     {
       "id": "PILOT-001",
-      "object": "[Vida] Clientes.pbit",
+      "object": "RELATORIO-A.pbit",
       "selectedOption": "page-ordinal-0",
       "rationale": "A página Implantação cobre o funil de propostas e combina KPIs, 12 filtros, navegação, série temporal, ranking, tabela e slicer avançado, sem exigir os acumulados ou o mapa das demais páginas.",
       "status": "pending-product-and-domain-owner",
