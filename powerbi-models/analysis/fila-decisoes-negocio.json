@@ -29,7 +29,7 @@
       ],
       "reviewOrder": 1,
       "optionSet": "conflicting-measure",
-      "selectedOption": null
+      "selectedOption": "keep-separated-explicit-names"
     },
     {
       "id": "MEASURE-019",
@@ -52,7 +52,7 @@
       ],
       "reviewOrder": 2,
       "optionSet": "conflicting-measure",
-      "selectedOption": null
+      "selectedOption": "keep-separated-explicit-names"
     },
     {
       "id": "TABLE-017",
@@ -473,7 +473,7 @@
   "reviewPreparation": {
     "status": "ready-for-human-review",
     "automaticRecommendation": false,
-    "selectedOptions": 0,
+    "selectedOptions": 2,
     "reviewSequence": [
       "MEASURE-018",
       "MEASURE-019",

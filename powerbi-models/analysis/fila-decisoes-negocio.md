@@ -2,13 +2,13 @@
 
 **Estado:** pronto para revisão humana; 20 decisões continuam pendentes. Nenhuma consolidação foi aprovada automaticamente.
 
-Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções não são recomendações nem decisões.
+Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções disponíveis não são recomendações; uma opção escolhida não conclui a decisão sem as evidências exigidas.
 
 ## Como conduzir a revisão
 
 1. Revisar primeiro as medidas bloqueantes, a fato de propostas, o calendário e o contêiner de indicadores.
 2. Escolher a página piloto por valor de negócio e viabilidade comprovada, não apenas pela contagem de visuais.
-3. Registrar `selectedOption` e `decision` somente após o aceite do responsável e as evidências exigidas.
+3. Registrar `selectedOption` após a escolha humana e manter `decision=null` até que as evidências exigidas sejam aceitas.
 4. Manter objetos separados sempre que granularidade, relacionamentos ou significado não estiverem reconciliados.
 5. Não interpretar uma opção escolhida como autorização de nuvem, aquisição online, modelo ou deploy.
 
@@ -43,7 +43,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `conflict-requires-business-decision`
 - **Decisão necessária:** Definir se as variantes permanecem separadas, recebem nomes/versões distintos ou uma será substituída; registrar definição de negócio e valores esperados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="keep-separated-explicit-names"`.
 - **Opções para análise:**
 
 #### `keep-separated-explicit-names` — Manter variantes separadas com nomes explícitos
@@ -65,7 +65,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `conflict-requires-business-decision`
 - **Decisão necessária:** Definir se as variantes permanecem separadas, recebem nomes/versões distintos ou uma será substituída; registrar definição de negócio e valores esperados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="keep-separated-explicit-names"`.
 - **Opções para análise:**
 
 #### `keep-separated-explicit-names` — Manter variantes separadas com nomes explícitos

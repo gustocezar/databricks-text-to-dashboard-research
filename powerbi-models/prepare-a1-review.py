@@ -179,11 +179,23 @@ def main() -> None:
         })
     options_by_set = dict(OPTION_SETS)
     options_by_set["pilot-page"] = pilot_options
+    selected_options = {item["id"]: item.get("selectedOption") for item in decisions}
+
+    order = {decision_id: index + 1 for index, decision_id in enumerate(REVIEW_SEQUENCE)}
+    for decision in decisions:
+        decision["reviewOrder"] = order[decision["id"]]
+        decision["optionSet"] = "pilot-page" if decision["id"] == "PILOT-001" else option_set_for(decision)
+        selected_option = selected_options[decision["id"]]
+        valid_options = {option["id"] for option in options_by_set[decision["optionSet"]]}
+        assert selected_option is None or selected_option in valid_options
+        decision["selectedOption"] = selected_option
+    decisions.sort(key=lambda item: item["reviewOrder"])
+    selected_option_count = sum(item["selectedOption"] is not None for item in decisions)
 
     queue["reviewPreparation"] = {
         "status": "ready-for-human-review",
         "automaticRecommendation": False,
-        "selectedOptions": 0,
+        "selectedOptions": selected_option_count,
         "reviewSequence": REVIEW_SEQUENCE,
         "instructions": [
             "Registrar uma opção por decisão somente pelo responsável indicado.",
@@ -193,12 +205,6 @@ def main() -> None:
         ],
     }
     queue["optionSets"] = options_by_set
-    order = {decision_id: index + 1 for index, decision_id in enumerate(REVIEW_SEQUENCE)}
-    for decision in decisions:
-        decision["reviewOrder"] = order[decision["id"]]
-        decision["optionSet"] = "pilot-page" if decision["id"] == "PILOT-001" else option_set_for(decision)
-        decision["selectedOption"] = None
-    decisions.sort(key=lambda item: item["reviewOrder"])
 
     QUEUE.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -207,13 +213,13 @@ def main() -> None:
         "",
         "**Estado:** pronto para revisão humana; 20 decisões continuam pendentes. Nenhuma consolidação foi aprovada automaticamente.",
         "",
-        "Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções não são recomendações nem decisões.",
+        "Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções disponíveis não são recomendações; uma opção escolhida não conclui a decisão sem as evidências exigidas.",
         "",
         "## Como conduzir a revisão",
         "",
         "1. Revisar primeiro as medidas bloqueantes, a fato de propostas, o calendário e o contêiner de indicadores.",
         "2. Escolher a página piloto por valor de negócio e viabilidade comprovada, não apenas pela contagem de visuais.",
-        "3. Registrar `selectedOption` e `decision` somente após o aceite do responsável e as evidências exigidas.",
+        "3. Registrar `selectedOption` após a escolha humana e manter `decision=null` até que as evidências exigidas sejam aceitas.",
         "4. Manter objetos separados sempre que granularidade, relacionamentos ou significado não estiverem reconciliados.",
         "5. Não interpretar uma opção escolhida como autorização de nuvem, aquisição online, modelo ou deploy.",
         "",
@@ -233,7 +239,7 @@ def main() -> None:
             "",
             f"- **Classificação observada:** `{decision['observed_classification']}`",
             f"- **Decisão necessária:** {decision['required_decision']}",
-            f"- **Estado:** `{decision['status']}`; `decision=null`; `selectedOption=null`.",
+            f"- **Estado:** `{decision['status']}`; `decision={json.dumps(decision['decision'], ensure_ascii=False)}`; `selectedOption={json.dumps(decision['selectedOption'], ensure_ascii=False)}`.",
             "- **Opções para análise:**",
             "",
         ])
@@ -251,7 +257,7 @@ def main() -> None:
         "reviewStatus": queue["reviewPreparation"]["status"],
         "decisionsPending": len(decisions),
         "optionSets": len(options_by_set),
-        "selectedOptions": 0,
+        "selectedOptions": selected_option_count,
         "automaticRecommendation": False,
         "pilotPages": [page["name"] for page in clients["pages"]],
     }, ensure_ascii=False, indent=2))
