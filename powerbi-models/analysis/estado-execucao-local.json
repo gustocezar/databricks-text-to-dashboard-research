@@ -68,7 +68,12 @@
     "smokeRunsExecuted": 0,
     "a1DirectionsSelected": 20,
     "a1BusinessDecisionsApproved": 0,
-    "pilotProposal": "Implantação (ordinal 0), proposta e não aprovada"
+    "pilotProposal": "Implantação (ordinal 0), proposta e não aprovada",
+    "a2ArchitectureProposal": "hybrid-transition-proposed-not-approved",
+    "lineageCandidates": 47,
+    "lineageVerified": 0,
+    "approvedSharedSemanticObjects": 0,
+    "destinationSecurityCasesDesigned": 6
   },
   "blockedNextActions": [
     {
@@ -77,7 +82,7 @@
     },
     {
       "gate": "B1/A2",
-      "needed": "Aprovar recorte, arquitetura, aquisição, identidades e consentimentos antes de implementação online."
+      "needed": "Aprovar A1/A2 para o recorte; validar linhagem/permissões, aquisição, identidades, segurança e consentimentos antes de execução online."
     },
     {
       "gate": "B2",
@@ -118,6 +123,9 @@
     "docs/adr/GOV-001-sessoes-multiusuario.md",
     "artifacts/real-v020/dashboard-real-ux001.html",
     "powerbi-models/analysis/direcoes-a1-recomendadas.json",
-    "powerbi-models/analysis/recorte-piloto-proposto.json"
+    "powerbi-models/analysis/recorte-piloto-proposto.json",
+    "docs/adr/PBI-006-arquitetura-transicao-hibrida.md",
+    "powerbi-models/analysis/linhagem-uc-proposta.json",
+    "powerbi-models/analysis/desenho-seguranca-destino.json"
   ]
 }

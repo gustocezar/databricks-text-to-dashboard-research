@@ -697,7 +697,7 @@ Se qualquer item for promovido à V1, criar entregáveis, dependências, testes 
 2. **Pacote A1 com direções selecionadas:** guia com ordem, opções e evidências para as 20 decisões; o caminho recomendado foi autorizado e as 20 opções estão registradas. A página Implantação é a proposta de piloto pelo funil e pela representatividade estrutural. Produto e domínio ainda precisam reconciliar evidências e aprovar; A1 não está concluído enquanto essas decisões e os demais gates permanecerem abertos.
 3. Selecionar página/indicadores do piloto de Clientes.
 4. Confirmar quais páginas/visuais terão exclusões formais, se houver.
-5. Fechar proposta de arquitetura A2 para o recorte.
+5. Proposta de arquitetura A2 preparada: transição híbrida por recorte, 47 linhagens candidatas com zero verificações, núcleo compartilhado aprovado vazio, desenho RLS/OLS e rollback/coexistência; aceites e validações reais continuam pendentes.
 6. Revisar ADR/matriz de B1 e escolher provedor/ambiente de B2.
 7. Preencher modelos, orçamento, timeout, skills e MCPs do checklist C1.
 

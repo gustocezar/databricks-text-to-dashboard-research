@@ -94,11 +94,17 @@
         "rollback e coexistência"
       ],
       "acceptance": [
-        "Destino justificado por evidências",
-        "Permissões confirmadas ou bloqueadas",
+        "Transição híbrida proposta por recorte; nenhum vencedor universal",
+        "47 linhagens candidatas e zero verificadas; núcleo semântico aprovado vazio",
+        "Desenho RLS/OLS e seis casos preparados; nenhuma identidade real executada",
+        "Permissões, refresh, custo, desempenho, rollback e aceites continuam bloqueados",
         "Nenhuma mudança de nuvem sem confirmação específica"
       ],
-      "evidence": []
+      "evidence": [
+        "docs/adr/PBI-006-arquitetura-transicao-hibrida.md",
+        "powerbi-models/analysis/linhagem-uc-proposta.json",
+        "powerbi-models/analysis/desenho-seguranca-destino.json"
+      ]
     },
     {
       "id": "A3",

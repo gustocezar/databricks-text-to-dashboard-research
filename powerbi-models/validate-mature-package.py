@@ -38,6 +38,8 @@ def main() -> None:
         "ROTEIRO-COMPLETO-VERSAO-MADURA.md",
         "direcoes-a1-recomendadas.json",
         "recorte-piloto-proposto.json",
+        "linhagem-uc-proposta.json",
+        "desenho-seguranca-destino.json",
     }
     assert required_files <= {path.name for path in ANALYSIS.iterdir() if path.is_file()}
 
@@ -139,6 +141,15 @@ def main() -> None:
     assert pilot["structuralInventory"]["visuals"] == 55
     assert len(pilot["essentialIndicatorCandidates"]) >= 5
 
+    lineage = documents["linhagem-uc-proposta.json"]
+    assert lineage["candidateCount"] == 47 and lineage["verifiedCount"] == 0
+    assert lineage["cloudValidationExecuted"] is False
+    assert lineage["approvedSharedSemanticCore"] == []
+    security = documents["desenho-seguranca-destino.json"]
+    assert security["recordStatus"] == "proposed-not-validated"
+    assert security["realIdentityTestsExecuted"] is False
+    assert len(security["acceptanceCases"]) == 6
+
     visuals = documents["matriz-equivalencia-visuais.json"]
     assert visuals["containsData"] is False
     assert visuals["summary"]["total_unmapped"] == 460
@@ -167,6 +178,8 @@ def main() -> None:
     assert not any("não publicado" in text for text in items["B3"]["acceptance"])
     assert items["B1"]["status"] != "done" and items["B2"]["status"] != "done"
     assert items["A1"]["status"] == "blocked-human-decision"
+    assert items["A2"]["status"] == "blocked-dependency"
+    assert len(items["A2"]["evidence"]) == 3
 
     readiness = documents["g04-readiness.json"]
     assert readiness["ready_for_execution"] is False
