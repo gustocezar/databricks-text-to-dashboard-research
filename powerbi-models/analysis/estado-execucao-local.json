@@ -6,7 +6,11 @@
   "executionFoundation": {
     "F0": "done",
     "A1Package": "prepared-pending-human-decisions",
+    "A1Review": "ready-for-human-review",
     "pendingBusinessDecisions": 20,
+    "decisionsWithOptions": 20,
+    "decisionOptionSets": 7,
+    "selectedOptions": 0,
     "note": "A1 está preparado para revisão; nenhuma consolidação ou decisão de negócio foi executada automaticamente."
   },
   "integratedDoneGate": {

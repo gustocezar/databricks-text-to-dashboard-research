@@ -33,7 +33,7 @@
       "authorization": "none",
       "roles": ["data-engineering", "domain-owner"],
       "deliverables": ["matriz-semantica.json", "fila-decisoes-negocio.json", "matriz-equivalencia-visuais.json"],
-      "acceptance": ["17 tabelas compartilhadas classificadas", "15 medidas compartilhadas classificadas", "Duas divergências encaminhadas para decisão", "Nenhuma consolidação automática"],
+      "acceptance": ["17 tabelas compartilhadas classificadas", "15 medidas compartilhadas classificadas", "Duas divergências encaminhadas para decisão", "Guia de revisão com opções para as 20 decisões e nenhuma escolha automática", "Nenhuma consolidação automática"],
       "evidence": ["powerbi-models/analysis/matriz-semantica.json", "powerbi-models/analysis/fila-decisoes-negocio.json", "powerbi-models/analysis/fila-decisoes-negocio.md", "powerbi-models/analysis/matriz-equivalencia-visuais.json"]
     },
     {

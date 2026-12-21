@@ -45,6 +45,10 @@ def main() -> None:
     assert state["executionFoundation"]["F0"] == "done"
     assert state["executionFoundation"]["A1Package"] == "prepared-pending-human-decisions"
     assert state["executionFoundation"]["pendingBusinessDecisions"] == 20
+    assert state["executionFoundation"]["A1Review"] == "ready-for-human-review"
+    assert state["executionFoundation"]["decisionsWithOptions"] == 20
+    assert state["executionFoundation"]["decisionOptionSets"] == 7
+    assert state["executionFoundation"]["selectedOptions"] == 0
     evidence = state["evidence"]
     assert evidence["applicationTestsPassed"] == 131
     assert evidence["applicationTestsFailed"] == 0
@@ -72,6 +76,18 @@ def main() -> None:
     assert sum(item["id"].startswith("MEASURE-") for item in decisions) == 2
     assert sum(item["id"] == "PILOT-001" for item in decisions) == 1
     assert all(item["status"].startswith("pending-") and item["decision"] is None for item in decisions)
+    decision_queue = documents["fila-decisoes-negocio.json"]
+    review = decision_queue["reviewPreparation"]
+    assert review["status"] == "ready-for-human-review"
+    assert review["automaticRecommendation"] is False and review["selectedOptions"] == 0
+    assert len(review["reviewSequence"]) == 20
+    assert sorted(item["reviewOrder"] for item in decisions) == list(range(1, 21))
+    assert len(decision_queue["optionSets"]) == 7
+    assert all(item["selectedOption"] is None for item in decisions)
+    assert all(len(decision_queue["optionSets"][item["optionSet"]]) >= 3 for item in decisions)
+    review_markdown = (ANALYSIS / "fila-decisoes-negocio.md").read_text(encoding="utf-8")
+    assert "## Ordem sugerida de revisão" in review_markdown
+    assert sum(line.startswith("### ") for line in review_markdown.splitlines()) == 20
 
     manifest = documents["manifest.json"]
     assert manifest["containsData"] is False
@@ -180,6 +196,8 @@ def main() -> None:
         "ok": True,
         "jsonDocuments": len(documents),
         "businessDecisionsPending": len(decisions),
+        "decisionOptionSets": len(decision_queue["optionSets"]),
+        "selectedOptions": review["selectedOptions"],
         "visualsPending": len(visuals["items"]),
         "acquisitionCapabilities": len(acquisition["capabilities"]),
         "multiuserCases": len(multiuser["cases"]),

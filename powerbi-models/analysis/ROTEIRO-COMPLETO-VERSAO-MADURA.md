@@ -694,7 +694,7 @@ Se qualquer item for promovido à V1, criar entregáveis, dependências, testes 
 ### Etapa 1 — local, sem rede e sem modelo
 
 1. **F0 concluído:** fonte de verdade sanitizada alinhada ao deployment atual e histórico preservado.
-2. **Pacote A1 preparado:** revisar as 20 decisões pendentes com produto e domínio; A1 não está concluído enquanto essas decisões e os demais gates permanecerem abertos.
+2. **Pacote A1 preparado para revisão:** guia com ordem, opções e evidências para as 20 decisões; nenhuma opção foi selecionada. Produto e domínio precisam decidir; A1 não está concluído enquanto essas decisões e os demais gates permanecerem abertos.
 3. Selecionar página/indicadores do piloto de Clientes.
 4. Confirmar quais páginas/visuais terão exclusões formais, se houver.
 5. Fechar proposta de arquitetura A2 para o recorte.
