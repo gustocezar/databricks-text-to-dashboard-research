@@ -126,18 +126,19 @@
     "double_diamond": {
       "discover": "Os aceites estruturais comprovaram baseline e comparação de evidências, mas não a obtenção dos números originais.",
       "define": "É necessário separar estrutura legível, dados acessíveis e valores homologados; ausência de valor nunca pode virar zero.",
-      "develop": "O contorno atual usa modelo JSON e importação de evidências. Foi preparado um ADR proposto com adaptadores independentes, envelope de proveniência, matriz de cobertura DAX/Power Query e respostas a falhas. Rota online, VertiPaq/Desktop e avaliador DAX universal não foram escolhidos nem implementados; as 20 decisões de A1 continuam obrigatórias.",
-      "deliver": "ADR e matriz de suporte foram concluídos como desenho local e validados estruturalmente. Aquisição autônoma, OAuth Microsoft, evidências reais e reconciliação do piloto continuam bloqueados; o endpoint 501 e o estado open são preservados."
+      "develop": "O contorno atual usa modelo JSON e importação de evidências. Foi preparado um ADR proposto com adaptadores independentes, envelope de proveniência, matriz de cobertura DAX/Power Query e respostas a falhas. O contrato V2 local passou a validar baseline/fingerprint/recorte, contextos, proveniência, null, cobertura e independência entre adaptadores; o pedido de destino não contém valor ou execução da origem. Rota online, VertiPaq/Desktop e avaliador DAX universal não foram escolhidos nem implementados; as 20 decisões de A1 continuam obrigatórias.",
+      "deliver": "ADR, matriz de suporte e contrato V2 foram validados localmente com fixtures declaradas sintéticas. V1, interface e endpoint 501 permanecem inalterados. Aquisição autônoma, OAuth Microsoft, evidências reais e reconciliação do piloto continuam bloqueados; o estado open é preservado."
     },
     "solution": "Contorno atual: evidências manuais com mesma baseline, filtro, período, moeda e identidade. O ADR propõe adaptadores independentes e cobertura explícita, mas não autoriza nem comprova aquisição autônoma ou migração completa.",
     "prevention": ["Não copiar o valor original para mascarar divergência", "Não transformar null em zero", "Validar a fonte e o contexto de cada evidência", "Não tratar ADR ou matriz de suporte como evidência de aquisição real"],
-    "evidence": ["docs/PLAYBOOK-USUARIO.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md", "app/README.md#limitações-conhecidas", "docs/adr/PBI-005-aquisicao-reconciliacao.md"],
-    "regression": ["app/server/powerbi-validation.test.ts", "Contrato 501 POWERBI_ONLINE_NOT_CONFIGURED em app/server/app.test.ts", "python powerbi-models/validate-local-designs.py"],
+    "evidence": ["docs/PLAYBOOK-USUARIO.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md", "app/README.md#limitações-conhecidas", "docs/adr/PBI-005-aquisicao-reconciliacao.md", "app/shared/powerbi-evidence-v2.ts"],
+    "regression": ["app/server/powerbi-validation.test.ts", "app/server/powerbi-evidence-v2.test.ts", "Contrato 501 POWERBI_ONLINE_NOT_CONFIGURED em app/server/app.test.ts", "python powerbi-models/validate-local-designs.py"],
     "occurrences": 1,
     "history": [
       {"date": "2026-12-17", "event": "Matriz estrutural e importação de evidências implementadas."},
       {"date": "2026-12-19", "event": "Limitação mantida aberta para o piloto com relatório empresarial real."},
-      {"date": "2026-12-20", "event": "ADR e matriz de aquisição preparados localmente; nenhum adaptador online, OAuth ou evidência real executado, item permanece open."}
+      {"date": "2026-12-20", "event": "ADR e matriz de aquisição preparados localmente; nenhum adaptador online, OAuth ou evidência real executado, item permanece open."},
+      {"date": "2026-12-20", "event": "Contrato V2 e testes sintéticos de escopo, contexto, null, cobertura e independência adicionados; V1 e endpoint 501 preservados, nenhuma aquisição real executada."}
     ]
   },
   {
@@ -269,18 +270,19 @@
     "double_diamond": {
       "discover": "Os aceites reais demonstraram funcionamento para uma identidade, sem comprovar isolamento e autorização para outras.",
       "define": "Funcionalidade, autenticação e governança são gates diferentes; login válido não comprova negação adequada nem escala.",
-      "develop": "O contorno é manter piloto controlado. Foi preparado um ADR proposto para store externo com falha segura, TTL, revogação, réplicas, minimização e auditoria; PostgreSQL gerenciado é referência de desenho, não provedor provisionado. Uma matriz com 14 casos separa contratos locais de evidências reais com três identidades e duas réplicas.",
-      "deliver": "ADR e matriz multiusuário foram concluídos como desenho local e validados estruturalmente. Nenhum store, recurso externo ou teste de identidade real foi executado; GOV-001 permanece open até todos os gates reais."
+      "develop": "O contorno é manter piloto controlado. Foi preparado um ADR proposto para store externo com falha segura, TTL, revogação, réplicas, minimização e auditoria; PostgreSQL gerenciado é referência de desenho, não provedor provisionado. Uma matriz com 14 casos separa contratos locais de evidências reais com três identidades e duas réplicas. A política local passou a bloquear réplicas/store obrigatório sem provider e a exigir aceite explícito para memória volátil em produção de instância única; flag ou URL externa não simula implementação.",
+      "deliver": "ADR, matriz multiusuário e política fail closed foram validados localmente. Nenhum store, recurso externo, réplica ou teste de identidade real foi executado; GOV-001 permanece open até todos os gates reais."
     },
     "solution": "Restringir claims ao piloto controlado até implementar store externo e executar a matriz multiusuário. O ADR proposto não comprova governança nem seleciona/provisiona um provedor.",
     "prevention": ["Não usar PAT ou service principal compartilhado como simplificação", "Não declarar governança multiusuário a partir de testes unitários", "Não persistir token encaminhado pelo Apps nem usar fallback silencioso para MemoryStore"],
-    "evidence": ["README.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md#19-limitações-e-riscos-conhecidos", "docs/adr/GOV-001-sessoes-multiusuario.md"],
-    "regression": ["app/server/apps-auth.test.ts", "app/server/app.test.ts cobrem contratos, não substituem o aceite real pendente", "python powerbi-models/validate-local-designs.py"],
+    "evidence": ["README.md", "docs/ESPECIFICACAO-RECONSTRUCAO.md#19-limitações-e-riscos-conhecidos", "docs/adr/GOV-001-sessoes-multiusuario.md", "app/server/session-policy.ts"],
+    "regression": ["app/server/apps-auth.test.ts", "app/server/session-policy.test.ts", "app/server/app.test.ts cobrem contratos, não substituem o aceite real pendente", "python powerbi-models/validate-local-designs.py"],
     "occurrences": 1,
     "history": [
       {"date": "2026-12-17", "event": "Limitação registrada após a validação com uma identidade."},
       {"date": "2026-12-19", "event": "Mantida aberta após o deploy estrutural mais recente."},
-      {"date": "2026-12-20", "event": "ADR e matriz de 14 casos preparados localmente; nenhum provisionamento ou identidade real executado, item permanece open."}
+      {"date": "2026-12-20", "event": "ADR e matriz de 14 casos preparados localmente; nenhum provisionamento ou identidade real executado, item permanece open."},
+      {"date": "2026-12-20", "event": "Política fail closed de sessão e testes locais adicionados; réplicas/store obrigatório bloqueiam sem fallback e provider externo continua não implementado."}
     ]
   },
   {

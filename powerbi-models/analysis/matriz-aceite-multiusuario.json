@@ -18,7 +18,8 @@
   },
   "currentLocalContracts": [
     {"evidence": "app/server/app.test.ts", "covers": "sessão anônima, duas sessões demo independentes, origem cruzada e conversa de outra sessão", "doesNotProve": "persistência, réplicas ou identidades reais"},
-    {"evidence": "app/server/apps-auth.test.ts", "covers": "headers da plataforma, token somente na requisição e ausência de autenticação sem headers", "doesNotProve": "autorização de objetos ou governança multiusuário real"}
+    {"evidence": "app/server/apps-auth.test.ts", "covers": "headers da plataforma, token somente na requisição e ausência de autenticação sem headers", "doesNotProve": "autorização de objetos ou governança multiusuário real"},
+    {"evidence": "app/server/session-policy.test.ts", "covers": "memória explícita, réplicas, exigência de store, provider externo não implementado e configuração inválida sem fallback", "doesNotProve": "store externo, persistência, réplicas ou identidades reais"}
   ],
   "cases": [
     {"id": "GOV-R01", "category": "authentication", "title": "Usuário 1 acessa fluxo permitido", "actors": ["user-1-authorized"], "expected": "Sessão própria e somente objetos autorizados", "status": "blocked-real-environment", "evidenceRequired": ["resposta autenticada", "identidade efetiva sanitizada", "auditoria sem token"]},

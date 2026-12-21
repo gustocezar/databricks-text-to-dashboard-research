@@ -265,6 +265,7 @@
       ],
       "acceptance": [
         "ADR e matriz de suporte preparados localmente",
+        "Contrato V2 local validado com fixtures sintéticas; V1 e endpoint 501 preservados",
         "PBI-005 permanece open com duplo diamante",
         "Origem nunca copiada para destino",
         "Ausências null",
@@ -274,7 +275,9 @@
         "melhoria-continua/registros.json#PBI-005",
         "docs/adr/PBI-005-aquisicao-reconciliacao.md",
         "powerbi-models/analysis/matriz-suporte-aquisicao.json",
-        "powerbi-models/validate-local-designs.py"
+        "powerbi-models/validate-local-designs.py",
+        "app/shared/powerbi-evidence-v2.ts",
+        "app/server/powerbi-evidence-v2.test.ts"
       ]
     },
     {
@@ -299,6 +302,7 @@
       ],
       "acceptance": [
         "ADR e matriz de 14 casos preparados localmente",
+        "Política local fail closed validada; provider externo não fingido nem implementado",
         "GOV-001 permanece open",
         "OAuth/OBO preservado",
         "Store, réplicas e acessos reais aguardam autorização/ambiente; contratos locais não são prova"
@@ -307,7 +311,9 @@
         "melhoria-continua/registros.json#GOV-001",
         "docs/adr/GOV-001-sessoes-multiusuario.md",
         "powerbi-models/analysis/matriz-aceite-multiusuario.json",
-        "powerbi-models/validate-local-designs.py"
+        "powerbi-models/validate-local-designs.py",
+        "app/server/session-policy.ts",
+        "app/server/session-policy.test.ts"
       ]
     },
     {
@@ -370,9 +376,12 @@
       "acceptance": [
         "Qualidade final aprovada",
         "Limites e rollback documentados",
-        "Nenhuma evidência sintética tratada como real"
+        "Nenhuma evidência sintética tratada como real",
+        "Chunk DashboardChart medido em 708,24 kB minificado/240,10 kB gzip; nenhuma otimização presumida"
       ],
-      "evidence": []
+      "evidence": [
+        "powerbi-models/analysis/regressao-contratos-locais.json"
+      ]
     },
     {
       "id": "C0",

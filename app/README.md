@@ -328,6 +328,8 @@ Em produção:
 
 - a demonstração é desativada automaticamente;
 - `SESSION_SECRET` é obrigatório fora do Databricks Apps; no Apps, um segredo aleatório é gerado se a variável não existir;
+- memória em produção exige `ALLOW_SINGLE_INSTANCE_MEMORY_SESSION=true` e `BFF_REPLICAS=1`, com aceite explícito da perda ao reiniciar; `REQUIRE_SHARED_SESSION_STORE=true` ou mais réplicas bloqueiam a inicialização enquanto não houver store compartilhado implementado;
+- `SESSION_STORE_EXTERNAL_ENABLED=true` ou `SESSION_STORE_URL` não ativa um provider fictício: a inicialização falha com `SESSION_STORE_PROVIDER_NOT_IMPLEMENTED` e sem fallback para memória;
 - o cookie de sessão usa `Secure`, portanto a aplicação deve ser servida por HTTPS;
 - configure `TRUST_PROXY=true` somente atrás de um proxy confiável;
 - o Express serve o conteúdo de `dist/` e as rotas da API no mesmo processo.
@@ -359,7 +361,7 @@ Os testes de Chrome requerem o navegador em `/Applications/Google Chrome.app/Con
 - O laboratório Power BI foi publicado e verificado no Apps com uma identidade e fixtures públicos, mas continua sem dados reais conectados: não houve PBIX real do usuário, OAuth Microsoft, aquisição autônoma de valores, tradução DAX completa, publicação AI/BI ou escrita PBIP/TMDL. O estúdio local gera simulações sintéticas explícitas, não homologação de produção; PBIX binário, RLS/OLS e interações avançadas exigem adaptadores/aceite próprios.
 - A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
 - A v0.2.0 foi publicada no Databricks Apps e revalidada com as quatro perguntas reais e uma identidade; outras identidades, permissões e formatos/erros permanecem fora dessa cobertura.
-- As sessões usam o `MemoryStore` do Express. Isso é adequado ao MVP local, mas não a múltiplas réplicas ou reinícios sem perda de sessão; produção distribuída exige um armazenamento externo e protegido.
+- As sessões usam o `MemoryStore` do Express. Desenvolvimento/teste e produção explicitamente de instância única são permitidos; réplicas ou exigência de store compartilhado bloqueiam a inicialização. Persistência distribuída e o aceite com três identidades/duas réplicas continuam não implementados.
 - Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
@@ -385,7 +387,9 @@ shared/dashboard-presentation.ts Narrativas, outliers, metas e defesa de indicad
 src/components/PresentationStudio.tsx Seletor, exemplos, prévia e download das lâminas
 src/lib/presentation-html.ts HTML autocontido, navegação, impressão e CSP sem rede
 shared/powerbi.ts    Contrato PowerBIReportSpec, assessment v2 e cobertura
-shared/powerbi-validation.ts Evidências, matriz e ciclos de homologação
+shared/powerbi-validation.ts Evidências manuais V1, matriz e ciclos de homologação
+shared/powerbi-evidence-v2.ts Contrato V2, escopo, contexto e independência de aquisição
+server/session-policy.ts Política local fail closed para memória e store compartilhado
 shared/powerbi-performance.ts Modelo e comparativo de tempos por baseline
 shared/powerbi-migration.ts Acesso, estratégias, seleção e evidências do plano
 shared/powerbi-synthetic.ts Gêmeo sintético, DAX simples e adaptador dbldatagen

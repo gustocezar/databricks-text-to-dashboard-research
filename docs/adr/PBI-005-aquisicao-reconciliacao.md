@@ -43,6 +43,8 @@ Cada observação futura precisa acrescentar, sem quebrar o contrato V1 atual:
 
 A migração do contrato deve ser versionada e validada. O modelo V1 existente continua aceito para evidências manuais, sem receber silenciosamente metadados fictícios.
 
+**Incremento local em 20/12/2026:** `app/shared/powerbi-evidence-v2.ts` implementa o contrato V2, scope policy, context guard, reconciliação por cobertura e criação de um pedido de destino sem valor ou execução da origem. As regressões sintéticas estão em `app/server/powerbi-evidence-v2.test.ts`. O V1, a interface e o endpoint 501 permanecem inalterados; nenhum adaptador online ou aquisição real foi implementado.
+
 ## 5. Fluxo e invariantes
 
 1. Validar escopo e fingerprint antes de autenticar ou consultar.

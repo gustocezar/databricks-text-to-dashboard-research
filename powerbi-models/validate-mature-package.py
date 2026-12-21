@@ -40,6 +40,7 @@ def main() -> None:
         "recorte-piloto-proposto.json",
         "linhagem-uc-proposta.json",
         "desenho-seguranca-destino.json",
+        "regressao-contratos-locais.json",
     }
     assert required_files <= {path.name for path in ANALYSIS.iterdir() if path.is_file()}
 
@@ -57,8 +58,15 @@ def main() -> None:
         for item in documents["fila-decisoes-negocio.json"]["decisions"]
     )
     evidence = state["evidence"]
-    assert evidence["applicationTestsPassed"] == 131
+    assert evidence["applicationTestsPassed"] == 151
     assert evidence["applicationTestsFailed"] == 0
+    assert evidence["focusedGovernanceContractTestsPassed"] == 20
+    assert evidence["evidenceV2Contract"] == "validated-local-synthetic-only"
+    assert evidence["sessionPolicy"] == "fail-closed-validated-local-external-store-not-implemented"
+    local_regression = documents["regressao-contratos-locais.json"]["results"]
+    assert local_regression["applicationTests"]["passed"] == evidence["applicationTestsPassed"]
+    assert local_regression["applicationTests"]["failed"] == 0
+    assert local_regression["focusedContractTests"]["passed"] == 20
     assert evidence["harnessTestsPassed"] == 68
     assert evidence["auditVulnerabilities"] == 0
     assert evidence["productDeployment"]["deploymentId"] == "01f1fcd050ae1e6ebf4df5a6866fbb33"
