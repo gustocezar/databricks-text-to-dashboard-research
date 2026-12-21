@@ -1,0 +1,109 @@
+{
+  "kind": "MatureVersionLocalExecutionState",
+  "version": 1,
+  "date": "2026-12-20",
+  "versionMatureDone": false,
+  "executionFoundation": {
+    "F0": "done",
+    "A1Package": "prepared-pending-human-decisions",
+    "pendingBusinessDecisions": 20,
+    "note": "A1 está preparado para revisão; nenhuma consolidação ou decisão de negócio foi executada automaticamente."
+  },
+  "integratedDoneGate": {
+    "depends_on": [
+      "A6",
+      "B4",
+      "C6"
+    ],
+    "authorization": "owner-final-acceptance",
+    "rule": "As três frentes precisam estar done; done-structural não satisfaz o gate."
+  },
+  "statusCounts": {
+    "blocked-authorization": 3,
+    "blocked-dependency": 10,
+    "blocked-human-decision": 2,
+    "done": 2,
+    "done-structural": 2
+  },
+  "completedLocally": [
+    "B0",
+    "B3"
+  ],
+  "completedStructuralOnly": [
+    "A0",
+    "C0"
+  ],
+  "evidence": {
+    "applicationTestsPassed": 131,
+    "applicationTestsFailed": 0,
+    "applicationTestsSource": "feat/presentation-studio@1e25378",
+    "auditVulnerabilities": 0,
+    "realHtmlAcceptance": "powerbi-models/analysis/ux001-html-real.json",
+    "productDeployment": {
+      "application": "text-to-dashboard",
+      "deploymentId": "01f1fcd050ae1e6ebf4df5a6866fbb33",
+      "status": "published",
+      "connectedAcceptanceIdentities": 1,
+      "scope": "Um workspace, uma identidade e recortes controlados; não comprova multiusuário ou produção distribuída."
+    },
+    "publishedHistoryIds": ["UX-001", "UX-002", "UX-003", "DEPLOY-005"],
+    "visualVariants": 6,
+    "presentationNarratives": 5,
+    "presentationHtml": true,
+    "pptxGenerated": false,
+    "acquisitionCapabilitiesDesigned": 18,
+    "multiuserCasesDesigned": 14,
+    "harnessTestsPassed": 68,
+    "g04ReadyForExecution": false,
+    "modelCallsExecuted": 0,
+    "smokeRunsExecuted": 0
+  },
+  "blockedNextActions": [
+    {
+      "gate": "A1",
+      "needed": "Decidir as 17 tabelas, duas medidas divergentes e o recorte do piloto."
+    },
+    {
+      "gate": "B1/A2",
+      "needed": "Aprovar recorte, arquitetura, aquisição, identidades e consentimentos antes de implementação online."
+    },
+    {
+      "gate": "B2",
+      "needed": "Aprovar provedor/store e ambiente com três identidades e duas réplicas."
+    },
+    {
+      "gate": "C1/G04",
+      "needed": "Aprovar escopo, modelos fixos, orçamento, timeouts, perfis, skills, MCPs e logins; autorizar smoke-model-access."
+    },
+    {
+      "gate": "C3/C5",
+      "needed": "Autorizações cleanup e pilot-execution separadas, somente após dependências."
+    },
+    {
+      "gate": "release",
+      "needed": "Aceites reais e autorizações específicas de publicação/deploy; não presumidos."
+    }
+  ],
+  "notExecuted": [
+    "migração",
+    "aquisição online",
+    "OAuth/consentimento",
+    "store externo",
+    "identidades reais",
+    "modelos",
+    "smokes",
+    "cleanup",
+    "campanha"
+  ],
+  "primaryArtifacts": [
+    "powerbi-models/analysis/backlog-versao-madura.json",
+    "powerbi-models/analysis/regressao-pos-ux001.json",
+    "powerbi-models/analysis/ux001-html-real.json",
+    "powerbi-models/analysis/matriz-suporte-aquisicao.json",
+    "powerbi-models/analysis/matriz-aceite-multiusuario.json",
+    "powerbi-models/analysis/g04-readiness.json",
+    "docs/adr/PBI-005-aquisicao-reconciliacao.md",
+    "docs/adr/GOV-001-sessoes-multiusuario.md",
+    "artifacts/real-v020/dashboard-real-ux001.html"
+  ]
+}
