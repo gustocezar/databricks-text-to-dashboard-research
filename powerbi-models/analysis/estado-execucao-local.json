@@ -38,9 +38,12 @@
     "C0"
   ],
   "evidence": {
-    "applicationTestsPassed": 131,
+    "applicationTestsPassed": 151,
     "applicationTestsFailed": 0,
-    "applicationTestsSource": "feat/presentation-studio@1e25378",
+    "applicationTestsSource": "feat/local-governance-contracts",
+    "focusedGovernanceContractTestsPassed": 20,
+    "evidenceV2Contract": "validated-local-synthetic-only",
+    "sessionPolicy": "fail-closed-validated-local-external-store-not-implemented",
     "auditVulnerabilities": 0,
     "realHtmlAcceptance": "powerbi-models/analysis/ux001-html-real.json",
     "productDeployment": {
@@ -73,7 +76,10 @@
     "lineageCandidates": 47,
     "lineageVerified": 0,
     "approvedSharedSemanticObjects": 0,
-    "destinationSecurityCasesDesigned": 6
+    "destinationSecurityCasesDesigned": 6,
+    "dashboardChartChunkMinifiedKb": 708.24,
+    "dashboardChartChunkGzipKb": 240.1,
+    "localContractsRegression": "powerbi-models/analysis/regressao-contratos-locais.json"
   },
   "blockedNextActions": [
     {
@@ -126,6 +132,9 @@
     "powerbi-models/analysis/recorte-piloto-proposto.json",
     "docs/adr/PBI-006-arquitetura-transicao-hibrida.md",
     "powerbi-models/analysis/linhagem-uc-proposta.json",
-    "powerbi-models/analysis/desenho-seguranca-destino.json"
+    "powerbi-models/analysis/desenho-seguranca-destino.json",
+    "app/shared/powerbi-evidence-v2.ts",
+    "app/server/session-policy.ts",
+    "powerbi-models/analysis/regressao-contratos-locais.json"
   ]
 }

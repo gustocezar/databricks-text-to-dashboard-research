@@ -2,6 +2,7 @@ import dotenv from 'dotenv'
 import { randomBytes } from 'node:crypto'
 import { normalizeRuntimeHost } from './runtime-host'
 import { parseStarterQuestions } from './starter-questions'
+import { resolveSessionPolicy } from './session-policy'
 import { parseDefaultBrand } from '../shared/branding'
 
 dotenv.config()
@@ -23,6 +24,7 @@ if (teamsRequested && !teamsEnabled) {
 if (appsMode && teamsRequested) {
   throw new Error('Hospede o endpoint do Teams no React+BFF externo. O proxy autenticado do Databricks Apps não é o endpoint do bot.')
 }
+const sessionPolicy = resolveSessionPolicy(process.env, production)
 
 export const config = {
   production,
@@ -30,6 +32,7 @@ export const config = {
   appBaseUrl: (process.env.APP_BASE_URL || process.env.DATABRICKS_APP_URL || 'http://localhost:7100').replace(/\/$/, ''),
   port: Number(process.env.PORT || process.env.DATABRICKS_APP_PORT || 7100),
   sessionSecret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
+  sessionPolicy,
   demoAvailable: process.env.DEMO_MODE !== 'false' && !production && !appsMode,
   databricksHost: host,
   databricksClientId: process.env.DATABRICKS_CLIENT_ID,

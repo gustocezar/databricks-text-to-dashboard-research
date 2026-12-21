@@ -19,6 +19,8 @@ Redis ou outro store pode substituir a referência somente por ADR operacional q
 
 O `MemoryStore` permanece apenas para desenvolvimento/teste explícito. Produção com mais de uma réplica ou exigência de reinício sem perda deve recusar inicialização quando o store externo não estiver configurado e saudável.
 
+**Incremento local em 20/12/2026:** `app/server/session-policy.ts` aplica fail closed na inicialização. Memória em produção exige `ALLOW_SINGLE_INSTANCE_MEMORY_SESSION=true` e uma réplica; `REQUIRE_SHARED_SESSION_STORE=true` ou `BFF_REPLICAS>1` bloqueia a inicialização. Flag/URL de store externo retorna `SESSION_STORE_PROVIDER_NOT_IMPLEMENTED`, sem fallback e sem fingir provider. Isso não implementa persistência, réplicas ou aceite multiusuário.
+
 ## 3. Requisitos do store
 
 - TTL alinhado ao cookie de oito horas, expiração no servidor e limpeza automática.
