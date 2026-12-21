@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createDemoDashboard } from './demo'
+import { createDashboardVariant } from '../shared/dashboard-variants'
 import { dashboardFileName, generateOfflineHtml } from '../src/lib/offline-html'
 
 test('HTML offline serializa dados sem permitir fechamento de script e bloqueia rede', () => {
@@ -43,6 +44,24 @@ test('HTML offline incorpora logo, paleta e regras da marca sem recursos externo
 
 test('nome do download é legível, limitado e sem caracteres de caminho', () => {
   assert.equal(dashboardFileName('Resultado e variação orçamentária'), 'resultado-e-variacao-orcamentaria.html')
+  assert.equal(dashboardFileName('Resultado e variação orçamentária', 'financeiro'), 'resultado-e-variacao-orcamentaria-financeiro.html')
   assert.equal(dashboardFileName('../../..'), 'dashboard.html')
   assert.equal(dashboardFileName('x'.repeat(120)).length, 85)
+  assert.equal(dashboardFileName('x'.repeat(120), 'governanca').length, 85)
+})
+
+test('HTML da variante conserva os dados canônicos e identifica o modelo escolhido', () => {
+  const original = createDemoDashboard('Resultado e variação orçamentária', 'financeiro')
+  const variant = createDashboardVariant(original, 'comercial')
+  const html = generateOfflineHtml(variant, '/* runtime controlado */', 'Apache License 2.0')
+  const payload = html.match(/<script id="dashboard-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+  assert.ok(payload)
+  const exported = JSON.parse(payload)
+  assert.equal(exported.modelId, 'comercial')
+  assert.deepEqual(exported.table, original.table)
+  assert.deepEqual(exported.kpis, original.kpis)
+  assert.deepEqual(exported.sql, original.sql)
+  assert.equal(exported.narrative, original.narrative)
+  assert.equal(exported.generatedAt, original.generatedAt)
+  assert.equal(exported.conversationId, original.conversationId)
 })

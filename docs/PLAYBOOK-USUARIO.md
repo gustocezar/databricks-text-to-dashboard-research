@@ -503,7 +503,7 @@ O teste com uma segunda identidade e um acesso negado controlado ainda está pen
 
 No **Genie One oficial web**, a pergunta dos cinco produtos também foi concluída com os mesmos valores quando o Agent Bakehouse foi selecionado explicitamente. No modo Auto, outro domínio foi escolhido; por isso, confira sempre o Agent e a fonte antes de aceitar a resposta.
 
-O detalhamento histórico e a nova rodada estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 a 10.
+O detalhamento histórico e a nova rodada estão em `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`, seções 8 a 10. Em uma cópia local posterior, a correção UX-001 passou a renderizar o negrito com segurança e manteve pesquisa, filtro e ausência de rede em 1440/375 px; o aceite local está na seção 19. A correção foi publicada e verificada no HTML analítico do deployment `01f1fca3fd961d048448c173fab4636f`, conforme a seção 24.
 
 ### Laboratório Power BI — validação local e no Databricks Apps
 
@@ -522,3 +522,55 @@ Na sequência, o caminho **Sem CLI** foi validado com processos reais sem o exec
 O aceite de integridade visual usou um PBIT de teste com 11 visuais e nomes propositalmente longos. React, blueprint e HTML offline apresentaram os nomes completos, quebra de linha em KPIs e gráficos e inventário dos visuais fora do canvas, em desktop de 1440 px e celular de 375 px, sem overflow horizontal nem erros de console. A regressão final passou a **106 testes**, mantendo lint, build, auditoria e Chrome offline aprovados. Detalhes na seção 18 do aceite.
 
 Esse aceite comprova a leitura estrutural, a navegação, a comparação de evidências, o planejamento e a simulação, **não** a migração de um relatório empresarial. Ainda faltam testar um arquivo real do trabalho, conectar um link com autorização Microsoft, buscar autonomamente os números, reconciliar DAX, migrar permissões e publicar/aceitar o destino escolhido. Detalhes nas seções 11 a 15 do aceite.
+
+
+## 15. Explorar versões do mesmo relatório
+
+Depois de gerar um dashboard por pergunta em texto, use a seção **Versões do relatório** para escolher Executivo, Comercial, Operacional, Analítico, Financeiro ou Governança.
+
+1. Clique na versão desejada.
+2. Compare os gráficos com os campos disponíveis.
+3. Confira a tabela e os KPIs, que permanecem os mesmos.
+4. Se quiser uma cópia, selecione **Baixar HTML interativo** enquanto essa versão estiver marcada.
+
+A troca é imediata e **não executa uma nova consulta**. Dados, KPIs, narrativa, SQL, data e identificação da conversa não mudam. O nome do arquivo inclui o modelo escolhido para ajudar a distinguir os downloads.
+
+Nem todo gráfico serve para todo resultado. Gauge e radar exigem percentuais compatíveis; heatmap exige duas categorias e uma medida; dispersão exige duas medidas e pelo menos seis linhas. Quando o formato não é adequado, o aplicativo usa uma apresentação mais simples. Boxplot e waterfall permanecem preservados. Revise se o gráfico ajuda a responder sua pergunta antes de compartilhar.
+
+### Validação local e publicada desta capacidade
+
+Em 20 de dezembro de 2026, o fluxo sintético foi percorrido no Chrome com as seis versões. Nenhuma nova geração foi registrada, os dados permaneceram iguais e o HTML da versão analítica abriu offline com três gráficos e zero requisições externas. O seletor usou três colunas no desktop e duas em 375 px, sem overflow. Detalhes na seção 22 do aceite.
+
+Na mesma data, uma primeira tentativa de nova consulta encontrou **HTTP 503 / App Not Available**. Após inicialização autorizada do app existente e login gerenciado, a sessão respondeu HTTP 200 e a pergunta dos cinco produtos foi concluída no Genie com HTTP 200, cinco linhas e KPI **55.713**. O HTML publicado das 15:05 passou em dados, pesquisa, filtro, responsividade e isolamento de rede, mas ainda exibia `**` na narrativa antes do novo deploy. O harness local repetiu as seis versões sobre esse snapshot real sem novas gerações. Detalhes na seção 23 do aceite.
+
+Depois da correção de uma falha inicial de build, o incremento foi publicado no deployment `01f1fca3fd961d048448c173fab4636f`. Às **15:38**, uma nova consulta respondeu HTTP 200 com cinco linhas e KPI **55.713**. As seis versões publicadas preservaram dados, SQL, data e conversa, e a rede registrou somente a geração inicial. O HTML analítico publicado abriu offline com narrativa em negrito e zero rede. A regressão final aprovou **120 testes**, lint, build e auditoria. Detalhes na seção 24 do aceite.
+
+## 16. Criar uma apresentação com os números
+
+Depois de gerar um dashboard por pergunta em texto, abra **Criar apresentação com estes números**. Essa etapa não substitui os seis modelos visuais: ela organiza os mesmos números em uma história adequada ao público e à decisão.
+
+| Opção | Quando usar |
+|---|---|
+| **Números & indicadores** | Apresentar fatos, valores e evidências em sequência direta. |
+| **Storytelling técnico** | Explicar pergunta, método, evidências, SQL e limites para uma equipe técnica. |
+| **Mista** | Combinar leitura de negócio e rastreabilidade técnica. |
+| **Diretoria/executiva** | Concentrar resultado, desvios e decisões para a liderança. |
+| **Defesa de indicador** | Sustentar um avanço ou sinalizar um risco com evidências. |
+
+Na defesa, selecione o indicador e escolha **Exaltar avanço** ou **Sinalizar risco**. O sistema ajuda a estruturar a argumentação, mas não afirma sozinho que um indicador causou o cumprimento da meta nem que um problema certamente ocorrerá. Complete a revisão com causa, contexto, exposição, probabilidade, impacto e plano quando esses elementos forem necessários.
+
+### Outliers e metas
+
+O painel apresenta pontos fora do padrão pelo critério **1,5 × IQR**, quando há pelo menos quatro valores numéricos compatíveis. Use **Defender um indicador** no exemplo sugerido para abrir uma narrativa sobre aquele ponto. Um outlier é um convite à investigação, não prova de erro, fraude, causa ou impacto. Boxplot, waterfall e gauge não entram nessa detecção.
+
+A comparação com meta aparece somente quando o resultado contém campos explícitos, como **Realizado** e **Meta**. Confira a semântica antes de apresentar: ficar acima da meta pode ser positivo para receita e negativo para custo ou atraso.
+
+### Prévia, download e PDF
+
+1. Escolha a narrativa e, se aplicável, indicador e tom.
+2. Navegue pelas lâminas na prévia e confira números, afirmações e limites.
+3. Selecione **Baixar apresentação HTML**.
+4. Abra o arquivo em um navegador moderno; ele funciona sem internet e sem nova consulta.
+5. Para gerar PDF, selecione **Imprimir / salvar PDF** e use a opção de salvar em PDF do navegador.
+
+O arquivo não é PPTX. Como qualquer exportação, ele contém uma cópia dos dados exibidos e deve ser compartilhado somente com pessoas autorizadas. Este recurso foi validado localmente e publicado no Databricks Apps; uma pergunta Bakehouse real confirmou as cinco narrativas, os dois tons, o outlier e o HTML offline com uma identidade. Outros números, identidades e permissões continuam exigindo aceite próprio. Detalhes nas seções 25 e 26 do aceite.

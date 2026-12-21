@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
-import { Database, Download, FlaskConical, LoaderCircle, Palette, ShieldCheck, TableProperties } from 'lucide-react'
+import { Check, Database, Download, FlaskConical, LayoutTemplate, LoaderCircle, Palette, ShieldCheck, TableProperties } from 'lucide-react'
 import { api } from '../lib/api'
 import { dashboardFileName, generateOfflineHtml } from '../lib/offline-html'
-import type { DashboardSpec } from '../../shared/dashboard'
+import { DASHBOARD_MODELS, type DashboardSpec, type ModelId } from '../../shared/dashboard'
 import { DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
+import { PresentationStudio } from './PresentationStudio'
 
 const DashboardChart = lazy(() => import('./DashboardChart').then((module) => ({ default: module.DashboardChart })))
 
@@ -11,12 +12,14 @@ interface Props {
   dashboard: DashboardSpec
   brand?: BrandConfig
   onSuggestion: (question: string) => void
+  onVariantChange?: (modelId: ModelId) => void
 }
 
-export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }: Props) {
+export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion, onVariantChange }: Props) {
   const visibleRows = dashboard.table.rows.slice(0, 12)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
+  const activeModel = DASHBOARD_MODELS.find((model) => model.id === dashboard.modelId) || DASHBOARD_MODELS[0]
 
   const exportOffline = async () => {
     setExporting(true)
@@ -27,7 +30,7 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
       const link = document.createElement('a')
       link.href = url
-      link.download = dashboardFileName(dashboard.title)
+      link.download = dashboardFileName(dashboard.title, dashboard.modelId)
       document.body.append(link)
       link.click()
       link.remove()
@@ -60,6 +63,22 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion }
       </div>
 
       {exportError && <div className="error-banner" role="alert">{exportError}</div>}
+
+      {onVariantChange && <section className="report-variants" aria-labelledby="report-variants-title">
+        <div className="variant-heading">
+          <div><p className="overline">VERSÕES DO RELATÓRIO</p><h3 id="report-variants-title">Escolha como explorar o mesmo resultado</h3><p>Os gráficos se adaptam aos campos disponíveis. Nenhuma nova consulta é executada.</p></div>
+          <LayoutTemplate size={22} aria-hidden="true" />
+        </div>
+        <div className="variant-grid" role="group" aria-label="Modelos de apresentação do relatório">
+          {DASHBOARD_MODELS.map((model) => <button type="button" key={model.id} className={`variant-option ${dashboard.modelId === model.id ? 'selected' : ''}`} aria-pressed={dashboard.modelId === model.id} onClick={() => onVariantChange(model.id)}>
+            <span className="variant-name">{dashboard.modelId === model.id && <Check size={15} aria-hidden="true" />}<strong>{model.shortName}</strong></span>
+            <small>{model.charts}</small>
+          </button>)}
+        </div>
+        <p className="variant-status" role="status">Exibindo <strong>{activeModel.name}</strong>. Dados, KPIs, narrativa e SQL permanecem inalterados.</p>
+      </section>}
+
+      {onVariantChange && <PresentationStudio key={dashboard.generatedAt} dashboard={dashboard} brand={brand} />}
 
       {dashboard.truncated && <div className="truncation-note" role="note">{dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.'}</div>}
 

@@ -65,6 +65,7 @@ O fluxo separado **Importar Power BI** aceita arquivos PBIX/PBIT/PBIP como fonte
 - Bundle `databricks.yml` com `resources.apps.config`, além de assistente `npm run setup:apps` com confirmação antes do deploy.
 - Integração com Genie Conversation API e normalização dos resultados.
 - Exportação de HTML autônomo com ECharts incorporado, filtro por gráfico e pesquisa na tabela.
+- Estúdio de apresentações com cinco narrativas, dois tons de defesa de indicador, outliers por 1,5 × IQR e download HTML navegável/imprimível em PDF, derivado do mesmo `DashboardSpec` sem nova consulta; não gera PPTX e foi publicado/validado no Databricks Apps com uma identidade.
 - Sessão HttpOnly, proteção de origem, Helmet, rate limit, validação Zod e allowlists.
 - Testes de unidade/integração, lint, build e scripts de validação visual.
 - Seleção automática de porta local em faixa limitada, incluindo prevenção de conflito HMR e ajuste da origem loopback; a porta do Apps é preservada.
@@ -274,7 +275,7 @@ A decisão de canal é separada da decisão de layout. O mesmo Genie Agent pode 
 | **Apps + React ou React+BFF** | Caminho customizado com seis modelos, gráficos, marca, narrativa, tabela, SQL e HTML | Implementado; v0.2.0 publicada e revalidada no Apps com uma identidade e quatro perguntas; OAuth local e BFF externo ainda pendentes |
 | **Teams customizado** | Adaptive Card + deep link para a experiência customizada | Fase 1 implementada/testada localmente; mensagem real pendente |
 | **Teams Tab/dialog, Apps iframe e AI/BI embedding** | Experiências incorporadas ou AI/BI já publicado | Não implementados/validados; exigem incrementos e critérios próprios |
-| **HTML interativo** | Snapshot offline gerado pelo React | Implementado; HTML sintético e novo HTML real v0.2.0 aprovados no Chrome offline com abertura automática, gráfico, pesquisa, filtro e zero requisições HTTP/HTTPS; narrativa mantém limitação cosmética de Markdown |
+| **HTML interativo** | Snapshot offline gerado pelo React | Implementado; HTML sintético e real aprovados no Chrome offline com abertura automática, gráfico, pesquisa, filtro e zero requisições HTTP/HTTPS; correção UX-001 publicada e verificada no HTML analítico real em 1440/375 px |
 
 O **Databricks Genie app oficial no Teams** é a recomendação inicial quando o requisito é apenas Q&A governado no Teams, pois elimina o bot e o BFF próprios para esse recorte. Ele não substitui o MVP quando são necessários escolha de layout, marca, React customizado ou HTML interativo. O app oficial usa OBO, aplica permissões Unity Catalog, permite fixar um Agent e registra a origem `teams` na auditoria. A instalação pelo marketplace e os consentimentos são ações de administradores; e-mails Microsoft/Databricks devem coincidir e a rota pelo serviço central em East US 2 precisa de revisão de segurança.
 
@@ -876,7 +877,7 @@ No modo local, o botão de login só é habilitado quando host, client ID, clien
 
 ### Testes automatizados atuais
 
-A suíte atual contém **93 testes**; a baseline v0.2.0 continha 56. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
+A suíte atual contém **131 testes**; a baseline v0.2.0 continha 56. Onze regressões em `server/dashboard-presentation.test.ts` cobrem as cinco narrativas, outliers, metas, defesa de indicador, HTML e nomes de arquivo. Cinco regressões em `server/genie-presentation.test.ts` verificam especificamente:
 
 - IDs fora de medidas/KPIs, nome composto e ranking ordenado pela receita;
 - medida não aditiva rotulada como primeira linha, sem falso total;
@@ -978,7 +979,7 @@ Cada modalidade recebe um estado **aprovada**, **aprovada com restrições**, **
 | Heurísticas Genie limitadas | Nem todos os 14 tipos são gerados automaticamente | Evoluir adaptador por intenção e schema. |
 | Tabela React limitada a 12 linhas | Não substitui explorador tabular completo | Adicionar paginação/virtualização. |
 | HTML copiável | Dados podem circular fora da governança | Classificação, aviso, política de compartilhamento e alternativa online. |
-| Markdown da narrativa no HTML | A narrativa real apresentou marcadores `**` literalmente; dados e gráficos não foram afetados | Implementar renderização segura ou remover marcação antes de inserir texto; manter CSP e testes contra XSS. |
+| Markdown da narrativa no HTML | UX-001 publicada e verificada no HTML analítico real: cinco elementos `strong` e nenhum `**` visível; snapshots anteriores preservam o comportamento histórico | Manter parser restrito, CSP e regressões contra XSS; repetir o aceite real em novos workspaces e formatos. |
 | Bundle ECharts grande | Build avisa sobre chunk acima de 500 kB | Otimizar imports e medir desempenho. |
 | Sem PDF/histórico | Fluxo ainda é MVP | Planejar incrementos separados. |
 | Outros deploys do Apps não executados | Runtimes e autorizações podem variar entre workspaces | Repetir o aceite controlado em cada workspace; o host sem protocolo do runtime já é normalizado e testado. |
@@ -1307,3 +1308,78 @@ O avaliador executa apenas agregações simples sem filtros: `SUM`, `AVERAGE`, `
 A suíte final registra 93 testes. O aceite PBIT no Chrome percorreu as quatro estratégias e o perfil de performance, downloads e abertura offline, em 1440/375 px sem overflow, erros de console ou HTTP. `python -m py_compile` aprovou a sintaxe do script gerado; não houve execução no Databricks. Detalhes na seção 15 do aceite.
 
 Não ampliar essa evidência para: extração VertiPaq, tradução DAX completa, Power Query, números reais, RLS/OLS, desempenho de produção, publicação AI/BI, escrita PBIP ou deploy. Esses itens continuam gates separados.
+
+
+## 25. Incremento local de narrativa e desenhos da versão madura
+
+Em 20 de dezembro de 2026, a narrativa offline passou a usar um parser restrito e nós DOM explícitos, sem `innerHTML`. O subconjunto suporta negrito, itálico, código inline, quebras e links HTTPS sem credenciais; entradas inseguras permanecem texto. A cópia `dashboard-real-ux001.html` foi validada no Chrome em 1440/375 px com pesquisa, filtro, seis negritos, sete quebras e zero rede; a origem foi preservada. A regressão local registrou 111 testes, lint, build e audit aprovados. Detalhes na seção 19 do aceite.
+
+Também foram preparados os ADRs propostos `docs/adr/PBI-005-aquisicao-reconciliacao.md` e `docs/adr/GOV-001-sessoes-multiusuario.md`. Eles definem adaptadores independentes de origem/destino, cobertura explícita DAX/Power Query, store externo com falha segura e 14 casos reais de governança. Nenhum adaptador online/store foi implementado ou provisionado e PBI-005/GOV-001 continuam abertos. A correção UX-001 foi inicialmente validada localmente e depois publicada e verificada no HTML analítico real, conforme a seção 24 do aceite; isso não amplia a cobertura para segunda identidade ou permissões diferentes.
+
+
+## 26. Versões do mesmo relatório e rotas de evolução visual
+
+### 26.1 Apresentações derivadas sem nova consulta
+
+O fluxo de pergunta em texto passa a oferecer os seis modelos depois que o `DashboardSpec` já foi retornado. `Home.tsx` mantém o resultado canônico e o `modelId` apresentado; `createDashboardVariant()` em `shared/dashboard-variants.ts` deriva uma cópia de apresentação por transformação pura. A prévia de migração Power BI reutiliza `DashboardView`, mas não exibe esse seletor porque já possui sua própria escolha de layout antes da simulação.
+
+A troca não chama recomendação, Genie nem `POST /api/dashboards/generate`. Permanecem preservados `kind`, `version`, título, pergunta, fonte, `generatedAt`, narrativa, KPIs, tabela, SQL, perguntas sugeridas, `conversationId`, `rowCount` e truncamento. As colunas e linhas dos gráficos também são preservadas; somente tipo, campos de representação e nota podem mudar. O mesmo objeto é retornado quando o modelo escolhido já está ativo.
+
+As regras evitam representações semanticamente indevidas: gauge e radar exigem significado percentual e escala 0–100; dispersão exige duas medidas e seis linhas; heatmap exige duas categorias e uma medida; boxplot e waterfall não são convertidos. Categorias, temporalidade e composição orientam barras, linha, área, rosca e treemap. Não há inferência de novas medidas nem alteração de números.
+
+`dashboardFileName(title, modelId)` mantém compatibilidade quando o segundo argumento é omitido e acrescenta o ID quando informado. O HTML incorpora a variante selecionada, com o mesmo `DashboardSpec` canônico nos campos preservados e a CSP offline já existente.
+
+### 26.2 Avaliação das opções propostas
+
+A análise abaixo é de **adequação à arquitetura atual**, não uma auditoria atualizada de recursos, segurança ou versões dos projetos sugeridos. Nenhuma integração externa foi adicionada neste incremento.
+
+| Opção ou categoria | Ganho potencial | Decisão para este projeto |
+|---|---|---|
+| ECharts + variantes locais | Mais formas de leitura com o mesmo snapshot, sem infraestrutura ou nova consulta | **Implementado agora**, com allowlist e testes de compatibilidade. |
+| Evidence e narrativa SQL + Markdown | Relatórios versionáveis e narrativas executivas mais ricas | Avaliar como evolução de autoria/exportação, sem substituir o fluxo Genie/OBO. |
+| Rill, Lightdash e Bruin DAC | Dashboard-as-code, métricas versionáveis e destino para Git/CI | Avaliar exportadores a partir de contratos canônicos; não executar outra engine dentro do BFF atual. |
+| D3 | Controle fino para visuais que a allowlist ECharts não representa | Adicionar somente sob um caso visual comprovado, com renderizador React/offline e testes próprios. |
+| Netdata e Grafana | Observabilidade de aplicação, infraestrutura e séries operacionais | Usar para monitoramento, não como apresentação do relatório Genie nem como dependência de exportação. |
+| Superset e Metabase | Self-service e portal de BI para equipes de negócio | Tratar como destinos/arquiteturas separadas, com identidade, camada semântica e aceite próprios. |
+| Dash, Reflex, NiceGUI e Panel | Aplicações analíticas customizadas em Python | Considerar apenas se o requisito de stack mudar; não criar uma segunda stack neste incremento. |
+| nao e anfra | Exploração de BI agêntico e geração orientada por camada semântica | Manter como pesquisa; exigir revisão de governança, segurança e maturidade antes de qualquer prova de conceito. |
+
+A recomendação é preservar o núcleo `DashboardSpec` e OAuth/OBO, evoluindo primeiro para narrativa SQL+Markdown e exportação dashboard-as-code. Integrações não devem duplicar consultas nem contornar o Genie e as permissões do Unity Catalog.
+
+### 26.3 Gates e evidência local e publicada
+
+Sete testes novos cobrem os seis modelos, imutabilidade, campos canônicos, top 5 de receita, dispersão, gauge, radar, heatmap, boxplot/waterfall, nome do arquivo e payload exportado. Duas regressões adicionais cobrem o histórico presente/ausente nos hooks de build. A cadeia final registra **120 testes**, lint, build e auditoria sem vulnerabilidades conhecidas.
+
+`npm run test:variants:chrome` automatiza o fluxo real da demonstração em Chrome, exigindo o servidor local ativo. O aceite percorreu os seis botões com zero novas gerações, preservou KPIs/narrativa/tabela/data, baixou a versão analítica e abriu o arquivo com três canvas e zero requisições externas. Desktop usou três colunas e mobile 375 px duas, com alvos acima de 44 px e sem overflow após o redimensionamento dos gráficos. Quatro capturas foram revisadas em `artifacts/variant-validation-qXyZ2G/`.
+
+Em 20 de dezembro de 2026, a primeira publicação falhou porque o build remoto não tinha `melhoria-continua/registros.json` fora de `app/`; o deployment anterior permaneceu ativo. DEPLOY-005 corrigiu o hook com validação estrita no repositório e ausência explícita no pacote autônomo. O deployment `01f1fca3fd961d048448c173fab4636f` foi concluído e verificado como `RUNNING`/`ACTIVE`/`SUCCEEDED`.
+
+A consulta das 15:38 respondeu HTTP 200 com cinco linhas e KPI 55.713. As seis variantes publicadas preservaram os campos canônicos e geraram somente um `POST /api/dashboards/generate`. O HTML analítico publicado passou offline, sem rede, sem `**` visíveis e com cinco elementos `strong`. O smoke Power BI com `ICATU.pbit` importou 8 páginas e 190 visuais e manteve a prévia sintética separada do fluxo de pergunta. Detalhes na seção 24 do aceite.
+
+Não houve commit ou push, nem se declara integração com D3, Netdata, Grafana ou as demais plataformas avaliadas. Segunda identidade, permissões diferentes e reconciliação independente permanecem pendentes.
+
+## 27. Apresentações narrativas, outliers e defesa de indicador
+
+### 27.1 Contrato e arquitetura local
+
+`shared/dashboard-presentation.ts` acrescenta uma camada de composição sobre o `DashboardSpec`, sem alterar o contrato canônico nem os seis modelos visuais. `createDashboardPresentation(dashboard, { mode, tone, indicatorId })` produz `DashboardPresentation` com até sete `PresentationSlide`; a transformação não muta o dashboard e não executa consulta, LLM ou dependência externa. Os modos são `indicadores`, `tecnica`, `mista`, `executiva` e `indicador`; a defesa aceita `avanco` ou `risco` e um indicador elegível.
+
+`PresentationStudio.tsx` oferece os modos, indicador/tom, outliers com exemplo, prévia paginada e download. É renderizado por `DashboardView` somente no fluxo de pergunta em texto, identificado pela presença de `onVariantChange`; a prévia Power BI permanece sem esse estúdio. Trocar narrativa não chama `POST /api/dashboards/generate`.
+
+`src/lib/presentation-html.ts` gera o HTML autocontido e seu nome seguro. O arquivo usa CSP `default-src 'none'` e `connect-src 'none'`, imagens somente como `data:`, conteúdo escapado, navegação inline por botões/teclado e `@media print`. O download não chama `/api/dashboards/export-runtime`. **Imprimir / salvar PDF** delega a paginação ao navegador; não existe exportação PPTX nesta etapa.
+
+### 27.2 Regras analíticas e linguagem
+
+A detecção usa cercas de Tukey de **1,5 × IQR**, somente com quatro ou mais valores numéricos e IQR não zero. Boxplot, waterfall e gauge são excluídos. O resultado é um `OutlierInsight` para investigação, nunca classificação automática de erro, causa, fraude, impacto ou favorabilidade.
+
+`detectTargetComparisons()` exige campos explícitos como Realizado e Meta e expõe diferença aritmética. A interface preserva a ressalva de que exceder a meta pode ser positivo ou negativo conforme a medida. A defesa de avanço apresenta evidência sem atribuir causalidade isolada; a de risco apresenta cenário e plano sem prometer consequência, exigindo revisão de causa, exposição, probabilidade e impacto.
+
+As lâminas limitam-se a quatro KPIs principais e oito linhas de evidência visual. A narrativa técnica inclui pergunta, método, SQL original e limites; a executiva privilegia resultado e desvios; a mista combina rastreabilidade e negócio. Nenhum modo cria medidas, números ou metas.
+
+### 27.3 Gates e estado de entrega
+
+Onze testes novos cobrem modos, imutabilidade, evidências, SQL, IQR, amostra insuficiente, seleção por medida, meta, avanço/risco, escape/CSP e nome. A regressão final aprovou **131 testes**, lint, build e `npm audit` com zero vulnerabilidades conhecidas. O aviso de chunk ECharts acima de 500 kB permanece.
+
+`npm run test:presentations:chrome` exige o servidor local ativo e produz `artifacts/presentation-validation-*`. O aceite `presentation-validation-s0Pxoz` percorreu os cinco modos com 5, 7, 6, 5 e 5 lâminas, zero novas gerações, defesa de risco sem causalidade e download executivo de cinco lâminas. O HTML abriu offline, navegou e fez zero requisições externas. Desktop/mobile de 375 px não tiveram overflow; quatro capturas foram revisadas. A primeira captura inadequada durante rolagem suave não foi aceita; o harness foi corrigido para rolagem instantânea e repetido.
+
+A arquitetura aproveita princípios já documentados do Agent Foundry (relatório estruturado) e Kasal (superfícies declarativas), sem nova integração. **Estado:** `published` no deployment `01f1fcd050ae1e6ebf4df5a6866fbb33`. A consulta real das 20:55 respondeu HTTP 200 com cinco produtos e KPI 55.713; cinco narrativas e dois tons mantiveram uma única geração, o download não chamou o runtime e o HTML real passou offline em 1440/375 px. Detalhes na seção 26 do aceite. Não houve commit ou push. Segunda identidade, permissões diferentes, reconciliação independente e PPTX permanecem fora do aceite.

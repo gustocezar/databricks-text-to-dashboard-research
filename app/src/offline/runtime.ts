@@ -2,6 +2,7 @@ import { echarts } from '../charts/echarts'
 import { optionFor } from '../charts/options'
 import type { Cell, ChartSpec, DashboardSpec } from '../../shared/dashboard'
 import { DEFAULT_BRAND, normalizeBrandConfig, type BrandConfig } from '../../shared/branding'
+import { appendRestrictedMarkdown } from './markdown-dom'
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
   const node = document.createElement(tag)
@@ -108,7 +109,9 @@ export function render(root: HTMLElement, dashboard: DashboardSpec, brand: Brand
   }
 
   const narrative = element('section', 'offline-narrative')
-  narrative.append(element('h2', undefined, 'Leitura do resultado'), element('p', undefined, dashboard.narrative))
+  const narrativeText = element('p')
+  appendRestrictedMarkdown(narrativeText, dashboard.narrative)
+  narrative.append(element('h2', undefined, 'Leitura do resultado'), narrativeText)
   shell.append(narrative)
 
   if (dashboard.table.columns.length) {

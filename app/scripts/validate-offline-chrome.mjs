@@ -14,6 +14,7 @@ const chromePath = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Co
 if (!existsSync(chromePath)) throw new Error('Google Chrome não encontrado. Defina CHROME_BIN com o executável do navegador.')
 
 const dashboard = createDemoDashboard('Valide a abertura automática, os gráficos e a pesquisa offline.', 'comercial')
+dashboard.narrative = '**Resultado conferido** com *recorte* e `SUM(totalPrice)`.\n[Fonte segura](https://example.com) [link inseguro](javascript:alert(1)) <img src=x onerror=alert(1)>'
 const [runtime, license] = await Promise.all([
   readFile(path.join(appRoot, 'offline-runtime', 'offline-dashboard.iife.js'), 'utf8'),
   readFile(path.join(appRoot, 'node_modules', 'echarts', 'LICENSE'), 'utf8'),
@@ -109,6 +110,33 @@ try {
   assert.equal(initial.canvases, 3)
   assert.equal(initial.rows, 5)
   assert.doesNotMatch(initial.text, /Carregando dashboard offline|Não foi possível renderizar/)
+  const markdown = await evaluate(`(() => {
+    const narrative = document.querySelector('.offline-narrative p')
+    const safeLink = narrative.querySelector('a[href="https://example.com/"]')
+    return {
+      bold: narrative.querySelector('strong')?.textContent,
+      italic: narrative.querySelector('em')?.textContent,
+      code: narrative.querySelector('code')?.textContent,
+      breaks: narrative.querySelectorAll('br').length,
+      safeTarget: safeLink?.target,
+      safeRel: safeLink?.rel,
+      links: narrative.querySelectorAll('a').length,
+      rawHtmlVisible: narrative.textContent.includes('<img src=x onerror=alert(1)>'),
+      unsafeLinkVisible: narrative.textContent.includes('[link inseguro](javascript:alert(1))'),
+      injectedElements: narrative.querySelectorAll('img, script, iframe, object').length,
+    }
+  })()`)
+  assert.equal(markdown.bold, 'Resultado conferido')
+  assert.equal(markdown.italic, 'recorte')
+  assert.equal(markdown.code, 'SUM(totalPrice)')
+  assert.equal(markdown.breaks, 1)
+  assert.equal(markdown.safeTarget, '_blank')
+  assert.match(markdown.safeRel, /noopener/)
+  assert.match(markdown.safeRel, /noreferrer/)
+  assert.equal(markdown.links, 1)
+  assert.equal(markdown.rawHtmlVisible, true)
+  assert.equal(markdown.unsafeLinkVisible, true)
+  assert.equal(markdown.injectedElements, 0)
 
   const search = await evaluate(`(() => {
     const input = document.querySelector('.offline-search input')
@@ -149,6 +177,28 @@ try {
   assert.deepEqual(externalRequests, [])
   assert.deepEqual(externalResources, [])
 
+  await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true })
+  await send('Page.reload', { ignoreCache: true })
+  let mobileOpened = false
+  const mobileDeadline = Date.now() + 15_000
+  while (Date.now() < mobileDeadline) {
+    mobileOpened = await evaluate("document.readyState === 'complete' && window.innerWidth === 375 && Boolean(document.querySelector('.offline-shell'))")
+    if (mobileOpened) break
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+  assert.equal(mobileOpened, true, 'HTML não reabriu com viewport móvel de 375 px')
+  const mobile = await evaluate(`({
+    viewport: window.innerWidth,
+    pageWidth: document.documentElement.scrollWidth,
+    narrativeWidth: document.querySelector('.offline-narrative').getBoundingClientRect().width,
+  })`)
+  assert.equal(mobile.viewport, 375)
+  assert.equal(mobile.pageWidth <= mobile.viewport, true, 'HTML apresentou overflow horizontal no celular')
+  const mobileScreenshotPath = path.join(artifacts, 'dashboard-offline-v020-mobile.png')
+  const mobileScreenshot = await send('Page.captureScreenshot', { format: 'png' })
+  await writeFile(mobileScreenshotPath, Buffer.from(mobileScreenshot.data, 'base64'))
+  assert.deepEqual(networkRequests.filter((url) => /^https?:/i.test(url)), [])
+
   console.log(JSON.stringify({
     ok: true,
     browser: 'Google Chrome headless',
@@ -157,6 +207,8 @@ try {
     canvases: initial.canvases,
     search: search.count,
     chartFilter: 'Qualificados aplicado e restaurado',
+    markdown: 'negrito, itálico, código, quebra e HTTPS seguro; HTML bruto e javascript: como texto',
+    mobile: { viewport: mobile.viewport, pageWidth: mobile.pageWidth, screenshot: mobileScreenshotPath },
     html: htmlPath,
     screenshot: screenshotPath,
   }, null, 2))

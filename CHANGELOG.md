@@ -2,6 +2,47 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O versionamento reflete o estado do MVP e não representa certificação de produção.
 
+## [Não versionado] — 2026-12-20
+
+### Adicionado
+
+- Estúdio local com cinco narrativas derivadas do mesmo `DashboardSpec`: **Números & indicadores**, **Storytelling técnico**, **Mista**, **Diretoria/executiva** e **Defesa de indicador**, esta última com os tons **Exaltar avanço** e **Sinalizar risco**.
+- Detecção determinística de outliers por **1,5 × IQR**, com mínimo de quatro valores e exclusão de boxplot, waterfall e gauge; cada ponto é apresentado para investigação, sem presumir erro, causa ou impacto.
+- Comparações aritméticas entre campos explícitos de realizado e meta, sem inferir favorabilidade; defesa de indicador sem alegações automáticas de causalidade, meta atingida ou dano certo.
+- Prévia paginada e download de apresentação HTML autocontida, navegável por botões/teclado e imprimível em PDF pelo navegador, sem nova consulta, nova dependência ou chamada de LLM. Não é PPTX.
+- Onze regressões e o harness `test:presentations:chrome`, cobrindo os cinco modos, defesa de risco, download, offline, rede e responsividade.
+
+- Parser restrito para narrativa HTML offline, com negrito, itálico, código inline, quebras de linha e links HTTPS sem credenciais; HTML bruto, delimitadores incompletos e esquemas inseguros permanecem como texto, sem `innerHTML`.
+- Aceites Chrome separados para massa sintética e cópia do HTML real v0.2.0, com narrativa, pesquisa, filtro, rede e viewport móvel sincronizado; o HTML real anterior é preservado.
+- ADRs propostos para aquisição/reconciliação Power BI e sessões multiusuário, acompanhados de matrizes de suporte e de 14 casos de governança real.
+- Seletor com seis versões do mesmo relatório após a geração, derivado localmente do `DashboardSpec` sem repetir Genie ou `POST /api/dashboards/generate`; dados, KPIs, narrativa, SQL, data e conversa permanecem preservados.
+- Regras de compatibilidade para dispersão, gauge, radar, heatmap, treemap e fallbacks, preservando boxplot/waterfall e evitando interpretar receita como percentual apenas pela faixa numérica.
+- Download da apresentação selecionada com o ID do modelo no nome e no payload, além do harness `test:variants:chrome` para rede, exportação, offline e responsividade.
+- Harness `test:variants:real:chrome` para aplicar a interface local a um `DashboardSpec` real exportado, interceptando somente a geração inicial e verificando as seis versões sem novas consultas.
+- Análise de adequação para D3, Netdata, Grafana, Rill, Lightdash, Evidence, Bruin, Superset, Metabase, frameworks Python e BI agêntico; nenhuma dependência ou integração externa foi adicionada.
+
+### Corrigido
+
+- Marcadores `**` da narrativa real são renderizados como negrito no runtime local, sem abrir execução de HTML ou rede.
+- Parser puro e adaptador DOM separados para preservar os builds TypeScript de cliente e servidor.
+- Harness do assistente de configuração sincroniza cada resposta com o prompt correspondente e fecha `stdin` somente ao final, eliminando a intermitência de `readline was closed` sem alterar as regras do produto.
+- O pré-build do Apps não exige mais o histórico da raiz quando recebe somente o pacote `app/`; a validação continua obrigatória no repositório completo e no comando estrito `history:validate`. DEPLOY-005 cobre a falha inicial e suas regressões.
+
+### Validação local, conectada e limites
+
+- **131 testes aprovados** na regressão final, incluindo 11 de apresentações; lint, TypeScript/build e `npm audit` com 0 vulnerabilidades conhecidas. O aviso conhecido de chunk acima de 500 kB permanece.
+- O aceite Chrome das apresentações percorreu os cinco modos (5, 7, 6, 5 e 5 lâminas), defesa de risco sem causalidade, download executivo com cinco lâminas e HTML offline com zero requisições externas. Desktop/mobile de 375 px não tiveram overflow e quatro capturas foram revisadas em `artifacts/presentation-validation-s0Pxoz/`.
+- **120 testes aprovados** na regressão anterior de variantes, lint, TypeScript/build, `npm audit` com 0 vulnerabilidades conhecidas e Chrome sintético/real em 1440/375 px, sem requisições HTTP/HTTPS.
+- O aceite local das variantes percorreu as seis apresentações com zero novas gerações, manteve os campos canônicos, baixou a versão analítica e abriu três gráficos offline sem rede; desktop/mobile e quatro capturas foram revisados.
+- Após uma indisponibilidade inicial 503, o app existente foi iniciado com autorização, o login gerenciado foi concluído e a nova consulta Bakehouse respondeu HTTP 200, com cinco linhas e KPI 55.713. DEPLOY-004 foi encerrado como `published`; nenhum deployment ou configuração foi alterado nessa etapa.
+- O HTML publicado das 15:05 passou em dados, pesquisa, filtro, responsividade e isolamento de rede, mantendo naquele snapshot a limitação conhecida de marcadores `**` na narrativa.
+- O harness das variantes foi repetido com esse novo snapshot real: preservou os cinco produtos e o KPI 55.713 nas seis versões; o treemap analítico abriu offline com cinco linhas, narrativa em negrito e zero rede.
+- A primeira publicação falhou no build por `ENOENT` do histórico fora do pacote, sem derrubar o deployment anterior. Após a correção, o deployment `01f1fca3fd961d048448c173fab4636f` ficou `RUNNING`/`ACTIVE`/`SUCCEEDED`; recursos, escopo `genie` e variáveis foram preservados.
+- A consulta das 15:38 respondeu HTTP 200 com cinco linhas e KPI 55.713. As seis variantes publicadas preservaram o snapshot e executaram somente uma geração; o HTML analítico publicado passou sem rede e com cinco negritos, sem `**` visíveis. O smoke `ICATU.pbit` importou 8 páginas e 190 visuais e gerou prévia sintética sem regressão.
+- O deployment `01f1fcd050ae1e6ebf4df5a6866fbb33` publicou as apresentações no app existente, com o mesmo Genie, escopo `genie`, cinco variáveis, quatro perguntas e marca pública. A consulta real das 20:55 respondeu HTTP 200 com cinco produtos e KPI 55.713; as cinco narrativas e os dois tons executaram somente uma geração, e o download não chamou o runtime do dashboard.
+- O HTML executivo real abriu offline com cinco lâminas, navegação, valores do recorte, zero requisições externas e sem overflow em 1440/375 px; duas capturas foram revisadas. O estúdio conectado apresentou um outlier IQR em Golden Gate Ginger e manteve a defesa de risco condicional. Evidências em `artifacts/acceptance/deploy-presentations-2026-12-20/`.
+- UX-001, UX-002, UX-003 e DEPLOY-005 estão `published`. As apresentações não geram PPTX. Não houve commit ou push. O aceite conectado usa uma identidade e não comprova segunda identidade, permissões diferentes ou reconciliação independente. Aquisição autônoma, OAuth Microsoft, store externo e réplicas continuam bloqueados e PBI-005/GOV-001 permanecem abertos.
+
 ## [Não versionado] — 2026-12-18
 
 ### Adicionado
