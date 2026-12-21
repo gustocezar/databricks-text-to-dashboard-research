@@ -180,6 +180,7 @@ def main() -> None:
     options_by_set = dict(OPTION_SETS)
     options_by_set["pilot-page"] = pilot_options
     selected_options = {item["id"]: item.get("selectedOption") for item in decisions}
+    direction_selection = queue.get("reviewPreparation", {}).get("directionSelection")
 
     order = {decision_id: index + 1 for index, decision_id in enumerate(REVIEW_SEQUENCE)}
     for decision in decisions:
@@ -204,6 +205,11 @@ def main() -> None:
             "Nenhuma opção autoriza consolidação, migração, consulta online ou deploy por si só.",
         ],
     }
+    if direction_selection is not None:
+        assert selected_option_count == 20
+        assert direction_selection["businessDecisionsApproved"] == 0
+        assert direction_selection["businessDecisionsPending"] == 20
+        queue["reviewPreparation"]["directionSelection"] = direction_selection
     queue["optionSets"] = options_by_set
 
     QUEUE.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -213,7 +219,7 @@ def main() -> None:
         "",
         "**Estado:** pronto para revisão humana; 20 decisões continuam pendentes. Nenhuma consolidação foi aprovada automaticamente.",
         "",
-        "Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções disponíveis não são recomendações; uma opção escolhida não conclui a decisão sem as evidências exigidas.",
+        f"Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. Há {selected_option_count} direções selecionadas; uma opção escolhida não conclui a decisão sem as evidências exigidas e o aceite do responsável.",
         "",
         "## Como conduzir a revisão",
         "",
