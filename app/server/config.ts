@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { normalizeRuntimeHost } from './runtime-host'
 import { parseStarterQuestions } from './starter-questions'
 import { resolveSessionPolicy } from './session-policy'
+import { resolveRuntimeLimits } from './runtime-limits'
 import { parseDefaultBrand } from '../shared/branding'
 
 dotenv.config()
@@ -25,6 +26,7 @@ if (appsMode && teamsRequested) {
   throw new Error('Hospede o endpoint do Teams no React+BFF externo. O proxy autenticado do Databricks Apps não é o endpoint do bot.')
 }
 const sessionPolicy = resolveSessionPolicy(process.env, production)
+const runtimeLimits = resolveRuntimeLimits(process.env)
 
 export const config = {
   production,
@@ -41,8 +43,8 @@ export const config = {
   starterQuestions: parseStarterQuestions(process.env.DATABRICKS_STARTER_QUESTIONS),
   defaultBrand: parseDefaultBrand(process.env.BRAND_CONFIG),
   oauthScopes: process.env.DATABRICKS_OAUTH_SCOPES || 'genie offline_access openid email profile',
-  genieTimeoutMs: Math.min(Number(process.env.GENIE_TIMEOUT_MS || 90_000), 180_000),
-  maxResultRows: Math.min(Number(process.env.MAX_RESULT_ROWS || 200), 1_000),
+  genieTimeoutMs: runtimeLimits.genieTimeoutMs,
+  maxResultRows: runtimeLimits.maxResultRows,
   trustProxy: process.env.TRUST_PROXY === 'true',
   teamsEnabled,
   teamsClientId: process.env.TEAMS_CLIENT_ID || process.env.CLIENT_ID,

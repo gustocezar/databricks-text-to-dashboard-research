@@ -133,3 +133,24 @@ test('AF-01: resultado somente com identificadores não inventa KPI nem gráfico
   assert.equal(dashboard.charts.length, 0)
   assert.equal(dashboard.table.rows.length, 2)
 })
+
+
+test('AF-06: rótulos fiscais são preservados sem inventar virada de ano e ficam pendentes de domínio', async () => {
+  const dashboard = await generate('Receita no quarto trimestre fiscal', 'financeiro', [
+    { name: 'fiscal_quarter', type_name: 'STRING' },
+    { name: 'fiscal_year', type_name: 'DATE' },
+    { name: 'revenue', type_name: 'DOUBLE' },
+  ], [
+    ['Q4', '2024-01-01', 10],
+    ['Q4', '2024-11-01', 20],
+    ['Q4', '2024-12-01', 30],
+  ])
+
+  const chart = dashboard.charts[0]
+  const periodIndex = chart.columns.indexOf('periodo')
+  assert.ok(periodIndex >= 0)
+  assert.deepEqual(chart.rows.map((row) => row[periodIndex]), ['Q4/2024', 'Q4/2024', 'Q4/2024'])
+  assert.equal(JSON.stringify(chart.rows).includes('Q4/2025'), false)
+  assert.match(chart.note || '', /calendário fiscal e limites de ano exigem validação do responsável pelos dados/)
+  assert.equal(dashboard.kpis[0]?.value, 60)
+})

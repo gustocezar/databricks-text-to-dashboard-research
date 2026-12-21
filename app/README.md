@@ -68,6 +68,8 @@ Para definir uma marca padrão para todos os usuários de um deploy, configure `
 - **Relatório financeiro:** waterfall, linha comparativa e rosca.
 - **Qualidade & governança:** radar, barras e combinação barras + linha.
 
+A recomendação inicial normaliza acentos e caixa, combina palavras-chave com intenções explícitas e retorna três opções sem alterar os seis IDs. A primeira opção é identificada na interface como sugestão por **regras locais**, não como interpretação dos dados. O usuário pode escolher qualquer outra opção; testes de API e Chrome confirmam que uma pergunta financeira pode ser gerada deliberadamente no modelo Comercial. O fallback permanece Executivo quando não há intenção reconhecida.
+
 ## Versões do mesmo relatório
 
 Depois da geração, a seção **Versões do relatório** permite alternar entre os seis modelos sem repetir a recomendação nem `POST /api/dashboards/generate`. `shared/dashboard-variants.ts` deriva uma apresentação nova do `DashboardSpec` canônico no navegador, sem chamadas de dados e sem mutar o resultado original.
@@ -112,9 +114,10 @@ A apresentação de resultados Genie segue regras determinísticas e testadas:
 - medidas aditivas recebem KPI de **soma das linhas retornadas**, com a quantidade de linhas; margens, taxas, médias e outras medidas não aditivas mostram **primeira linha** e um aviso de valor não agregado;
 - múltiplas dimensões textuais formam um rótulo composto, como `first_name · last_name`;
 - ano e trimestre formam um período como `Q2/2024`; com vários períodos, `seriesField` separa produtos/regiões; com um único período, o gráfico usa barras por categoria;
-- `chart.note` explica decisões como o fallback para período único no React e no HTML.
+- `chart.note` explica decisões como o fallback para período único no React e no HTML;
+- campos temporais com `fiscal` no nome preservam os rótulos recebidos e acrescentam uma nota de que calendário e limites de ano exigem validação do responsável pelos dados; nenhum ano ou trimestre fiscal é inferido.
 
-Essas regras melhoram legibilidade, não substituem revisão do SQL, do calendário fiscal nem da semântica das medidas. As correções foram validadas localmente com mocks e dados sintéticos e confirmadas novamente no Apps com as quatro perguntas Bakehouse e uma identidade.
+Essas regras melhoram legibilidade, não substituem revisão do SQL, do calendário fiscal nem da semântica das medidas. As correções foram validadas localmente com mocks e dados sintéticos e confirmadas novamente no Apps com as quatro perguntas Bakehouse e uma identidade. AF-06 continua aberto: a nota local não homologa calendário fiscal nem time intelligence.
 
 ## Exportar HTML interativo
 
@@ -362,13 +365,13 @@ Os testes de Chrome requerem o navegador em `/Applications/Google Chrome.app/Con
 - A integração OAuth/Genie e a autorização por usuário no Databricks Apps foram exercitadas em um deploy com quatro perguntas reais e uma identidade, mas a cobertura não inclui segunda identidade, permissões negadas ou todos os formatos/erros do workspace.
 - A v0.2.0 foi publicada no Databricks Apps e revalidada com as quatro perguntas reais e uma identidade; outras identidades, permissões e formatos/erros permanecem fora dessa cobertura.
 - As sessões usam o `MemoryStore` do Express. Desenvolvimento/teste e produção explicitamente de instância única são permitidos; réplicas ou exigência de store compartilhado bloqueiam a inicialização. Persistência distribuída e o aceite com três identidades/duas réplicas continuam não implementados.
-- Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
+- Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido. Testes com 201/1.001 linhas e truncamento informado pela origem confirmam o recorte; quando há truncamento, React e HTML avisam que KPIs e gráficos não representam o total da fonte.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
 - Não há exportação direta de PDF ou PPTX, compartilhamento persistente ou histórico em banco. As apresentações são HTML e podem ser impressas/salvas em PDF pelo navegador; foram publicadas e aceitas no Databricks Apps com uma identidade e o recorte Bakehouse. Outros workspaces, identidades e permissões exigem novo aceite controlado.
 - O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download. Desde a correção UX-001, a narrativa aceita somente negrito, itálico, código inline, quebras e links HTTPS sem credenciais; HTML bruto e esquemas inseguros permanecem como texto. A correção foi publicada e o HTML analítico real passou em 1440/375 px, sem rede, com cinco negritos e sem marcadores `**` visíveis.
 - O bundle dos gráficos é carregado sob demanda e permanece relativamente grande devido ao ECharts; o build informa um aviso de chunk acima de 500 kB.
-- Recomendações de modelos usam regras locais por palavras-chave. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
+- Recomendações de modelos usam regras locais por intenções e palavras-chave, sempre com escolha humana. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
 - As versões do relatório alteram somente a representação de campos já retornados; não acrescentam filtros, camadas semânticas ou dados novos. Formatos incompatíveis recebem fallback determinístico. O incremento está publicado e foi aceito no Databricks Apps com uma identidade e o recorte Bakehouse; outras identidades e permissões continuam fora dessa cobertura.
 - A troca automática de porta ajusta a origem local, mas não atualiza o redirect cadastrado no OAuth App.
 - O Teams está na fase de cartão + link autenticado. Registro no tenant, mensagem real, geração direta pelo bot, anexo HTML, Teams Tab e incorporação de Apps não foram validados/implementados conforme o guia específico.

@@ -377,10 +377,14 @@
         "Qualidade final aprovada",
         "Limites e rollback documentados",
         "Nenhuma evidência sintética tratada como real",
+        "AF-05 validado localmente/Chrome com escolha humana preservada; AF-06 aberto aguardando responsável pelos dados",
+        "Limites de 200/1.000 linhas e 90/180 segundos testados localmente; erros reais continuam pendentes",
+        "160 testes e aceites Chrome locais aprovados; não equivalem a release candidate real",
         "Chunk DashboardChart medido em 708,24 kB minificado/240,10 kB gzip; nenhuma otimização presumida"
       ],
       "evidence": [
-        "powerbi-models/analysis/regressao-contratos-locais.json"
+        "powerbi-models/analysis/regressao-contratos-locais.json",
+        "powerbi-models/analysis/regressao-robustez-residual.json"
       ]
     },
     {

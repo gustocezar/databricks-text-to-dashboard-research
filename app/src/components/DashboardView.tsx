@@ -80,7 +80,7 @@ export function DashboardView({ dashboard, brand = DEFAULT_BRAND, onSuggestion, 
 
       {onVariantChange && <PresentationStudio key={dashboard.generatedAt} dashboard={dashboard} brand={brand} />}
 
-      {dashboard.truncated && <div className="truncation-note" role="note">{dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF. Refine a pergunta para uma análise mais específica.'}</div>}
+      {dashboard.truncated && <div className="truncation-note" role="note">{dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF; KPIs e gráficos representam somente as linhas incorporadas, não o total da fonte. Refine a pergunta para uma análise mais específica.'}</div>}
 
       {brand.guidelines && <section className="brand-guidelines" aria-labelledby="brand-guidelines-title"><Palette size={19} /><div><h3 id="brand-guidelines-title">Diretrizes da marca{brand.organization ? ` · ${brand.organization}` : ''}</h3><p>{brand.guidelines}</p></div></section>}
 

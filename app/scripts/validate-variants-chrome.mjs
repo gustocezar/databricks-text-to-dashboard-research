@@ -50,6 +50,8 @@ try {
   let nextId = 0
   const pending = new Map()
   const networkRequests = []
+  const httpErrors = []
+  const consoleErrors = []
   const exceptions = []
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(String(event.data))
@@ -61,6 +63,10 @@ try {
       else handler.resolve(message.result)
     } else if (message.method === 'Network.requestWillBeSent') {
       networkRequests.push(message.params.request.url)
+    } else if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
+      httpErrors.push({ url: message.params.response.url, status: message.params.response.status })
+    } else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+      consoleErrors.push(message.params.args.map((arg) => arg.value || arg.description || '').join(' '))
     } else if (message.method === 'Runtime.exceptionThrown') {
       exceptions.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text)
     }
@@ -124,12 +130,22 @@ try {
   await waitFor("Boolean(document.querySelector('#question'))", 'Demonstração não foi iniciada.')
   await evaluate(`(() => {
     const input = document.querySelector('#question')
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Quais são os cinco produtos com maior receita de vendas?')
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Compare realizado versus orçamento e margem EBITDA')
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })()`)
   await waitFor("!document.querySelector('.prompt-footer button').disabled", 'Pergunta não foi preenchida.')
   await evaluate(`document.querySelector('.prompt-footer button').click()`)
   await waitFor("Boolean(document.querySelector('.generate-bar button.primary'))", 'Modelos não foram recomendados.')
+  const recommendation = await evaluate(`(() => ({
+    recommended: document.querySelector('.model-option[aria-pressed="true"] strong')?.textContent,
+    guidance: document.querySelector('.model-section .section-heading > p')?.textContent,
+    options: [...document.querySelectorAll('.model-option strong')].map((node) => node.textContent),
+  }))()`)
+  assert.equal(recommendation.recommended, 'Relatório financeiro')
+  assert.match(recommendation.guidance, /regras locais/)
+  assert.equal(recommendation.options.length, 3)
+  await evaluate(`[...document.querySelectorAll('.model-option')].find((option) => option.querySelector('strong')?.textContent === 'Performance comercial').click()`)
+  assert.equal(await evaluate(`document.querySelector('.model-option[aria-pressed="true"] strong')?.textContent`), 'Performance comercial')
   await evaluate(`document.querySelector('.generate-bar button.primary').click()`)
   await waitFor("document.querySelectorAll('.report-variants .variant-option').length === 6 && document.querySelectorAll('.dashboard-chart canvas').length === 3", 'Dashboard ou seletor de versões não foi renderizado.')
 
@@ -229,10 +245,15 @@ try {
   const offlineMobileScreenshot = await screenshot('dashboard-variante-offline-mobile-375.png')
   assert.deepEqual(networkRequests.filter((url) => /^https?:/i.test(url)), [])
   assert.deepEqual(exceptions, [])
+  assert.deepEqual(consoleErrors, [])
+  assert.deepEqual(httpErrors, [])
 
   console.log(JSON.stringify({
     ok: true,
     browser: 'Google Chrome headless',
+    recommendation: { suggested: recommendation.recommended, humanChoice: baseline.selected, localRulesDisclosed: true },
+    consoleErrors: consoleErrors.length,
+    httpErrors: httpErrors.length,
     variants,
     variantRequests: 0,
     export: { file: downloadedHtml, modelId: exported.modelId, runtimeRequest: true },
