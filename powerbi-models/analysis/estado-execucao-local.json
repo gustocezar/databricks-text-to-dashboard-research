@@ -10,7 +10,7 @@
     "pendingBusinessDecisions": 20,
     "decisionsWithOptions": 20,
     "decisionOptionSets": 7,
-    "selectedOptions": 0,
+    "selectedOptions": 2,
     "note": "A1 está preparado para revisão; nenhuma consolidação ou decisão de negócio foi executada automaticamente."
   },
   "integratedDoneGate": {

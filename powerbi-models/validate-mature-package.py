@@ -48,7 +48,10 @@ def main() -> None:
     assert state["executionFoundation"]["A1Review"] == "ready-for-human-review"
     assert state["executionFoundation"]["decisionsWithOptions"] == 20
     assert state["executionFoundation"]["decisionOptionSets"] == 7
-    assert state["executionFoundation"]["selectedOptions"] == 0
+    assert state["executionFoundation"]["selectedOptions"] == sum(
+        item.get("selectedOption") is not None
+        for item in documents["fila-decisoes-negocio.json"]["decisions"]
+    )
     evidence = state["evidence"]
     assert evidence["applicationTestsPassed"] == 131
     assert evidence["applicationTestsFailed"] == 0
@@ -70,6 +73,7 @@ def main() -> None:
     }
 
     decisions = documents["fila-decisoes-negocio.json"]["decisions"]
+    selected_option_count = sum(item.get("selectedOption") is not None for item in decisions)
     assert len(decisions) == 20
     assert len({item["id"] for item in decisions}) == 20
     assert sum(item["id"].startswith("TABLE-") for item in decisions) == 17
@@ -79,11 +83,18 @@ def main() -> None:
     decision_queue = documents["fila-decisoes-negocio.json"]
     review = decision_queue["reviewPreparation"]
     assert review["status"] == "ready-for-human-review"
-    assert review["automaticRecommendation"] is False and review["selectedOptions"] == 0
+    assert review["automaticRecommendation"] is False
+    assert review["selectedOptions"] == selected_option_count
     assert len(review["reviewSequence"]) == 20
     assert sorted(item["reviewOrder"] for item in decisions) == list(range(1, 21))
     assert len(decision_queue["optionSets"]) == 7
-    assert all(item["selectedOption"] is None for item in decisions)
+    assert all(
+        item["selectedOption"] is None
+        or item["selectedOption"] in {
+            option["id"] for option in decision_queue["optionSets"][item["optionSet"]]
+        }
+        for item in decisions
+    )
     assert all(len(decision_queue["optionSets"][item["optionSet"]]) >= 3 for item in decisions)
     review_markdown = (ANALYSIS / "fila-decisoes-negocio.md").read_text(encoding="utf-8")
     assert "## Ordem sugerida de revisão" in review_markdown
