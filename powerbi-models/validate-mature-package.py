@@ -141,6 +141,11 @@ def main() -> None:
     manifest = documents["manifest.json"]
     assert manifest["containsData"] is False
     assert manifest["reportCount"] == 4
+    expected_aliases = {f"RELATORIO-{letter}.pbit" for letter in "ABCD"}
+    expected_spec_aliases = {f"relatorio-{letter.lower()}.spec.json" for letter in "ABCD"}
+    assert {report["fileName"] for report in manifest["reports"]} == expected_aliases
+    assert {report["source"]["fileName"] for report in manifest["reports"]} == expected_aliases
+    assert {report["specFile"] for report in manifest["reports"]} == expected_spec_aliases
     assert manifest["totals"] == {
         "pages": 21, "visuals": 1085, "tables": 85, "columns": 574,
         "measures": 254, "relationships": 68, "roles": 0, "filters": 0,

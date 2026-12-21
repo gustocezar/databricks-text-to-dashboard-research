@@ -67,10 +67,10 @@ Fechar uma primeira versão madura com três resultados independentes e verific�
 
 | Relatório | Baseline | Páginas | Visuais | Tabelas | Colunas | Medidas | Relacionamentos | Sem mapeamento inicial |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `[Vida] Clientes.pbit` | `a3fdd0c0353ff3a0` | 3 | 160 | 21 | 157 | 20 | 15 | 59 |
-| `[Vida] Cotação.pbit` | `044b8e7372ba8995` | 6 | 448 | 19 | 117 | 140 | 9 | 200 |
-| `[Vida] Implantação.pbit` | `b55d46aa7cee0d7d` | 4 | 287 | 18 | 146 | 67 | 13 | 104 |
-| `ICATU.pbit` | `2039607ee829cc4b` | 8 | 190 | 27 | 154 | 27 | 31 | 97 |
+| `RELATORIO-A.pbit` | `a3fdd0c0353ff3a0` | 3 | 160 | 21 | 157 | 20 | 15 | 59 |
+| `RELATORIO-B.pbit` | `044b8e7372ba8995` | 6 | 448 | 19 | 117 | 140 | 9 | 200 |
+| `RELATORIO-C.pbit` | `b55d46aa7cee0d7d` | 4 | 287 | 18 | 146 | 67 | 13 | 104 |
+| `RELATORIO-D.pbit` | `2039607ee829cc4b` | 8 | 190 | 27 | 154 | 27 | 31 | 97 |
 | **Total** | — | **21** | **1.085** | **85** | **574** | **254** | **68** | **460** |
 
 - A0 está concluído somente de forma estrutural: arquivos, hashes, specs e comparação preservados.
@@ -189,8 +189,8 @@ A6 + B4 + C6 + aceite final do proprietário
 | TABLE-016 | Produto | Núcleo comum, extensões e relacionamentos nos quatro relatórios. |
 | TABLE-017 | fato_propostas_vida | Granularidade, chaves, filtros e cardinalidade entre Clientes e Implantação. |
 | MEASURE-018 | Conversão de Valor de Prêmio de Propostas Assinadas em Não Pagas | Manter variantes separadas, nomear/versionar ou substituir uma definição com aceite de negócio. |
-| MEASURE-019 | Data de Atualização | Resolver diferença entre Cotação e ICATU sem escolha silenciosa. |
-| PILOT-001 | `[Vida] Clientes.pbit` | Escolher página, indicadores, filtros, identidades, interações e exclusões do piloto. |
+| MEASURE-019 | Data de Atualização | Resolver diferença entre Cotação e Relatório D sem escolha silenciosa. |
+| PILOT-001 | `RELATORIO-A.pbit` | Escolher página, indicadores, filtros, identidades, interações e exclusões do piloto. |
 
 **Entregáveis:** matriz semântica, catálogo de medidas versionado, mapa de dependências, matriz visual e decisões assinadas.
 
@@ -242,7 +242,7 @@ A6 + B4 + C6 + aceite final do proprietário
 1. Concluir as demais páginas de **Clientes**.
 2. Avançar para **Implantação**, reutilizando somente objetos aprovados.
 3. Avançar para **Cotação**, com foco nas 140 medidas e 200 visuais não mapeados.
-4. Avançar para **ICATU**, tratando domínio de qualidade, 27 tabelas, 31 relacionamentos e fontes próprias como contexto distinto.
+4. Avançar para **Relatório D**, tratando domínio de qualidade, 27 tabelas, 31 relacionamentos e fontes próprias como contexto distinto.
 
 Cada onda repete inventário de mudanças, reconciliação, testes, evidências e aceite contra sua baseline. A ordem pode mudar por prioridade de negócio, não por conveniência de automação.
 

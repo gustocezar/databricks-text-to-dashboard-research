@@ -30,10 +30,10 @@ A aprovação dos arquivos de memória em G03 **não** aprova o produto, não es
 
 | Relatório | Baseline | Páginas | Visuais | Tabelas | Colunas | Medidas | Relacionamentos | Visuais sem mapeamento inicial |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `[Vida] Clientes.pbit` | `a3fdd0c0353ff3a0` | 3 | 160 | 21 | 157 | 20 | 15 | 59 |
-| `[Vida] Cotação.pbit` | `044b8e7372ba8995` | 6 | 448 | 19 | 117 | 140 | 9 | 200 |
-| `[Vida] Implantação.pbit` | `b55d46aa7cee0d7d` | 4 | 287 | 18 | 146 | 67 | 13 | 104 |
-| `ICATU.pbit` | `2039607ee829cc4b` | 8 | 190 | 27 | 154 | 27 | 31 | 97 |
+| `RELATORIO-A.pbit` | `a3fdd0c0353ff3a0` | 3 | 160 | 21 | 157 | 20 | 15 | 59 |
+| `RELATORIO-B.pbit` | `044b8e7372ba8995` | 6 | 448 | 19 | 117 | 140 | 9 | 200 |
+| `RELATORIO-C.pbit` | `b55d46aa7cee0d7d` | 4 | 287 | 18 | 146 | 67 | 13 | 104 |
+| `RELATORIO-D.pbit` | `2039607ee829cc4b` | 8 | 190 | 27 | 154 | 27 | 31 | 97 |
 | **Total** | — | **21** | **1.085** | **85** | **574** | **254** | **68** | **460** |
 
 Os PBITs e seus hashes estão registrados em `powerbi-models/analysis/manifest.json`. As quatro baselines e os fingerprints devem acompanhar plano, código, evidências e homologação; qualquer mudança estrutural cria uma nova comparação, sem reescrever a evidência anterior.
@@ -51,7 +51,7 @@ Há **17 nomes de tabelas compartilhados**. Entre essas ocorrências:
 As duas divergências que exigem decisão humana são:
 
 1. `Conversão de Valor de Prêmio de Propostas Assinadas em Não Pagas`, entre Cotação e Implantação;
-2. `Data de Atualização`, entre Cotação e ICATU.
+2. `Data de Atualização`, entre Cotação e Relatório D.
 
 Hash igual de expressão normalizada não comprova igualdade de granularidade, contexto de filtro, formato, significado ou resultado. Hash diferente também não prova que uma versão esteja errada. Nenhuma das variantes será escolhida silenciosamente.
 
@@ -183,7 +183,7 @@ O detalhe sanitizado da comparação está em `powerbi-models/analysis/comparaca
 1. concluir as demais páginas de **Clientes**;
 2. avançar para **Implantação**, reutilizando somente os objetos da fato e dimensões aprovados;
 3. avançar para **Cotação**, com trabalho específico nas 140 medidas, seis páginas e 200 visuais ainda não mapeados;
-4. avançar para **ICATU**, tratando seu domínio de qualidade, 27 tabelas, 31 relacionamentos e fontes de qualidade como contexto próprio, não como simples extensão de Vida.
+4. avançar para **Relatório D**, tratando seu domínio de qualidade, 27 tabelas, 31 relacionamentos e fontes de qualidade como contexto próprio, não como simples extensão de Vida.
 
 A ordem pode mudar por prioridade de negócio, mas não por conveniência de automação. Cada onda repete inventário de mudanças, reconciliação, testes, evidências e aceite contra sua própria baseline.
 

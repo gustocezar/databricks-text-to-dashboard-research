@@ -927,7 +927,7 @@ Evidências estruturadas, exportação e capturas: `artifacts/real-variant-valid
 
 ### 24.1 Referência de rollback e falha inicial de build
 
-Antes do deploy, o deployment ativo `01f1fbe3956d1ebab61295ac3b595cc5` foi preservado como referência. Seu snapshot `/Workspace/Users/d6a38b2a-16e2-41c3-b419-e494014f24aa/src/01f1fbe3956d1ebab61295ac3b595cc5` foi confirmado como acessível, junto com o modo `SNAPSHOT`, o escopo `genie` e os nomes das cinco variáveis esperadas. Evidências: `artifacts/acceptance/deploy-2026-12-20/rollback-reference.json` e `before-apps-get.json`.
+Antes do deploy, o deployment ativo `01f1fbe3956d1ebab61295ac3b595cc5` foi preservado como referência. Seu snapshot `/Workspace/Users/usuario-sanitizado/src/01f1fbe3956d1ebab61295ac3b595cc5` foi confirmado como acessível, junto com o modo `SNAPSHOT`, o escopo `genie` e os nomes das cinco variáveis esperadas. Evidências: `artifacts/acceptance/deploy-2026-12-20/rollback-reference.json` e `before-apps-get.json`.
 
 A primeira tentativa, deployment `01f1fca3067917eeb0f5ea3390577667`, enviou 21 arquivos e falhou no build remoto; o deployment anterior permaneceu ativo. O log BUILD em `/logz` identificou `ENOENT ... /app/python/melhoria-continua/registros.json`: os hooks exigiam o histórico da raiz, mas o pacote do Apps contém somente `app/`. O erro foi registrado como **DEPLOY-005**, sem reincidência de um item anterior.
 
@@ -964,7 +964,7 @@ Evidência consolidada: `artifacts/acceptance/deploy-2026-12-20/apps-variant-acc
 
 O HTML analítico exportado pelo deployment ativo tem SHA-256 `26388e9de536f3410da763c1d170335615d705f81ba84eeeacda0314c9e8ebf5`. O Chrome headless aprovou um canvas, cinco linhas, ranking decrescente, soma **55.713**, pesquisa e filtro. Não houve requisições ou recursos HTTP/HTTPS, erros de console ou padrões de credencial. A narrativa não apresenta `**` visíveis e contém **cinco elementos `strong`**, confirmando UX-001 publicado. Desktop e mobile não apresentaram overflow. Evidência: `artifacts/acceptance/deploy-2026-12-20/published-html/html-validation.json`.
 
-O smoke publicado usou o fixture `ICATU.pbit`, SHA-256 `2b0a8b2eab779a482e3e0be72a9f43563c2ef4ea11a2187e1725998e1fcdfb1f`. A importação `79230.23` respondeu HTTP 200 e gerou a baseline `2039607ee829cc4b`, com 8 páginas, 190 visuais, 27 tabelas, 154 colunas, 27 medidas, 31 relacionamentos e zero papéis RLS. A prévia explicitamente sintética gerou dois canvas e 40 linhas. O seletor de variantes não apareceu nesse fluxo, como previsto, pois pertence à pergunta em texto. Não houve aquisição de dados reais nem migração de permissões. Evidência: `artifacts/acceptance/deploy-2026-12-20/powerbi-smoke.json`.
+O smoke publicado usou o fixture `RELATORIO-D.pbit`, SHA-256 `2b0a8b2eab779a482e3e0be72a9f43563c2ef4ea11a2187e1725998e1fcdfb1f`. A importação `79230.23` respondeu HTTP 200 e gerou a baseline `2039607ee829cc4b`, com 8 páginas, 190 visuais, 27 tabelas, 154 colunas, 27 medidas, 31 relacionamentos e zero papéis RLS. A prévia explicitamente sintética gerou dois canvas e 40 linhas. O seletor de variantes não apareceu nesse fluxo, como previsto, pois pertence à pergunta em texto. Não houve aquisição de dados reais nem migração de permissões. Evidência: `artifacts/acceptance/deploy-2026-12-20/powerbi-smoke.json`.
 
 ### 24.5 Conclusão e fronteira
 

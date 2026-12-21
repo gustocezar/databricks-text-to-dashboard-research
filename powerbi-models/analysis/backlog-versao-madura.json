@@ -167,7 +167,7 @@
     {
       "id": "A5",
       "track": "migration",
-      "title": "Expandir para Clientes completo, Implantação, Cotação e ICATU",
+      "title": "Expandir para Clientes completo, Implantação, Cotação e Relatório D",
       "status": "blocked-dependency",
       "depends_on": [
         "A4"
