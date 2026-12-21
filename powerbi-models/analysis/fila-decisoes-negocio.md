@@ -2,7 +2,7 @@
 
 **Estado:** pronto para revisão humana; 20 decisões continuam pendentes. Nenhuma consolidação foi aprovada automaticamente.
 
-Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. As opções disponíveis não são recomendações; uma opção escolhida não conclui a decisão sem as evidências exigidas.
+Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte do piloto. Há 20 direções selecionadas; uma opção escolhida não conclui a decisão sem as evidências exigidas e o aceite do responsável.
 
 ## Como conduzir a revisão
 
@@ -87,7 +87,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `canonical-candidate-with-relationship-or-measure-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-until-reconciled"`.
 - **Opções para análise:**
 
 #### `canonical-after-grain-and-relationship-approval` — Aprovar objeto canônico após reconciliação
@@ -109,7 +109,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -131,7 +131,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `measure-container-not-a-canonical-dimension`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="reconcile-measure-by-measure"`.
 - **Opções para análise:**
 
 #### `reconcile-measure-by-measure` — Reconciliar medida por medida
@@ -153,7 +153,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `preferred-candidate-not-yet-approved`
 - **Decisão necessária:** Escolher uma página e os indicadores essenciais da fatia vertical; confirmar filtros, identidades, interações e exclusões do escopo.
-- **Estado:** `pending-product-and-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-product-and-domain-owner`; `decision=null`; `selectedOption="page-ordinal-0"`.
 - **Opções para análise:**
 
 #### `page-ordinal-0` — Avaliar a página Implantação como fatia vertical
@@ -175,7 +175,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -197,7 +197,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -219,7 +219,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -241,7 +241,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -263,7 +263,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -285,7 +285,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-models"`.
 - **Opções para análise:**
 
 #### `core-with-report-extensions` — Adotar núcleo comum com extensões por relatório
@@ -307,7 +307,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `canonical-candidate-with-relationship-or-measure-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-until-reconciled"`.
 - **Opções para análise:**
 
 #### `canonical-after-grain-and-relationship-approval` — Aprovar objeto canônico após reconciliação
@@ -329,7 +329,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `canonical-candidate-with-relationship-or-measure-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="separate-until-reconciled"`.
 - **Opções para análise:**
 
 #### `canonical-after-grain-and-relationship-approval` — Aprovar objeto canônico após reconciliação
@@ -351,7 +351,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-per-report` — Preservar parâmetros por relatório
@@ -373,7 +373,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `core-plus-extension-candidate-requires-review`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-per-report` — Preservar parâmetros por relatório
@@ -395,7 +395,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `technical-hidden`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-technical-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-technical-per-report` — Preservar a estrutura técnica por relatório
@@ -417,7 +417,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `technical-hidden`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-technical-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-technical-per-report` — Preservar a estrutura técnica por relatório
@@ -439,7 +439,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `technical-hidden`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-technical-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-technical-per-report` — Preservar a estrutura técnica por relatório
@@ -461,7 +461,7 @@ Foram preparadas opções para 17 tabelas, duas medidas divergentes e o recorte 
 
 - **Classificação observada:** `technical-hidden`
 - **Decisão necessária:** Confirmar significado, granularidade, chaves, relacionamentos e se haverá núcleo comum, extensões ou modelos separados.
-- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption=null`.
+- **Estado:** `pending-domain-owner`; `decision=null`; `selectedOption="preserve-technical-per-report"`.
 - **Opções para análise:**
 
 #### `preserve-technical-per-report` — Preservar a estrutura técnica por relatório

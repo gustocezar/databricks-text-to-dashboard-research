@@ -10,8 +10,8 @@
     "pendingBusinessDecisions": 20,
     "decisionsWithOptions": 20,
     "decisionOptionSets": 7,
-    "selectedOptions": 2,
-    "note": "A1 está preparado para revisão; nenhuma consolidação ou decisão de negócio foi executada automaticamente."
+    "selectedOptions": 20,
+    "note": "As 20 direções foram selecionadas pelo caminho recomendado autorizado; todas as decisões de negócio e evidências de reconciliação continuam pendentes."
   },
   "integratedDoneGate": {
     "depends_on": [
@@ -50,7 +50,12 @@
       "connectedAcceptanceIdentities": 1,
       "scope": "Um workspace, uma identidade e recortes controlados; não comprova multiusuário ou produção distribuída."
     },
-    "publishedHistoryIds": ["UX-001", "UX-002", "UX-003", "DEPLOY-005"],
+    "publishedHistoryIds": [
+      "UX-001",
+      "UX-002",
+      "UX-003",
+      "DEPLOY-005"
+    ],
     "visualVariants": 6,
     "presentationNarratives": 5,
     "presentationHtml": true,
@@ -60,12 +65,15 @@
     "harnessTestsPassed": 68,
     "g04ReadyForExecution": false,
     "modelCallsExecuted": 0,
-    "smokeRunsExecuted": 0
+    "smokeRunsExecuted": 0,
+    "a1DirectionsSelected": 20,
+    "a1BusinessDecisionsApproved": 0,
+    "pilotProposal": "Implantação (ordinal 0), proposta e não aprovada"
   },
   "blockedNextActions": [
     {
       "gate": "A1",
-      "needed": "Decidir as 17 tabelas, duas medidas divergentes e o recorte do piloto."
+      "needed": "Reconciliar evidências e obter aceite de domínio/produto para as 20 direções; confirmar indicadores, dependências, segurança e exclusões do piloto."
     },
     {
       "gate": "B1/A2",
@@ -108,6 +116,8 @@
     "powerbi-models/analysis/g04-readiness.json",
     "docs/adr/PBI-005-aquisicao-reconciliacao.md",
     "docs/adr/GOV-001-sessoes-multiusuario.md",
-    "artifacts/real-v020/dashboard-real-ux001.html"
+    "artifacts/real-v020/dashboard-real-ux001.html",
+    "powerbi-models/analysis/direcoes-a1-recomendadas.json",
+    "powerbi-models/analysis/recorte-piloto-proposto.json"
   ]
 }

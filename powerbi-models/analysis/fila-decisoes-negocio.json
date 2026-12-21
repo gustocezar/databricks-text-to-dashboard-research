@@ -29,7 +29,10 @@
       ],
       "reviewOrder": 1,
       "optionSet": "conflicting-measure",
-      "selectedOption": "keep-separated-explicit-names"
+      "selectedOption": "keep-separated-explicit-names",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "As duas variantes usam dependências e nomenclaturas distintas; separar evita escolher uma regra sem reconciliação no mesmo contexto."
     },
     {
       "id": "MEASURE-019",
@@ -52,7 +55,10 @@
       ],
       "reviewOrder": 2,
       "optionSet": "conflicting-measure",
-      "selectedOption": "keep-separated-explicit-names"
+      "selectedOption": "keep-separated-explicit-names",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "As ocorrências representam datas de contextos diferentes; a atualização da fato de simulações não deve ser confundida com a data de execução da qualidade."
     },
     {
       "id": "TABLE-017",
@@ -74,7 +80,10 @@
       ],
       "reviewOrder": 3,
       "optionSet": "canonical-candidate",
-      "selectedOption": null
+      "selectedOption": "separate-until-reconciled",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "A fonte e a estrutura recuperada coincidem, mas granularidade, chaves, cardinalidade, filtros e valores ainda não foram reconciliados."
     },
     {
       "id": "TABLE-001",
@@ -98,7 +107,10 @@
       ],
       "reviewOrder": 4,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-007",
@@ -122,7 +134,10 @@
       ],
       "reviewOrder": 5,
       "optionSet": "measure-container",
-      "selectedOption": null
+      "selectedOption": "reconcile-measure-by-measure",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "O contêiner reúne regras diferentes e não é uma dimensão; cada medida precisa de definição, dependências, formato, granularidade e owner."
     },
     {
       "id": "PILOT-001",
@@ -144,7 +159,10 @@
       ],
       "reviewOrder": 6,
       "optionSet": "pilot-page",
-      "selectedOption": null
+      "selectedOption": "page-ordinal-0",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "A página Implantação cobre o funil de propostas e combina KPIs, 12 filtros, navegação, série temporal, ranking, tabela e slicer avançado, sem exigir os acumulados ou o mapa das demais páginas."
     },
     {
       "id": "TABLE-002",
@@ -168,7 +186,10 @@
       ],
       "reviewOrder": 7,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-003",
@@ -192,7 +213,10 @@
       ],
       "reviewOrder": 8,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-016",
@@ -216,7 +240,10 @@
       ],
       "reviewOrder": 9,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-014",
@@ -240,7 +267,10 @@
       ],
       "reviewOrder": 10,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-006",
@@ -263,7 +293,10 @@
       ],
       "reviewOrder": 11,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-011",
@@ -286,7 +319,10 @@
       ],
       "reviewOrder": 12,
       "optionSet": "core-extension",
-      "selectedOption": null
+      "selectedOption": "separate-models",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Nome, fonte ou hash compartilhados não comprovam granularidade, relacionamentos e valores; preservar modelos separados evita reuso semântico indevido."
     },
     {
       "id": "TABLE-005",
@@ -308,7 +344,10 @@
       ],
       "reviewOrder": 13,
       "optionSet": "canonical-candidate",
-      "selectedOption": null
+      "selectedOption": "separate-until-reconciled",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Manter separado até reconciliar granularidade, chaves, relacionamentos, filtros e valores no mesmo contexto."
     },
     {
       "id": "TABLE-015",
@@ -330,7 +369,10 @@
       ],
       "reviewOrder": 14,
       "optionSet": "canonical-candidate",
-      "selectedOption": null
+      "selectedOption": "separate-until-reconciled",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Manter separado até reconciliar granularidade, chaves, relacionamentos, filtros e valores no mesmo contexto."
     },
     {
       "id": "TABLE-012",
@@ -353,7 +395,10 @@
       ],
       "reviewOrder": 15,
       "optionSet": "parameter",
-      "selectedOption": null
+      "selectedOption": "preserve-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Parâmetros afetam campos e interações locais; preservar por relatório até comprovar equivalência das interações."
     },
     {
       "id": "TABLE-013",
@@ -375,7 +420,10 @@
       ],
       "reviewOrder": 16,
       "optionSet": "parameter",
-      "selectedOption": null
+      "selectedOption": "preserve-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Parâmetros afetam campos e interações locais; preservar por relatório até comprovar equivalência das interações."
     },
     {
       "id": "TABLE-004",
@@ -398,7 +446,10 @@
       ],
       "reviewOrder": 17,
       "optionSet": "technical-hidden",
-      "selectedOption": null
+      "selectedOption": "preserve-technical-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Preservar a dependência técnica oculta por relatório até provar equivalência funcional e de valores; não expor como dimensão de negócio."
     },
     {
       "id": "TABLE-008",
@@ -421,7 +472,10 @@
       ],
       "reviewOrder": 18,
       "optionSet": "technical-hidden",
-      "selectedOption": null
+      "selectedOption": "preserve-technical-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Preservar a dependência técnica oculta por relatório até provar equivalência funcional e de valores; não expor como dimensão de negócio."
     },
     {
       "id": "TABLE-009",
@@ -444,7 +498,10 @@
       ],
       "reviewOrder": 19,
       "optionSet": "technical-hidden",
-      "selectedOption": null
+      "selectedOption": "preserve-technical-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Preservar a dependência técnica oculta por relatório até provar equivalência funcional e de valores; não expor como dimensão de negócio."
     },
     {
       "id": "TABLE-010",
@@ -467,13 +524,16 @@
       ],
       "reviewOrder": 20,
       "optionSet": "technical-hidden",
-      "selectedOption": null
+      "selectedOption": "preserve-technical-per-report",
+      "directionStatus": "selected-pending-evidence-and-domain-approval",
+      "selectionBasis": "owner-requested-recommended-path-2026-12-20",
+      "directionRationale": "Preservar a dependência técnica oculta por relatório até provar equivalência funcional e de valores; não expor como dimensão de negócio."
     }
   ],
   "reviewPreparation": {
     "status": "ready-for-human-review",
     "automaticRecommendation": false,
-    "selectedOptions": 2,
+    "selectedOptions": 20,
     "reviewSequence": [
       "MEASURE-018",
       "MEASURE-019",
@@ -501,7 +561,14 @@
       "Não usar menor contagem estrutural como substituto da prioridade de negócio.",
       "Manter decisão=null até que o aceite e as evidências exigidas existam.",
       "Nenhuma opção autoriza consolidação, migração, consulta online ou deploy por si só."
-    ]
+    ],
+    "directionSelection": {
+      "status": "all-options-selected-pending-evidence-and-approval",
+      "ownerRequestedRecommendedPath": true,
+      "businessDecisionsApproved": 0,
+      "businessDecisionsPending": 20,
+      "note": "As opções registram a direção autorizada para preparação. Não substituem reconciliação, owners, homologação de valores ou aceite do recorte."
+    }
   },
   "optionSets": {
     "conflicting-measure": [

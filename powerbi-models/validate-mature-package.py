@@ -36,6 +36,8 @@ def main() -> None:
         "regressao-pos-ux001.json",
         "ux001-html-real.json",
         "ROTEIRO-COMPLETO-VERSAO-MADURA.md",
+        "direcoes-a1-recomendadas.json",
+        "recorte-piloto-proposto.json",
     }
     assert required_files <= {path.name for path in ANALYSIS.iterdir() if path.is_file()}
 
@@ -84,7 +86,10 @@ def main() -> None:
     review = decision_queue["reviewPreparation"]
     assert review["status"] == "ready-for-human-review"
     assert review["automaticRecommendation"] is False
-    assert review["selectedOptions"] == selected_option_count
+    assert review["selectedOptions"] == selected_option_count == 20
+    assert review["directionSelection"]["businessDecisionsApproved"] == 0
+    assert review["directionSelection"]["businessDecisionsPending"] == 20
+    assert all(item["directionStatus"] == "selected-pending-evidence-and-domain-approval" for item in decisions)
     assert len(review["reviewSequence"]) == 20
     assert sorted(item["reviewOrder"] for item in decisions) == list(range(1, 21))
     assert len(decision_queue["optionSets"]) == 7
@@ -119,6 +124,20 @@ def main() -> None:
     assert semantic["containsRawExpressions"] is False
     assert semantic["summary"]["pending_decisions"] == 20
     assert len(semantic["tables"]) == 17
+
+    directions = documents["direcoes-a1-recomendadas.json"]
+    assert directions["selectedOptions"] == 20
+    assert directions["approvedBusinessDecisions"] == 0
+    assert directions["pendingBusinessDecisions"] == 20
+    assert len(directions["decisions"]) == 20
+    assert all(item["decision"] is None for item in directions["decisions"])
+    pilot = documents["recorte-piloto-proposto.json"]
+    assert pilot["recordStatus"] == "proposed-not-approved"
+    assert pilot["baselineId"] == "a3fdd0c0353ff3a0"
+    assert pilot["page"] == {"ordinal": 0, "name": "Implantação"}
+    assert pilot["businessApproval"] is None and pilot["valuesAcquired"] is False
+    assert pilot["structuralInventory"]["visuals"] == 55
+    assert len(pilot["essentialIndicatorCandidates"]) >= 5
 
     visuals = documents["matriz-equivalencia-visuais.json"]
     assert visuals["containsData"] is False
@@ -169,7 +188,7 @@ def main() -> None:
     decision_ids = [item["id"] for item in decisions]
     gates = [f"{track}{number}" for track, last in (("A", 6), ("B", 4), ("C", 6)) for number in range(last + 1)]
     coverage = [
-        "F0 concluído", "Pacote A1 preparado", "131 testes", "68 testes",
+        "F0 concluído", "Pacote A1 com direções selecionadas", "131 testes", "68 testes",
         "01f1fcd050ae1e6ebf4df5a6866fbb33", "a3fdd0c0353ff3a0", "044b8e7372ba8995",
         "b55d46aa7cee0d7d", "2039607ee829cc4b", "1.085", "254", "460", "248",
         "Números & indicadores", "Storytelling técnico", "Mista", "Diretoria/executiva",
