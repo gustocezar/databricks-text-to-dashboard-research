@@ -50,7 +50,7 @@ export function render(root: HTMLElement, dashboard: DashboardSpec, brand: Brand
   header.append(heading, element('span', 'offline-date', `Gerado em ${formattedDate}`))
   shell.append(header)
   shell.append(element('p', 'offline-note', 'Snapshot offline. Os filtros alteram somente os dados já incorporados; nenhuma consulta ao Databricks é executada.'))
-  if (dashboard.truncated) shell.append(element('p', 'offline-note', dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF antes da exportação.'))
+  if (dashboard.truncated) shell.append(element('p', 'offline-note', dashboard.source === 'synthetic' ? 'A prévia local usa uma amostra limitada; o plano dbldatagen conserva o volume solicitado separadamente.' : 'O resultado foi limitado pelo BFF antes da exportação; KPIs e gráficos representam somente as linhas incorporadas, não o total da fonte.'))
 
   if (safeBrand.guidelines) {
     const guidelines = element('section', 'offline-brand-rules')

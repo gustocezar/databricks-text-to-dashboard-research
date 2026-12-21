@@ -155,6 +155,9 @@ function chartFromResult(id: string, title: string, queryText: string, modelId: 
     note = periods.length <= 1
       ? `Período único: ${periods[0] || '—'}. Barras comparam as categorias; não representam evolução temporal.`
       : seriesField ? `Período no eixo horizontal; cada série representa ${labelDimensions.map((column) => column.name).join(' · ')}.` : 'Período no eixo horizontal.'
+    if (temporal.some((column) => normalizedName(column.name).includes('fiscal'))) {
+      note += ' Rótulos fiscais são exibidos como recebidos; calendário fiscal e limites de ano exigem validação do responsável pelos dados.'
+    }
     return { id, title, kind, columns: chartColumns.map((column) => column.name), rows: chartRows, xField, yFields: [measures[0].name], seriesField, note }
   }
 

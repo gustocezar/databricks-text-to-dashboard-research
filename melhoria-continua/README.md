@@ -74,11 +74,12 @@ O arquivo `registros.json` é a fonte de verdade legível por pessoas e agentes.
 
 `npm test` e `npm run build` validam automaticamente o esquema, IDs duplicados, estados, fases e histórico. Ao adicionar um registro, execute também uma busca para confirmar que ele pode ser encontrado pelos sintomas prováveis.
 
-## Índice inicial
+## Índice — 23 registros
 
 | ID | Problema | Estado |
 |---|---|---|
 | GENIE-001 | IDs, medidas, rankings e períodos apresentados incorretamente | published |
+| GENIE-002 | Recomendação genérica, limites dispersos e calendário fiscal sem validação | open |
 | PBI-001 | Assessment perdia estado ao alternar abas | validated-local |
 | PBI-002 | Mensagem de truncamento confundia amostra sintética e limite do BFF | validated-local |
 | PBI-003 | Nomes truncados e desalinhamento nas prévias | published |

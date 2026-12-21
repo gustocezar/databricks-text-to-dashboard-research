@@ -124,3 +124,14 @@ test('link Power BI valida destino e não finge autenticação Microsoft', async
   assert.equal(response.body.code, 'POWERBI_ONLINE_NOT_CONFIGURED')
   assert.match(response.body.error, /OAuth Microsoft/)
 })
+
+
+test('AF-05: recomendação não impõe o modelo e a escolha humana é preservada', async () => {
+  const agent = await demoAgent()
+  const question = 'Compare realizado versus orçamento e margem EBITDA'
+  const recommendation = await agent.post('/api/dashboards/recommend').set('Origin', origin).send({ question }).expect(200)
+  assert.equal(recommendation.body.models[0].id, 'financeiro')
+  const dashboard = await agent.post('/api/dashboards/generate').set('Origin', origin).send({ question, modelId: 'governanca' }).expect(200)
+  assert.equal(dashboard.body.modelId, 'governanca')
+  assert.equal(dashboard.body.question, question)
+})

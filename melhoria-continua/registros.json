@@ -24,6 +24,28 @@
     ]
   },
   {
+    "id": "GENIE-002",
+    "title": "Recomendação genérica, limites dispersos e calendário fiscal sem validação",
+    "status": "open",
+    "areas": ["genie", "recomendação", "limites", "truncamento", "calendário fiscal", "react", "html"],
+    "symptoms": ["recomendação não reconhece intenção explícita", "truncamento parece total da fonte", "timeout ou limite inválido vira NaN", "trimestre fiscal com ano inferido"],
+    "root_cause": "A recomendação dependia principalmente de palavras-chave isoladas, os limites operacionais eram interpretados sem uma política única e não existe contrato de calendário fiscal validado pelo responsável pelos dados.",
+    "double_diamond": {
+      "discover": "A revisão AF-05 encontrou intenções executiva, comercial, operacional, analítica, financeira e de governança sem cobertura dedicada. A revisão dos limites identificou necessidade de testar 200/1.000 linhas, preservar truncamento da origem e delimitar KPIs/gráficos ao recorte. AF-06 não possui evidência de domínio para transformar meses ou trimestres em limites de ano fiscal.",
+      "define": "Recomendação visual, limites de execução e semântica fiscal são problemas separados. Regras locais podem ordenar modelos sem escolher pelo usuário; o recorte truncado nunca representa o total da fonte; preservar rótulos é seguro, mas não valida calendário nem time intelligence.",
+      "develop": "Foram adicionadas intenções explícitas com peso maior, normalização de acentos/caixa e fronteiras de frase, mantendo seis IDs, três opções e fallback executivo. Limites passaram a ter padrões/tetos e rejeição de valores inválidos. Testes cobrem 201/1.001 linhas e truncamento da origem; React e offline explicitam o recorte. Nenhuma regra fiscal foi inventada. No harness, uma asserção confundiu nome curto e completo e a espera visual consultou o ancestral errado do fallback; ambas foram corrigidas e repetidas sem alterar o produto para contornar os testes.",
+      "deliver": "AF-05 passou em 12 intenções, API com escolha humana divergente e Chrome com pergunta financeira gerada em Comercial. Os 160 testes, lint, build, audit e aceites Chrome passaram; capturas desktop/mobile foram revisadas. AF-06 permanece open aguardando responsável pelos dados. Não houve deploy, nova consulta real, aquisição online ou aceite multiusuário; GENIE-002 permanece open."
+    },
+    "solution": "Ordenar modelos por intenção e palavras-chave auditáveis sem remover a escolha humana; centralizar limites e comunicar truncamento; somente acrescentar nota de preservação para campos fiscais até obter validação de domínio.",
+    "prevention": ["Não tratar recomendação local como interpretação semântica dos dados", "Não apresentar KPIs ou gráficos truncados como total da fonte", "Não aceitar zero, negativo, fracionário ou NaN como limite operacional", "Não inventar ano, trimestre ou calendário fiscal a partir de nomes de meses", "Aguardar canvases e ausência de chart-loading antes de capturas"],
+    "evidence": ["powerbi-models/analysis/regressao-robustez-residual.json", "app/server/dashboard-recommendation.test.ts", "app/server/runtime-limits.test.ts", "app/server/genie-limits.test.ts", "app/server/genie-presentation.test.ts", "app/scripts/validate-variants-chrome.mjs", "artifacts/variant-validation-Pn4Jgp/", "artifacts/presentation-validation-16bjLa/"],
+    "regression": ["node --import tsx --test server/dashboard-recommendation.test.ts server/runtime-limits.test.ts server/genie-limits.test.ts server/genie-presentation.test.ts server/app.test.ts", "npm test && npm run lint && npm run build && npm audit", "npm run test:offline:chrome && npm run test:offline:real:chrome", "npm run test:variants:chrome e npm run test:presentations:chrome com servidor local temporário", "Aceite fiscal real permanece pendente e não é substituído pelos testes sintéticos"],
+    "occurrences": 1,
+    "history": [
+      {"date": "2026-12-21", "event": "AF-05, limites e comunicação de truncamento validados localmente e no Chrome; AF-06 preservado como pendência de domínio e registro mantido open."}
+    ]
+  },
+  {
     "id": "PBI-001",
     "title": "Assessment perdia estado ao alternar abas",
     "status": "validated-local",

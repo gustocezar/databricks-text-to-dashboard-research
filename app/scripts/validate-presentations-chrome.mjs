@@ -43,6 +43,8 @@ try {
   let nextId = 0
   const pending = new Map()
   const networkRequests = []
+  const httpErrors = []
+  const consoleErrors = []
   const exceptions = []
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(String(event.data))
@@ -53,6 +55,8 @@ try {
       if (message.error) handler.reject(new Error(message.error.message))
       else handler.resolve(message.result)
     } else if (message.method === 'Network.requestWillBeSent') networkRequests.push(message.params.request.url)
+    else if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) httpErrors.push({ url: message.params.response.url, status: message.params.response.status })
+    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') consoleErrors.push(message.params.args.map((arg) => arg.value || arg.description || '').join(' '))
     else if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text)
   })
   const send = (method, params = {}) => new Promise((resolve, reject) => {
@@ -147,6 +151,7 @@ try {
   await evaluate(`document.querySelectorAll('.studio-navigation > div button')[1].click()`)
   await evaluate(`document.querySelector('.studio-preview-heading').scrollIntoView({ block: 'start', behavior: 'instant' })`)
   await evaluate('new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+  await waitFor("document.querySelectorAll('.dashboard-chart canvas').length === 3 && !document.querySelector('.chart-loading')", 'Os gráficos não concluíram a renderização antes da captura.')
   const desktop = await studioState()
   assert.equal(desktop.pageWidth <= desktop.viewport, true, 'O estúdio apresentou overflow no desktop.')
   assert.equal(desktop.columns, 5)
@@ -211,9 +216,12 @@ try {
   const offlineMobileScreenshot = await screenshot('apresentacao-offline-mobile-375.png')
   assert.deepEqual(networkRequests.filter((url) => /^https?:/i.test(url)), [])
   assert.deepEqual(exceptions, [])
+  assert.deepEqual(consoleErrors, [])
+  assert.deepEqual(httpErrors, [])
 
   const evidence = {
     kind: 'PresentationAcceptance', version: 1, status: 'passed', browser: 'Google Chrome headless',
+    consoleErrors: consoleErrors.length, httpErrors: httpErrors.length,
     modes, generationRequestsAfterStudio: 0,
     indicator: { selection: 'Receita líquida', riskWordingApproved: true, causalClaim: false },
     export: { file: downloadedHtml, mode: exported.mode, slides: exported.slides.length, runtimeRequest: false, printToPdfControl: true },

@@ -1,6 +1,6 @@
 # Roteiro completo — primeira versão madura integrada
 
-**Data de referência:** 2026-12-20
+**Data de referência:** 2026-12-21
 **Escopo:** migração dos quatro relatórios Power BI, produto Text to Dashboard, governança, operação, apresentações e harness/framework.
 **Natureza:** roteiro de execução e aceite; não é evidência de conclusão nem autorização para ações externas.
 
@@ -58,7 +58,8 @@ Fechar uma primeira versão madura com três resultados independentes e verific�
 - Apresentação HTML navegável e imprimível em PDF pelo navegador; não é PPTX.
 - Regressão mais recente observada: **131 testes**, lint, build e `npm audit` sem vulnerabilidades conhecidas.
 - Aceite conectado mais recente com uma identidade: consulta real, cinco produtos, KPI 55.713, uma única geração para todas as narrativas e HTML offline sem rede.
-- UX-001, UX-002, UX-003 e DEPLOY-005 estão `published`.
+- Atualização local de 2026-12-21, ainda não publicada: **160 testes**, lint, build, `npm audit` sem vulnerabilidades conhecidas, 23 registros de histórico e aceites Chrome aprovados para AF-05, variantes, apresentações e HTMLs offline. Evidência: `regressao-robustez-residual.json`.
+- UX-001, UX-002, UX-003 e DEPLOY-005 estão `published`; GENIE-002 permanece `open` por AF-06 e pelos gates reais.
 
 **Limite:** o aceite conectado continua restrito a um workspace, uma identidade e recortes controlados. Isso não comprova multiusuário, permissões diferentes ou produção distribuída.
 
@@ -401,15 +402,15 @@ Não reabrir por hipótese. Nova falha exige reincidência no mesmo ID com evid�
 
 #### Obrigatório para a V1
 
-- [ ] AF-05: ampliar recomendação por intenção e manter escolha humana; não inferir qualidade por quatro perguntas semelhantes.
-- [ ] AF-06: validar calendário fiscal e limites de ano com responsável pelos dados.
+- [x] AF-05 local/Chrome: 12 intenções, seis IDs preservados, três opções, recomendação por regras locais e escolha humana divergente confirmada; não inferir qualidade semântica nem generalizar para dados reais.
+- [ ] AF-06: validar calendário fiscal e limites de ano com responsável pelos dados. Os rótulos são preservados e uma nota local evita inferência; nenhuma regra fiscal foi implementada ou homologada.
 - [ ] Manter AF-01 a AF-04 sem regressão.
 - [ ] Validar erros reais 401/403/429, timeout, 5xx quando aplicável e resultado vazio.
 - [ ] Validar refresh, recuperação, logs, auditoria e rollback.
-- [ ] Testar limites de 200/1.000 linhas e comunicar truncamento sem confundir recorte com total da fonte.
+- [x] Testar limites de 200/1.000 linhas com mocks de 201/1.001 linhas, preservar truncamento da origem e comunicar que KPIs/gráficos truncados não representam o total da fonte.
 - [ ] Definir comportamento para resultados disponíveis somente por links assinados externos, atualmente não incorporados.
-- [ ] Revisar timeout Genie de 90 segundos e configuração até 180 segundos.
-- [ ] Revisar aviso de chunk ECharts acima de 500 kB e medir impacto antes de otimizar.
+- [x] Revisar timeout Genie: padrão de 90 segundos, teto de 180 segundos, inteiros positivos e testes de valores inválidos; erros reais de timeout continuam pendentes.
+- [x] Medir o aviso de chunk ECharts acima de 500 kB: principal 448,68 kB minificado/141,06 kB gzip e DashboardChart 708,24 kB/240,10 kB gzip; nenhuma otimização presumida.
 - [ ] Manter documentação de setup Sem CLI, OAuth local e redirect ao trocar porta.
 - [ ] Documentar partida/indisponibilidade do Apps: perfil → `apps get` → start autorizado → sessão → consulta simples.
 - [ ] Atualizar playbook, limites visuais/DAX, segurança, operação, troubleshooting e evidências.
@@ -740,7 +741,7 @@ Se qualquer item for promovido à V1, criar entregáveis, dependências, testes 
 - [ ] PBI-005 fechado para o escopo V1 com evidências reais.
 - [ ] GOV-001 fechado com três identidades, duas réplicas e 14 casos aplicáveis.
 - [ ] UX-001, UX-002 e UX-003 sem regressão.
-- [ ] AF-05 e AF-06 revisados.
+- [ ] AF-05 e AF-06 revisados no escopo real. AF-05 está validado localmente/Chrome; AF-06 continua aguardando o responsável pelos dados.
 - [ ] Segunda identidade, acesso negado e erros reais aprovados.
 - [ ] Store, reinício, revogação, auditoria e rollback aprovados.
 - [ ] Testes, lint, build, audit, TypeScript, Chrome e mobile aprovados na release final.

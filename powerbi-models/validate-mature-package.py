@@ -41,6 +41,7 @@ def main() -> None:
         "linhagem-uc-proposta.json",
         "desenho-seguranca-destino.json",
         "regressao-contratos-locais.json",
+        "regressao-robustez-residual.json",
     }
     assert required_files <= {path.name for path in ANALYSIS.iterdir() if path.is_file()}
 
@@ -58,15 +59,37 @@ def main() -> None:
         for item in documents["fila-decisoes-negocio.json"]["decisions"]
     )
     evidence = state["evidence"]
-    assert evidence["applicationTestsPassed"] == 151
+    assert evidence["applicationTestsPassed"] == 160
     assert evidence["applicationTestsFailed"] == 0
+    assert evidence["applicationTestsSource"] == "feat/residual-robustness"
     assert evidence["focusedGovernanceContractTestsPassed"] == 20
+    assert evidence["focusedResidualRobustnessTestsPassed"] == 23
+    assert evidence["historyRecords"] == 23
+    assert evidence["af05Recommendation"] == "validated-local-and-chrome-human-choice-preserved"
+    assert evidence["af06FiscalCalendar"] == "open-pending-domain-owner-no-fiscal-rules-invented"
     assert evidence["evidenceV2Contract"] == "validated-local-synthetic-only"
     assert evidence["sessionPolicy"] == "fail-closed-validated-local-external-store-not-implemented"
     local_regression = documents["regressao-contratos-locais.json"]["results"]
-    assert local_regression["applicationTests"]["passed"] == evidence["applicationTestsPassed"]
+    assert local_regression["applicationTests"]["passed"] == 151
     assert local_regression["applicationTests"]["failed"] == 0
     assert local_regression["focusedContractTests"]["passed"] == 20
+    residual_regression = documents["regressao-robustez-residual.json"]
+    assert residual_regression["results"]["applicationTests"]["passed"] == evidence["applicationTestsPassed"]
+    assert residual_regression["results"]["applicationTests"]["failed"] == 0
+    assert residual_regression["results"]["focusedTests"]["passed"] == 23
+    assert residual_regression["results"]["historyValidation"]["records"] == 23
+    assert residual_regression["recommendation"]["humanChoicePreserved"] is True
+    assert residual_regression["fiscalCalendar"]["automaticFiscalRulesAdded"] is False
+    assert residual_regression["fiscalCalendar"]["status"] == "open-pending-domain-owner"
+    assert residual_regression["runtimeLimits"]["testedSourceRows"] == [201, 1001]
+    assert residual_regression["chromeAcceptance"]["variants"]["consoleErrors"] == 0
+    assert residual_regression["chromeAcceptance"]["variants"]["httpErrors"] == 0
+    assert residual_regression["chromeAcceptance"]["presentations"]["consoleErrors"] == 0
+    assert residual_regression["chromeAcceptance"]["presentations"]["httpErrors"] == 0
+    assert residual_regression["chromeAcceptance"]["screenshotsReviewed"] is True
+    assert residual_regression["chromeAcceptance"]["serverLeftRunning"] is False
+    assert residual_regression["cloudChangesExecuted"] is False
+    assert residual_regression["deployExecuted"] is False
     assert evidence["harnessTestsPassed"] == 68
     assert evidence["auditVulnerabilities"] == 0
     assert evidence["productDeployment"]["deploymentId"] == "01f1fcd050ae1e6ebf4df5a6866fbb33"
@@ -185,6 +208,9 @@ def main() -> None:
     assert "01f1fcd050ae1e6ebf4df5a6866fbb33" in " ".join(items["B3"]["acceptance"])
     assert not any("não publicado" in text for text in items["B3"]["acceptance"])
     assert items["B1"]["status"] != "done" and items["B2"]["status"] != "done"
+    assert items["B4"]["status"] == "blocked-dependency"
+    assert "powerbi-models/analysis/regressao-robustez-residual.json" in items["B4"]["evidence"]
+    assert any("AF-06 aberto" in text for text in items["B4"]["acceptance"])
     assert items["A1"]["status"] == "blocked-human-decision"
     assert items["A2"]["status"] == "blocked-dependency"
     assert len(items["A2"]["evidence"]) == 3
@@ -209,7 +235,7 @@ def main() -> None:
     decision_ids = [item["id"] for item in decisions]
     gates = [f"{track}{number}" for track, last in (("A", 6), ("B", 4), ("C", 6)) for number in range(last + 1)]
     coverage = [
-        "F0 concluído", "Pacote A1 com direções selecionadas", "131 testes", "68 testes",
+        "F0 concluído", "Pacote A1 com direções selecionadas", "131 testes", "160 testes", "23 registros", "68 testes",
         "01f1fcd050ae1e6ebf4df5a6866fbb33", "a3fdd0c0353ff3a0", "044b8e7372ba8995",
         "b55d46aa7cee0d7d", "2039607ee829cc4b", "1.085", "254", "460", "248",
         "Números & indicadores", "Storytelling técnico", "Mista", "Diretoria/executiva",

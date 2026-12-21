@@ -215,7 +215,7 @@ export default function Home() {
           {error && <div className="error-banner floating-error" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Fechar erro">×</button></div>}
 
           {models.length > 0 && <section className="model-section" aria-label="Modelos recomendados">
-            <div className="section-heading"><div><p className="overline">ESCOLHA VISUAL</p><h2>Três formas de contar o resultado</h2></div><p>O primeiro formato é a recomendação do agente.</p></div>
+            <div className="section-heading"><div><p className="overline">ESCOLHA VISUAL</p><h2>Três formas de contar o resultado</h2></div><p>O primeiro formato é uma sugestão por regras locais; você pode escolher outro.</p></div>
             <div className="model-grid">{models.map((model) => <button type="button" key={model.id} className={`model-option ${selectedModel === model.id ? 'selected' : ''}`} aria-pressed={selectedModel === model.id} onClick={() => setSelectedModel(model.id)}>
               <span className="model-check">{selectedModel === model.id && <Check size={15} />}</span>{model.recommended && <span className="recommended-tag">RECOMENDADO</span>}<strong>{model.name}</strong><p>{model.purpose}</p><small>{model.charts}</small>
             </button>)}</div>
