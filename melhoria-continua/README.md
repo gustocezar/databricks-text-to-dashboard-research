@@ -88,6 +88,15 @@ O arquivo `registros.json` é a fonte de verdade legível por pessoas e agentes.
 | DEPLOY-001 | Perfil padrão apontava para outro workspace | published |
 | DEPLOY-002 | Código enviado sem ativação e deploy direto sem variáveis | published |
 | DEPLOY-003 | JSON com vírgulas rejeitado por `--var` do bundle | published |
+| DEPLOY-004 | Aplicativo publicado parado impedia o login gerenciado | published |
+| DEPLOY-005 | Build do Apps exigia histórico fora do pacote do aplicativo | published |
 | GOV-001 | Governança multiusuário e persistência de sessões incompletas | open |
-| UX-001 | Narrativa HTML exibe marcadores Markdown | open |
+| UX-001 | Narrativa HTML exibe marcadores Markdown | published |
+| UX-002 | Resultado ficava limitado ao modelo escolhido antes da consulta | published |
+| UX-003 | Resultado não oferecia narrativas para diferentes públicos e decisões | published |
 | HISTORY-001 | Busca do histórico apontava para o diretório errado | validated-local |
+| EXP-001 | Dimensionamento da campanha subestimou a matriz de harnesses | validated-local |
+| EXP-002 | Verificação G02 rejeitava links legítimos do cache e do interpretador | validated-local |
+| EXP-003 | Datas YAML sem aspas impediam a validação dos registros Whyloom | validated-local |
+| EXP-004 | Verificação G03 classificava stubs externos como nós semânticos | validated-local |
+| EXP-005 | Aceite Whyloom produzia YAML inválido ao verificar lista vazia | validated-local |

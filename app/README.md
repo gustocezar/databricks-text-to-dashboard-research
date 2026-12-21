@@ -37,7 +37,7 @@ A opção **Importar Power BI** na tela inicial analisa um arquivo ou uma pasta 
 
 O arquivo é processado em memória, sem persistência, com sessão e mesma origem. Limites individuais: 100 MB, 6.000 entradas, 12 MB por definição e 48 MB no total selecionado; rate limit de 24 importações por IP a cada 5 minutos. Dados embutidos e `DataModel` não são descompactados. O parser TMDL é usado somente para leitura; serializers não fazem parte do projeto.
 
-**Validação local concluída:** 106 testes, lint, build e `npm audit` aprovados. Além do aceite anterior de recomendações/performance, o estúdio percorreu as quatro estratégias e o perfil de carga com PBIT; plano, amostra, script e HTML foram baixados, o Python passou em `py_compile` e o HTML abriu offline. O aceite de nomes longos verificou React, blueprint e HTML offline em 1440/375 px, sem overflow horizontal nem erros de console, com inventário integral dos 11 visuais. O caminho Sem CLI foi executado com `PATH` sem o Databricks CLI nos modos direto, HTML e fallback automático. O `setup:auto --demo` iniciou uma instância real sem CLI, respondeu HTTP 200 no health check e encerrou sem deixar servidor. Detalhes nas seções 14 a 18 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+**Validação local mais recente:** 120 testes, lint, build e `npm audit` aprovados. Além do aceite anterior de recomendações/performance, o estúdio percorreu as quatro estratégias e o perfil de carga com PBIT; plano, amostra, script e HTML foram baixados, o Python passou em `py_compile` e o HTML abriu offline. O aceite de nomes longos verificou React, blueprint e HTML offline em 1440/375 px, sem overflow horizontal nem erros de console, com inventário integral dos 11 visuais. O caminho Sem CLI foi executado com `PATH` sem o Databricks CLI nos modos direto, HTML e fallback automático. O `setup:auto --demo` iniciou uma instância real sem CLI, respondeu HTTP 200 no health check e encerrou sem deixar servidor. Detalhes nas seções 14 a 18 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
 
 **Verificação no Databricks Apps em 17/12/2026:** o incremento foi publicado no app existente, com configuração e recursos preservados. O PBIT público gerou baseline `5b1633268bcb97b8`, o inventário estrutural esperado e estado inicial **Aguardando evidências**. Uma evidência sintética produziu **Escopo homologado**, validando o motor publicado, não números reais. O lote PBIT + PBIP gerou duas baselines e zero falhas. Detalhes e limites na seção 13 do aceite.
 
@@ -67,6 +67,41 @@ Para definir uma marca padrão para todos os usuários de um deploy, configure `
 - **Explorador analítico:** heatmap de coortes, boxplot e treemap.
 - **Relatório financeiro:** waterfall, linha comparativa e rosca.
 - **Qualidade & governança:** radar, barras e combinação barras + linha.
+
+## Versões do mesmo relatório
+
+Depois da geração, a seção **Versões do relatório** permite alternar entre os seis modelos sem repetir a recomendação nem `POST /api/dashboards/generate`. `shared/dashboard-variants.ts` deriva uma apresentação nova do `DashboardSpec` canônico no navegador, sem chamadas de dados e sem mutar o resultado original.
+
+Tabela, KPIs, narrativa, SQL, `generatedAt`, `conversationId`, origem, contagem e perguntas permanecem inalterados. Somente gráficos compatíveis com os campos mudam:
+
+- dispersão exige duas medidas numéricas e pelo menos seis linhas;
+- gauge exige uma linha, significado percentual e valores de 0 a 100;
+- radar exige significado percentual e escala compatível;
+- heatmap exige duas colunas categóricas seguidas de uma medida;
+- boxplot e waterfall conservam sua estrutura especializada;
+- demais casos usam linha, área, barras, rosca ou treemap conforme categoria, tempo e composição.
+
+Essas regras são determinísticas e não inferem métricas novas. Uma receita com valor entre 0 e 100, por exemplo, não vira gauge ou radar sem significado percentual. O HTML baixado corresponde à versão exibida e inclui o ID do modelo no nome, como `resultado-e-variacao-orcamentaria-financeiro.html`.
+
+Além do aceite sintético, `test:variants:real:chrome` pode aplicar a interface local a um snapshot real exportado do Genie. O harness intercepta somente a geração inicial e deixa explícito que não criou OAuth local nem executou outra consulta. Em 20/12/2026, após uma indisponibilidade inicial 503, o app existente foi iniciado com autorização, o login gerenciado foi concluído e uma nova pergunta Bakehouse respondeu HTTP 200. O roteiro foi repetido com o HTML real das 15:05: preservou os cinco produtos e o KPI 55.713 nas seis versões e aprovou o treemap analítico offline sem rede.
+
+O incremento foi então publicado no deployment `01f1fca3fd961d048448c173fab4636f`. Na consulta real das 15:38, as seis versões preservaram cinco produtos, KPI 55.713, data e conversa, com somente uma chamada de geração. A exportação analítica publicada passou offline, sem rede e com narrativa em negrito. Detalhes na seção 24 de `docs/ACEITE-FUNCIONAL-GOVERNANCA.md`.
+
+## Apresentações dos números e indicadores
+
+Depois de gerar um dashboard por pergunta em texto, a seção **Criar apresentação com estes números** transforma o resultado já retornado em uma narrativa navegável. Os seis modelos visuais continuam disponíveis; esta camada altera a organização da explicação, não os dados nem o gráfico canônico.
+
+- **Números & indicadores:** fatos, valores e evidências em sequência direta.
+- **Storytelling técnico:** pergunta, método, evidências, SQL e limites.
+- **Mista:** leitura de negócio com rastreabilidade técnica.
+- **Diretoria/executiva:** resultado, desvios e decisões para liderança.
+- **Defesa de indicador:** seleção de um indicador e tom **Exaltar avanço** ou **Sinalizar risco**.
+
+`shared/dashboard-presentation.ts` deriva até sete lâminas do mesmo `DashboardSpec`, sem mutá-lo, sem repetir Genie/`POST /api/dashboards/generate` e sem LLM adicional. Outliers usam **1,5 × IQR**, exigem quatro valores numéricos e ignoram boxplot, waterfall e gauge. Eles são pontos para investigação, não prova de erro, causa ou impacto. Realizado × meta só é comparado quando campos explícitos sustentam a operação; a diferença aritmética não presume favorabilidade.
+
+O painel de outliers oferece um exemplo e permite abrir a defesa do indicador correspondente. A prévia tem navegação paginada e o download gera HTML autocontido com teclado, impressão e CSP sem rede. Use **Imprimir / salvar PDF** no arquivo baixado para produzir o PDF pelo navegador. **Não há geração de PPTX neste incremento.**
+
+O aceite local percorreu os cinco modos, os dois tons de defesa, outlier, download e navegação offline. O deployment `01f1fcd050ae1e6ebf4df5a6866fbb33` publicou a capacidade no Databricks Apps; a consulta real das 20:55 respondeu HTTP 200 com cinco produtos e KPI 55.713, e todas as narrativas usaram somente essa geração. O estúdio identificou um outlier IQR em Golden Gate Ginger e manteve a defesa de risco condicional. O HTML executivo real teve cinco lâminas, zero requisições externas e nenhuma chamada ao runtime de dashboard, sem overflow em 1440/375 px. Detalhes nas seções 25 e 26 do aceite.
 
 ## Normalização de KPIs e gráficos na v0.2.0
 
@@ -302,16 +337,22 @@ Este build contém um servidor de aplicação; não é um site estático e não 
 ## Scripts e verificações
 
 ```bash
-npm test                    # 106 testes + validação da memória de erros
-npm run lint                # análise estática
-npm run build               # TypeScript + bundle de produção + memória de erros
-npm run test:offline:chrome # abertura, gráficos, filtro, pesquisa e rede do HTML
+npm test                         # 131 testes + validação da memória de erros
+npm run lint                     # análise estática
+npm run build                    # TypeScript + bundle de produção + memória de erros
+npm run test:offline:chrome      # HTML sintético: narrativa, gráficos, filtro, pesquisa, mobile e rede
+npm run test:offline:real:chrome # cópia do HTML real v0.2.0: mesmo aceite e origem preservada
+npm run test:variants:chrome     # seis versões, rede, download, offline e 1440/375 px
+npm run test:variants:real:chrome # mesmo aceite com snapshot real e servidor local ativo
+npm run test:presentations:chrome # cinco narrativas, outliers, defesa, download e offline
 npm run history:search -- "sintoma ou erro" # consulta aprendizados anteriores
 npm run history:validate    # IDs, estados, duplo diamante e linha do tempo
 npm audit                   # vulnerabilidades conhecidas das dependências
 ```
 
-O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` ou `CHROME_BIN` com outro executável. Ele usa dados sintéticos, gera `artifacts/dashboard-offline-v020.html` e uma captura PNG, e encerra o navegador ao terminar. A pasta `artifacts/` fica fora do Git.
+Os hooks `prebuild` e `pretest` usam `scripts/validate-history-if-present.mjs`: no repositório completo, a validação do histórico continua obrigatória; no pacote autônomo do Databricks Apps, que contém somente `app/`, a ausência do diretório externo é informada sem interromper o build. O comando `npm run history:validate` continua estrito. Duas regressões cobrem os dois layouts, conforme DEPLOY-005.
+
+Os testes de Chrome requerem o navegador em `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` ou `CHROME_BIN` com outro executável. O teste padrão usa dados sintéticos e gera `artifacts/dashboard-offline-v020.html` e capturas PNG. O teste real exige o artefato local preexistente `artifacts/real-v020/dashboard-real-v020.html`, preserva essa origem e gera uma cópia `dashboard-real-ux001.html`; não baixa dados nem substitui o aceite conectado. Os testes de variantes e apresentações exigem o servidor de desenvolvimento já ativo em `APP_TEST_URL` ou `http://localhost:7100/`. O sintético de variantes usa somente a demonstração e salva `artifacts/variant-validation-*`; o de snapshot real lê `REAL_SNAPSHOT_HTML` ou o artefato Bakehouse documentado, intercepta somente a geração inicial e salva `artifacts/real-variant-validation-*`, sem estabelecer conexão real. O de apresentações usa a demonstração e salva `artifacts/presentation-validation-*`, incluindo `evidence.json`, HTML baixado e quatro capturas. Os navegadores são encerrados ao terminar e a pasta `artifacts/` fica fora do Git.
 
 ## Limitações conhecidas
 
@@ -322,10 +363,11 @@ O teste de Chrome requer o navegador em `/Applications/Google Chrome.app/Content
 - Resultados inline são limitados a 200 linhas por padrão, com teto de 1.000. O frontend mostra no máximo 12 linhas na tabela, embora os gráficos usem o conjunto normalizado recebido.
 - Resultados disponibilizados pelo Databricks apenas por links externos assinados não são incorporados ao dashboard nesta versão.
 - O tempo máximo de espera do Genie é 90 segundos por padrão, configurável até 180 segundos.
-- Ainda não há exportação PDF, compartilhamento persistente ou histórico em banco. O Databricks Apps foi implantado e exercitado na v0.2.0; outros workspaces exigem novo aceite controlado.
-- O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download. A narrativa real apresentou marcadores Markdown `**` como texto; essa limitação cosmética está registrada para correção futura.
+- Não há exportação direta de PDF ou PPTX, compartilhamento persistente ou histórico em banco. As apresentações são HTML e podem ser impressas/salvas em PDF pelo navegador; foram publicadas e aceitas no Databricks Apps com uma identidade e o recorte Bakehouse. Outros workspaces, identidades e permissões exigem novo aceite controlado.
+- O HTML exportado é um snapshot offline: não atualiza dados, não reautentica o destinatário e não permite revogação após o download. Desde a correção UX-001, a narrativa aceita somente negrito, itálico, código inline, quebras e links HTTPS sem credenciais; HTML bruto e esquemas inseguros permanecem como texto. A correção foi publicada e o HTML analítico real passou em 1440/375 px, sem rede, com cinco negritos e sem marcadores `**` visíveis.
 - O bundle dos gráficos é carregado sob demanda e permanece relativamente grande devido ao ECharts; o build informa um aviso de chunk acima de 500 kB.
 - Recomendações de modelos usam regras locais por palavras-chave. A interpretação dos dados e o SQL vêm do Genie somente na conexão real.
+- As versões do relatório alteram somente a representação de campos já retornados; não acrescentam filtros, camadas semânticas ou dados novos. Formatos incompatíveis recebem fallback determinístico. O incremento está publicado e foi aceito no Databricks Apps com uma identidade e o recorte Bakehouse; outras identidades e permissões continuam fora dessa cobertura.
 - A troca automática de porta ajusta a origem local, mas não atualiza o redirect cadastrado no OAuth App.
 - O Teams está na fase de cartão + link autenticado. Registro no tenant, mensagem real, geração direta pelo bot, anexo HTML, Teams Tab e incorporação de Apps não foram validados/implementados conforme o guia específico.
 
@@ -338,6 +380,10 @@ scripts/             Build do runtime HTML e assistentes de configuração/deplo
 teams/               Manifesto, ícones e pacote gerado do bot (fase cartão + link)
 databricks.yml       Bundle, comando, variáveis, escopo genie e Genie Space
 shared/dashboard.ts  Contratos, modelos e recomendações
+shared/dashboard-variants.ts Modelos visuais derivados sem nova consulta
+shared/dashboard-presentation.ts Narrativas, outliers, metas e defesa de indicador
+src/components/PresentationStudio.tsx Seletor, exemplos, prévia e download das lâminas
+src/lib/presentation-html.ts HTML autocontido, navegação, impressão e CSP sem rede
 shared/powerbi.ts    Contrato PowerBIReportSpec, assessment v2 e cobertura
 shared/powerbi-validation.ts Evidências, matriz e ciclos de homologação
 shared/powerbi-performance.ts Modelo e comparativo de tempos por baseline

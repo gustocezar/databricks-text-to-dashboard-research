@@ -1,4 +1,4 @@
-import type { DashboardSpec } from '../../shared/dashboard'
+import type { DashboardSpec, ModelId } from '../../shared/dashboard'
 import { contrastingText, DEFAULT_BRAND, normalizeBrandConfig, type BrandConfig } from '../../shared/branding'
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
@@ -9,10 +9,11 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/[<>&\u2028\u
   '<': '\\u003c', '>': '\\u003e', '&': '\\u0026', '\u2028': '\\u2028', '\u2029': '\\u2029',
 }[character] || character))
 
-export function dashboardFileName(title: string) {
+export function dashboardFileName(title: string, modelId?: ModelId) {
+  const suffix = modelId ? `-${modelId}` : ''
   const slug = title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)
-  return `${slug || 'dashboard'}.html`
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80 - suffix.length)
+  return `${slug || 'dashboard'}${suffix}.html`
 }
 
 export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, license: string, brand: BrandConfig = DEFAULT_BRAND) {
@@ -67,7 +68,9 @@ export function generateOfflineHtml(dashboard: DashboardSpec, runtime: string, l
     .offline-brand-rules h2 { margin: 0 0 8px; font-size: 16px; }
     .offline-brand-rules p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
     .offline-narrative h2, .offline-table h2 { margin: 0 0 8px; font-size: 17px; }
-    .offline-narrative p { margin: 0; color: #334155; }
+    .offline-narrative p { margin: 0; color: #334155; overflow-wrap: anywhere; }
+    .offline-narrative a { color: var(--brand-primary); text-decoration: underline; }
+    .offline-narrative code { padding: 2px 5px; border-radius: 4px; background: #e2e8f0; font-size: 0.9em; overflow-wrap: anywhere; }
     .offline-table-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 14px; }
     .offline-search { display: grid; gap: 4px; min-width: min(100%, 280px); color: #475569; font-size: 12px; }
     .offline-search input { width: 100%; padding: 8px 12px; }

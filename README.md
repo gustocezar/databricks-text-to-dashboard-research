@@ -7,6 +7,7 @@ Pesquisa, arquitetura e MVP controlado para transformar pedidos em linguagem nat
 ## Entregáveis principais
 
 - O [MVP React + BFF](app/README.md) implementa pergunta em texto livre, três recomendações visuais, seis modelos de dashboard, modo demonstração, OAuth/OBO + Genie, Databricks Apps e exportação HTML interativa. A v0.2.0 foi publicada no Apps e revalidada com as mesmas quatro perguntas reais e uma identidade; as correções AF-01 a AF-04 foram confirmadas nesses casos controlados.
+- O estúdio de apresentações, **publicado e validado no Databricks Apps**, deriva cinco narrativas do mesmo resultado: Números & indicadores, Storytelling técnico, Mista, Diretoria/executiva e Defesa de indicador, com tons de avanço ou risco. Ele aponta outliers por 1,5 × IQR, não inventa causalidade ou metas e baixa HTML navegável/imprimível em PDF, sem nova consulta. Não é PPTX.
 - O [laboratório Power BI → Databricks](docs/POWERBI-PARA-DATABRICKS.md), publicado e verificado no Databricks Apps em 17/12/2026, adiciona upload único ou em lote por pasta de PBIX/PBIT/PBIP, assessment com baseline e impressão digital, observabilidade de tabelas/joins/regras/indicadores/big numbers, matriz de homologação com ciclos de correção e reconciliação de evidências de valores, além da prévia React, blueprint HTML offline e **sete rotas de migração ou coexistência**. O incremento mais recente, publicado e verificado no Apps em 19/12/2026, acrescenta recomendações, linhagem UC candidata, comparativo de tempos, o estúdio **Planejar e simular** e a integridade visual com nomes longos. Dados reais, link online, tradução DAX completa, escrita PBIP e publicação AI/BI permanecem pendentes.
 - A [memória de erros e melhoria contínua](melhoria-continua/README.md) aplica o duplo diamante a problemas reais do projeto, com sintomas, causa raiz, tentativas, solução, prevenção, evidências e linha do tempo. Os agentes consultam essa base antes de investigar; `npm run history:search` localiza aprendizados e a validação do esquema integra testes e build.
 - A [especificação de reconstrução](docs/ESPECIFICACAO-RECONSTRUCAO.md) reúne arquitetura, contratos, endpoints, fluxos OAuth/Genie, normalização visual, segurança, configuração, testes, limitações e referências para análise por outra LLM ou reimplementação.
@@ -37,6 +38,8 @@ flowchart LR
   N --> R[Dashboard React interativo]
   R --> H[HTML autocontido e interativo]
   H --> O[Snapshot offline: filtros e pesquisa]
+  R --> AP[Cinco narrativas locais + outliers + defesa de indicador]
+  AP --> AH[HTML de lâminas: navegação e impressão em PDF]
   R --> F[Revisão de KPIs, gráficos, tabela, narrativa e SQL]
   P[PBIX, PBIT, ZIP ou pasta PBIP] --> PA[Assessment e baseline Power BI]
   PA --> PL[Mapa Power BI ↔ Databricks · UC não verificado]
@@ -82,7 +85,10 @@ Abra `http://localhost:7100` e selecione **Explorar demonstração**. Se a porta
 - **Local, laboratório Power BI — planejamento e gêmeo sintético:** o estúdio percorreu migração completa, seletiva, aprimoramento e redesenho, além do perfil de carga. A regressão aprovou **93 testes**, lint, build e `npm audit`; o Chrome validou downloads, HTML sintético offline, viewports 1440/375 px e console/rede sem erros. O script `dbldatagen` passou na verificação de sintaxe, sem execução Spark ou escrita no UC. Este incremento permanece local e não homologa números, RLS ou desempenho reais. Detalhes na seção 15 do aceite.
 - **Local, configuração Sem CLI e automática:** `setup:no-cli`, `setup:html` e o fallback do setup geral foram executados com `PATH` sem o Databricks CLI. O `setup:auto` detecta e testa as rotas na ordem Apps/BFF publicado → OAuth pronto → HTML, reutiliza servidor saudável e aplica fallback técnico explícito. O aceite real de `setup:auto --demo` respondeu HTTP 200 no health check e encerrou sem servidor remanescente. Não houve provisionamento, teste de URL publicada ou OAuth real. Detalhes nas seções 16 e 17 do aceite.
 - **Local, integridade visual da migração Power BI:** nomes longos de páginas, visuais, KPIs e categorias deixaram de ser cortados por reticências; um inventário externo ao canvas preserva os nomes completos e o blueprint síncrono foi corrigido. React, blueprint e HTML offline foram verificados em 1440/375 px com 11 visuais, sem overflow horizontal nem erros de console. A regressão final aprovou **106 testes**, lint, build, `npm audit` e Chrome offline. Detalhes na seção 18 do aceite.
-- **Pendente para piloto ampliado:** segunda identidade, acesso negado controlado, erros reais, auditoria persistente e store externo de sessões. AF-05, AF-06, a renderização de Markdown da narrativa no HTML e os aceites de Teams oficial/customizado também permanecem separados.
+- **Local, narrativa HTML UX-001 — histórico:** o runtime passou a renderizar um subconjunto restrito de Markdown sem `innerHTML`; HTML bruto e links inseguros ficam como texto. A regressão daquela etapa aprovou **111 testes**, lint, build, `npm audit` e os aceites Chrome sintético e real em 1440/375 px, sem rede. O HTML real anterior foi preservado. Detalhes na seção 19 do aceite.
+- **Databricks Apps, 20/12/2026 — variantes, narrativa e empacotamento:** após uma falha inicial de build diagnosticada como DEPLOY-005, o deployment `01f1fca3fd961d048448c173fab4636f` foi concluído sem alterar recursos ou permissões. A regressão aprovou **120 testes**. A consulta das 15:38 retornou cinco linhas e KPI 55.713; as seis versões mantiveram o snapshot e somente uma geração. O HTML analítico publicado passou sem rede e com narrativa em negrito, e o smoke `ICATU.pbit` importou 8 páginas e 190 visuais sem regressão estrutural. UX-001, UX-002 e DEPLOY-005 estão `published`. Detalhes na seção 24 do aceite.
+- **Databricks Apps, 20/12/2026 — apresentações e defesa de indicador:** cinco narrativas foram derivadas sem nova consulta, com outliers por 1,5 × IQR, dois tons de defesa e HTML navegável/imprimível em PDF. A regressão aprovou **131 testes**, lint, build e auditoria. O deployment `01f1fcd050ae1e6ebf4df5a6866fbb33` foi aceito com uma pergunta real, KPI 55.713, uma única geração e download sem runtime; o HTML real abriu offline em 1440/375 px sem overflow. A entrega não é PPTX e o aceite usa uma identidade. Detalhes nas seções 25 e 26 do aceite.
+- **Pendente para piloto ampliado:** segunda identidade, acesso negado controlado, erros reais, auditoria persistente e store externo de sessões. AF-05, AF-06 e os aceites de Teams oficial/customizado também permanecem separados.
 
 ## Regras visuais da v0.2.0
 
@@ -136,6 +142,7 @@ npm test
 npm run lint
 npm run build
 npm run test:offline:chrome
+npm run test:presentations:chrome # requer servidor local já ativo
 npm audit
 ```
 

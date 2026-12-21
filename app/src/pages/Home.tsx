@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, Check, CircleHelp, Database, FileArchive, LoaderCircle, LogOut, MessageSquareText, Palette, Plus, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
 import { DASHBOARD_MODELS, type DashboardModel, type DashboardSpec, type ModelId, type SessionResponse } from '../../shared/dashboard'
 import { contrastingText, DEFAULT_BRAND, type BrandConfig } from '../../shared/branding'
 import { applyBrandToDocument, loadStoredBrand, storeBrand } from '../lib/brand'
+import { createDashboardVariant } from '../../shared/dashboard-variants'
 import { BrandDialog } from '../components/BrandDialog'
 import { BrandIdentity } from '../components/BrandIdentity'
 import { DashboardView } from '../components/DashboardView'
@@ -37,6 +38,10 @@ export default function Home() {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState<'demo' | 'recommend' | 'generate' | null>(null)
   const [error, setError] = useState('')
+  const presentedDashboard = useMemo(
+    () => dashboard && selectedModel ? createDashboardVariant(dashboard, selectedModel) : dashboard,
+    [dashboard, selectedModel],
+  )
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('authError')) {
@@ -219,7 +224,7 @@ export default function Home() {
 
           {busy === 'generate' && <div className="generation-progress" role="status"><LoaderCircle className="spin" size={24} /><div><strong>{session.mode === 'databricks' ? 'O Genie está interpretando e consultando os dados.' : 'Montando o modelo escolhido.'}</strong><p>O BFF validará o resultado antes de liberar os componentes visuais.</p></div></div>}
 
-          <div id="resultado">{dashboard && <DashboardView dashboard={dashboard} brand={brand} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(dashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
+          <div id="resultado">{presentedDashboard && <DashboardView dashboard={presentedDashboard} brand={brand} onVariantChange={setSelectedModel} onSuggestion={(suggestion) => { setQuestion(suggestion); setSelectedModel(presentedDashboard.modelId); document.getElementById('question')?.focus() }} />}</div>
           {!dashboard && models.length === 0 && busy !== 'generate' && <section className="empty-state"><BarChart3 size={28} /><h2>Seu próximo relatório começa com uma pergunta.</h2><p>Você poderá revisar o modelo visual antes de qualquer consulta. Depois, explore gráficos, KPIs, tabela e SQL em um só lugar.</p><div>{DASHBOARD_MODELS.slice(0, 3).map((model) => <span key={model.id}>{model.shortName}</span>)}</div></section>}
           </> : powerBISpec ? <PowerBIReportPreview key={`${powerBISpec.source.fileName}-${powerBISpec.generatedAt}`} spec={powerBISpec} brand={brand} onReset={() => setPowerBISpec(null)} /> : powerBIBatch ? <PowerBIBatchOverview batch={powerBIBatch} onSelect={setPowerBISpec} onReset={() => setPowerBIBatch(null)} /> : <PowerBIImport onAnalyzed={(spec) => { setPowerBISpec(spec); setPowerBIBatch(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onBatchAnalyzed={(batch) => { setPowerBIBatch(batch); setPowerBISpec(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         </div>

@@ -724,3 +724,332 @@ Evidências em `artifacts/acceptance/layout-long-names/`, fora do Git: `react-st
 A regressão final concluiu **106/106 testes**, incluindo quatro novas verificações de integridade visual e blueprint. Lint, TypeScript React/servidor e build passaram; `npm audit` reportou **0 vulnerabilidades conhecidas**. O teste Chrome offline manteve três canvas, pesquisa `1 de 5 linha(s) incorporadas`, filtro aplicado/restaurado e nenhuma requisição HTTP/HTTPS da página. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
 
 Este aceite comprova apresentação, responsividade e acesso aos nomes completos. **Não comprova fidelidade visual pixel a pixel ao Power BI**, equivalência de valores, avaliação DAX/Power Query completa ou comportamento com todos os visuais proprietários. Não houve dados conectados, validação de números reais, publicação no Databricks Apps, commit ou push neste incremento.
+
+
+## 19. Aceite local — narrativa Markdown restrita no HTML real
+
+**Data:** 20 de dezembro de 2026
+**Escopo:** correção local UX-001/B3, sem publicação, aquisição de novos dados ou alteração na nuvem.
+
+### 19.1 Implementação e segurança
+
+A narrativa passou por um parser restrito e um adaptador DOM separado. O subconjunto aceito contém negrito, itálico, código inline, quebras de linha e links HTTPS sem credenciais. HTML bruto, delimitadores incompletos, `javascript:`, `data:` e URLs com credenciais permanecem texto visível. Não há `innerHTML`; links seguros usam `noopener noreferrer nofollow`.
+
+Cinco testes novos cobrem tokens, HTML bruto, links, delimitadores e código literal. O lint e o TypeScript cliente/servidor passaram após separar o parser puro do adaptador DOM. Tentativas frustradas e duas premissas incorretas do harness de aceite foram conservadas no registro UX-001.
+
+### 19.2 Evidência sintética e real
+
+O teste sintético confirmou abertura automática, três canvas, pesquisa, filtro, negrito/itálico/código/quebra, um único link HTTPS seguro, HTML bruto como texto, zero elementos injetados, zero rede e página de 375 px sem overflow.
+
+Uma cópia do HTML real anterior foi regenerada como `artifacts/real-v020/dashboard-real-ux001.html`, sem sobrescrever a origem. O aceite Chrome observou:
+
+- abertura automática, um canvas e seis linhas incorporadas;
+- seis trechos de negrito e sete quebras, conforme os tokens da narrativa;
+- pesquisa com uma linha correspondente e restauração, filtro aplicado/restaurado;
+- zero elementos injetados, links inseguros ou alvos inseguros;
+- viewport/página de 1440/1440 px e 375/375 px;
+- nenhuma requisição ou recurso HTTP/HTTPS;
+- capturas desktop/mobile revisadas e hash da origem inalterado.
+
+### 19.3 Regressão e fronteira
+
+A cadeia final aprovou **111/111 testes**, lint, build TypeScript cliente/servidor, `npm audit` com **0 vulnerabilidades conhecidas** e os comandos `test:offline:chrome` e `test:offline:real:chrome`. Uma repetição intermediária apresentou `readline was closed` no teste do fallback geral; o caso isolado e a suíte completa seguinte passaram sem alteração de código. A ocorrência e a ausência de causa raiz confirmada foram registradas em SETUP-001. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+UX-001 está **validated-local** e B3 está concluído no backlog local. Isso não significa publicação nem novo aceite do aplicativo conectado. PBI-005 e GOV-001 continuam abertos; seus ADRs e matrizes são desenhos propostos, não evidência de aquisição real ou governança multiusuário.
+
+
+## 20. Restabelecimento do acesso no Databricks Apps
+
+**Data:** 20 de dezembro de 2026
+**Escopo:** incidente operacional DEPLOY-004, com inicialização autorizada do app existente. Sem alteração de código, deployment, criação de recursos ou mudança de permissões.
+
+### 20.1 Diagnóstico e ação
+
+A tela local sem configuração OAuth mantinha **Entrar com Databricks** desabilitado, conforme o contrato. No ambiente publicado, porém, a plataforma gerencia o login e não utiliza esse botão. O app `text-to-dashboard`, localizado explicitamente no perfil `dtd-workspace`, apresentava `compute_status.state=STOPPED`, mensagem de parada por status do workspace ou da conta e resposta HTTP 503. A condição exata da conta não foi exposta pela API e não foi presumida.
+
+Depois da confirmação específica do usuário, foi executado somente `databricks apps start text-to-dashboard -p dtd-workspace`. O recurso existente alcançou `app_status.state=RUNNING` e `compute_status.state=ACTIVE`, com uma instância. O deployment, as variáveis, o Genie Space e o escopo de usuário `genie` foram preservados; nenhum PAT, service principal compartilhado ou OAuth App adicional foi utilizado.
+
+### 20.2 Validação e fronteira
+
+A URL publicada abriu a home autenticada no navegador, no workspace esperado, com as quatro perguntas iniciais e os modos **Pergunta em texto** e **Importar Power BI**. A leitura same-origin de `GET /api/auth/session` retornou HTTP 200 e os estados `authenticated=true`, `mode=databricks`, `appsMode=true` e `databricksConfigured=true`.
+
+O aceite comprova o restabelecimento do acesso gerenciado, não uma nova consulta ou reconciliação de dados. Nenhuma pergunta Genie foi executada neste incidente. A suíte local e a validação do histórico foram repetidas após o registro; não houve commit ou push.
+
+
+## 21. Aceite conectado após restabelecimento do acesso
+
+**Data:** 20 de dezembro de 2026
+**Escopo:** uma pergunta Bakehouse no Apps publicado, revisão de SQL e consistência interna dos valores, download e teste do HTML real. Sem alteração de código, deployment, permissões ou configuração da nuvem.
+
+### 21.1 Pergunta, SQL e números
+
+Com a sessão gerenciada autenticada, foi selecionada a pergunta **“Quais são os cinco produtos com maior receita de vendas?”** e o modelo recomendado **Performance comercial**. `POST /api/dashboards/generate` respondeu HTTP 200, com origem `genie`, um gráfico de barras horizontais e cinco linhas.
+
+O SQL consulta `samples.bakehouse.sales_transactions`, agrega `SUM(totalPrice)` por `product` e usa `RANK() OVER (ORDER BY SUM(totalPrice) DESC)` com `rank <= 5`. O resultado apresentado foi:
+
+| Produto | Receita |
+|---|---:|
+| Golden Gate Ginger | 11.595 |
+| Outback Oatmeal | 11.199 |
+| Austin Almond Biscotti | 11.148 |
+| Tokyo Tidbits | 10.986 |
+| Pearly Pies | 10.785 |
+
+A ordem está decrescente e a soma das cinco linhas é **55.713**, igual ao KPI. O texto do KPI informa corretamente que agrega somente os cinco valores retornados, não toda a tabela. SQL, tabela, gráfico, narrativa e KPI estão internamente consistentes neste recorte. Não foi feita consulta independente à fonte nem reconciliação externa; esta verificação não substitui homologação numérica.
+
+### 21.2 HTML real exportado
+
+O arquivo baixado foi copiado, sem alterar o original, para `artifacts/acceptance/apps-access-2026-12-20/dashboard-top5-produtos.html`, com SHA-256 `0129ab6f39b3479faf4147f30fd8bac214faa032dcad537a2e37aa412b4864ad`. Um harness isolado abriu esse arquivo diretamente no Google Chrome headless e comparou os dados incorporados às cinco linhas observadas no Apps.
+
+- abertura automática, um canvas e cinco linhas incorporadas;
+- pesquisa por `Golden Gate Ginger`: uma linha correspondente e cinco após restauração;
+- filtro do gráfico aplicado e rótulo restaurado;
+- desktop 1440/1440 px e mobile 375/375 px, sem overflow horizontal;
+- zero requisições/recursos HTTP ou HTTPS, zero erros de console e nenhum padrão de credencial detectado;
+- ranking decrescente e soma **55.713** preservados no artefato offline.
+
+A narrativa exportada ainda contém marcadores `**` e nenhum elemento `strong`. Isso confirma que a correção **UX-001 continua somente local**; o Apps não foi republicado neste aceite. A limitação cosmética não alterou dados, pesquisa, filtro ou isolamento de rede.
+
+Evidências estruturadas: `artifacts/acceptance/apps-access-2026-12-20/html-validation.json` e `artifacts/acceptance/apps-access-2026-12-20/validate-html.mjs`. O perfil temporário do Chrome foi removido. O aceite permanece limitado a uma identidade, uma pergunta e um recorte Bakehouse; não comprova segunda identidade, permissões diferentes ou reconciliação com outra fonte.
+
+
+## 22. Aceite local — seis versões do mesmo relatório
+
+**Data:** 20 de dezembro de 2026
+**Escopo:** seletor de apresentações no fluxo de pergunta em texto, exportação da versão escolhida e responsividade. Demonstração sintética local, sem Genie, deploy, commit ou push.
+
+### 22.1 Contrato e regressões
+
+`shared/dashboard-variants.ts` cria uma apresentação derivada sem mutar o `DashboardSpec` original. Os testes comparam todos os campos canônicos e as colunas/linhas dos gráficos nos seis modelos, além de verificar top 5 de receita, duas medidas para dispersão, percentual para gauge/radar, estrutura de heatmap e preservação de boxplot/waterfall. O download foi testado com sufixo do modelo e payload da variante, mantendo tabela, KPIs, narrativa, SQL, data e conversa.
+
+A compilação inicial identificou que `PowerBIMigrationStudio` reutiliza `DashboardView` sem o novo estado. O callback passou a ser opcional e o seletor aparece somente no fluxo de pergunta em texto; a prévia de migração conserva sua escolha de layout existente. Lint e TypeScript cliente/servidor passaram depois desse ajuste.
+
+### 22.2 Chrome, rede e download
+
+`npm run test:variants:chrome` iniciou um Chrome isolado contra `http://localhost:7100/`, entrou na demonstração e gerou uma única vez o dashboard comercial. O roteiro clicou nos seis modelos e confirmou:
+
+- seis botões, um item pressionado e três gráficos por apresentação;
+- KPIs, narrativa, tabela e data idênticos em todas as trocas;
+- tipos de gráfico alterados apenas quando compatíveis;
+- zero `POST /api/dashboards/generate` durante as trocas;
+- download `pipeline-e-eficiencia-comercial-analitico.html`, com `modelId=analitico` e os mesmos dados estruturados;
+- abertura offline com três canvas, cinco linhas e zero requisições/recursos HTTP/HTTPS;
+- nenhum erro JavaScript não tratado.
+
+O seletor apresentou três colunas no desktop de 1440 px e duas em 375 px, alvos mínimos de 76 px e nenhum overflow depois da estabilização do ResizeObserver/ECharts. O harness aguarda esse redimensionamento, em vez de medir o canvas ainda na largura anterior. A comparação da tabela offline considera a formatação `1.280` sem confundi-la com alteração do valor `1280`.
+
+Foram revisadas as capturas `dashboard-variantes-desktop.png`, `dashboard-variantes-mobile-375.png`, `dashboard-variante-offline-desktop.png` e `dashboard-variante-offline-mobile-375.png` em `artifacts/variant-validation-qXyZ2G/`. O servidor e o Chrome temporários foram encerrados.
+
+### 22.3 Regressão e fronteira
+
+Duas repetições intermediárias apresentaram `readline was closed` somente nos testes do assistente de configuração (116/118 e 117/118). A execução serial passou **118/118**, e os casos isolados confirmaram as regras do produto. O harness passou a responder somente depois de cada prompt e a fechar `stdin` após a última resposta; duas novas execuções completas passaram **118/118**. Nenhuma regra do assistente foi alterada, e a reincidência foi registrada em SETUP-001.
+
+A regressão final aprovou **118/118 testes** em duas execuções consecutivas, lint, build e `npm audit` com **0 vulnerabilidades conhecidas**. O aviso conhecido de chunk ECharts acima de 500 kB permanece.
+
+Este aceite comprova variantes locais sobre um snapshot sintético e a exportação correspondente. Não comprova novo comportamento no Apps publicado, novos dados reais ou compatibilidade semântica para todos os schemas. D3, Netdata, Grafana, Rill, Lightdash, Evidence, Bruin, Superset, Metabase, frameworks Python e plataformas de BI agêntico foram avaliados como rotas futuras ou destinos separados; nenhum foi integrado.
+
+
+## 23. Rodada de variantes com snapshot real e nova consulta conectada
+
+**Data:** 20 de dezembro de 2026
+**Escopo:** restabelecimento autorizado do app existente, nova pergunta Bakehouse no Apps, exportação do HTML atual e aplicação local das seis versões ao novo `DashboardSpec` real. Sem deploy, alteração de permissões ou configuração.
+
+### 23.1 Diagnóstico, login e nova consulta no Apps
+
+A interface local apresentou **Entrar com Databricks** desabilitado porque o OAuth local não está configurado; nenhuma credencial foi copiada do Apps para contornar essa condição. Na primeira tentativa, `POST /api/dashboards/generate` e `GET /api/health` responderam **HTTP 503**, com a página da plataforma **App Not Available**. A consulta somente de leitura `databricks apps get text-to-dashboard -p dtd-workspace --output json` confirmou `app_status.state=UNAVAILABLE` e `compute_status.state=STOPPED`, caracterizando reincidência de DEPLOY-004, não uma falha atribuída às variantes. A evidência foi preservada em `artifacts/acceptance/real-variants-2026-12-20/generate-503.html`.
+
+Depois de autorização específica, foi executado somente `databricks apps start text-to-dashboard -p dtd-workspace`. O app alcançou `RUNNING` e `ACTIVE`, com uma instância; o deployment e seus nomes de variáveis permaneceram preservados. O usuário concluiu o login oficial gerenciado pelo Databricks. `GET /api/auth/session` respondeu HTTP 200 com `authenticated=true`, `mode=databricks`, `appsMode=true` e `databricksConfigured=true`.
+
+A pergunta **“Quais são os cinco produtos com maior receita de vendas?”** foi então enviada com o modelo Performance comercial. `POST /api/dashboards/generate` respondeu **HTTP 200 application/json**, com origem `genie`, `generatedAt=2026-12-20T18:05:07.836Z` e cinco linhas. O SQL atual consulta `samples.bakehouse.sales_transactions`, agrega `SUM(totalPrice)` por `product` e aplica diretamente `ORDER BY total_revenue DESC LIMIT 5`:
+
+```sql
+SELECT `product`, SUM(`totalPrice`) AS `total_revenue`
+FROM `samples`.`bakehouse`.`sales_transactions`
+WHERE `product` IS NOT NULL AND `totalPrice` IS NOT NULL
+GROUP BY `product`
+ORDER BY `total_revenue` DESC
+LIMIT 5;
+```
+
+| Produto | Receita |
+|---|---:|
+| Golden Gate Ginger | 11.595 |
+| Outback Oatmeal | 11.199 |
+| Austin Almond Biscotti | 11.148 |
+| Tokyo Tidbits | 10.986 |
+| Pearly Pies | 10.785 |
+
+A ordem está decrescente e a soma das cinco linhas é **55.713**, igual ao KPI. SQL, tabela, gráfico, narrativa e KPI estão internamente consistentes neste recorte. A resposta real foi preservada em `artifacts/acceptance/real-variants-2026-12-20/generate-200-dashboard.json`. Não foi feita consulta independente à fonte nem reconciliação externa.
+
+### 23.2 HTML publicado da resposta das 15:05
+
+Entre quatro downloads homônimos, o arquivo correto foi identificado pelo `generatedAt=2026-12-20T18:05:07.836Z` e pelo `conversationId=01f1fc9fd9ec19eabbf1a23474f6f4b4`, não somente pela data do arquivo. Foi copiado, sem alterar o original, para `artifacts/acceptance/real-variants-2026-12-20/dashboard-top5-produtos-1505.html`, com SHA-256 `1def6da3601f5bea61e498decbce3c5a2a7dba3bce2a556c4d1e6e6b25cf51bb`.
+
+O harness em `artifacts/acceptance/real-variants-2026-12-20/published-html/validate-html.mjs` abriu esse HTML diretamente no Chrome headless e aprovou:
+
+- origem `genie`, abertura automática, um canvas, cinco linhas e ranking decrescente;
+- pesquisa com uma linha correspondente e cinco após restauração;
+- filtro aplicado e rótulo do gráfico restaurado;
+- desktop 1440 px e mobile 375 px sem overflow horizontal;
+- zero requisições/recursos HTTP ou HTTPS, zero erros de console e nenhum padrão de credencial detectado;
+- soma **55.713** preservada no artefato offline.
+
+A narrativa publicada ainda contém marcadores `**` e nenhum elemento `strong`. Isso confirma que a correção **UX-001 continua somente local**; a limitação cosmética não alterou dados ou interações. Evidência estruturada: `artifacts/acceptance/real-variants-2026-12-20/published-html/html-validation.json`.
+
+### 23.3 Harness local sobre o novo snapshot real
+
+O harness `npm run test:variants:real:chrome` recebeu explicitamente o HTML das 15:05. No Chrome isolado, somente a geração inicial local foi interceptada e respondida com o `DashboardSpec` extraído desse arquivo; as demais rotas usaram o aplicativo local atual. Esse mecanismo testa a interface e a exportação com o recorte real, mas **não estabelece OAuth local nem executa outra consulta ao Genie**.
+
+Os seis botões foram percorridos e produziram `bar`, `bar-horizontal`, `bar`, `treemap`, `bar` e `bar`, respectivamente. Em todas as versões:
+
+- cinco produtos, KPI **55.713**, narrativa, SQL, data, conversa, origem e demais campos canônicos foram preservados;
+- nenhum novo `POST /api/dashboards/generate` foi executado ou interceptado após a carga inicial;
+- o seletor manteve três colunas no desktop e duas em 375 px, sem overflow da página;
+- a versão analítica exportou `analise-personalizada-analitico.html`, com `modelId=analitico` e o payload esperado.
+
+O HTML analítico abriu offline com um canvas, cinco linhas e origem `genie`. Foram observados zero recursos/requisições HTTP ou HTTPS, nenhum padrão de credencial, nenhum marcador Markdown bruto e cinco elementos `strong` na narrativa. Desktop e mobile em 375 px passaram sem overflow. Quatro capturas foram revisadas.
+
+Evidências estruturadas, exportação e capturas: `artifacts/real-variant-validation-1s62X1/`, especialmente `evidence.json`. O aceite anterior, sobre o snapshot exportado às 03:57, permanece preservado em `artifacts/real-variant-validation-44NySC/`.
+
+### 23.4 Conclusão e fronteira
+
+**Aprovado no Apps:** inicialização autorizada do app existente, login gerenciado, sessão autenticada e nova consulta conectada com HTTP 200, SQL e números internamente consistentes. O HTML publicado também passou nos testes de dados, interações, responsividade, rede e credenciais.
+
+**Aprovado localmente:** seleção das seis versões, compatibilidade dos gráficos, preservação do novo snapshot real, exportação analítica, narrativa formatada e isolamento offline.
+
+**Pendente naquela rodada:** aceite do incremento das variantes no ambiente publicado, pois seu código ainda não havia sido implantado. A rodada continua limitada a uma identidade e ao recorte Bakehouse; não comprova OAuth local, segunda identidade, permissões diferentes ou reconciliação independente com a fonte. Não houve deploy, commit ou push **naquela etapa**; a publicação posterior está registrada na seção 24.
+
+## 24. Publicação e aceite das variantes, narrativa e empacotamento
+
+**Data:** 20 de dezembro de 2026
+
+**Escopo:** deploy autorizado no app `text-to-dashboard` existente, diagnóstico da falha inicial de build, regressão completa e aceite conectado das seis apresentações, do HTML exportado e do smoke estrutural Power BI. Nenhum recurso de nuvem ou permissão foi criado, alterado ou removido.
+
+### 24.1 Referência de rollback e falha inicial de build
+
+Antes do deploy, o deployment ativo `01f1fbe3956d1ebab61295ac3b595cc5` foi preservado como referência. Seu snapshot `/Workspace/Users/d6a38b2a-16e2-41c3-b419-e494014f24aa/src/01f1fbe3956d1ebab61295ac3b595cc5` foi confirmado como acessível, junto com o modo `SNAPSHOT`, o escopo `genie` e os nomes das cinco variáveis esperadas. Evidências: `artifacts/acceptance/deploy-2026-12-20/rollback-reference.json` e `before-apps-get.json`.
+
+A primeira tentativa, deployment `01f1fca3067917eeb0f5ea3390577667`, enviou 21 arquivos e falhou no build remoto; o deployment anterior permaneceu ativo. O log BUILD em `/logz` identificou `ENOENT ... /app/python/melhoria-continua/registros.json`: os hooks exigiam o histórico da raiz, mas o pacote do Apps contém somente `app/`. O erro foi registrado como **DEPLOY-005**, sem reincidência de um item anterior.
+
+A correção acrescentou `app/scripts/validate-history-if-present.mjs` e duas regressões. No repositório completo, `prebuild` e `pretest` continuam validando o histórico obrigatoriamente; no pacote autônomo, a ausência externa é informada sem fingir uma validação. `npm run history:validate` permanece estrito. A regressão final aprovou **120/120 testes**, lint, build, `npm audit` com zero vulnerabilidades conhecidas e `git diff --check`. Evidência da tentativa: `artifacts/acceptance/deploy-2026-12-20/deploy-output.log`.
+
+### 24.2 Deployment ativo e configuração preservada
+
+A segunda tentativa enviou três arquivos, não removeu arquivos e manteve um recurso inalterado. O tráfego foi comutado com sucesso para o deployment **`01f1fca3fd961d048448c173fab4636f`**, em modo `SNAPSHOT`, com `app_status=RUNNING`, `compute_status=ACTIVE` e deployment `SUCCEEDED`. O recurso `genie-space`, o escopo de usuário `genie` e as cinco variáveis esperadas permaneceram preservados.
+
+Evidências: `artifacts/acceptance/deploy-2026-12-20/deploy-output-retry.log` e `after-apps-get.json`.
+
+### 24.3 Consulta das 15:38 e seis versões publicadas
+
+A sessão respondeu HTTP 200 autenticada, em modo Databricks/Apps, com as quatro perguntas iniciais preservadas. Uma nova pergunta sobre os cinco produtos com maior receita gerou o requestId `79230.20`, HTTP 200, origem `genie`, `generatedAt=2026-12-20T18:38:04.563Z` — **15:38 no horário local** — e `conversationId=01f1fca4753814a18c936dc6b298ae20`. A resposta contém cinco linhas, KPI **55.713** e SQL com CTE `ranked_products`, `RANK() OVER (ORDER BY SUM(totalPrice) DESC)` e `rank <= 5`.
+
+Os valores permanecem Golden Gate Ginger 11.595, Outback Oatmeal 11.199, Austin Almond Biscotti 11.148, Tokyo Tidbits 10.986 e Pearly Pies 10.785. SQL, tabela, gráfico, narrativa e KPI são internamente consistentes, sem reconciliação independente com a fonte. Resposta: `artifacts/acceptance/deploy-2026-12-20/generate-200-dashboard.json`.
+
+As seis versões foram percorridas no próprio Apps:
+
+| Modelo | Gráfico resultante |
+|---|---|
+| Executivo | `bar` |
+| Comercial | `bar-horizontal` |
+| Operacional | `bar` |
+| Analítico | `treemap` |
+| Financeiro | `bar` |
+| Governança | `bar` |
+
+KPI, data e cinco linhas permaneceram preservados em todas as versões. A captura de rede registrou **somente um** `POST /api/dashboards/generate`, o da geração inicial; nenhuma troca de apresentação repetiu a consulta. A medição DOM confirmou três colunas e página de 1.425 px no viewport de 1.440 px, e duas colunas e página de 375 px no viewport de 375 px, sem overflow horizontal. As duas capturas foram revisadas; as dimensões dos PNGs não são usadas como evidência de viewport porque o mecanismo de captura não preservou a emulação.
+
+Evidência consolidada: `artifacts/acceptance/deploy-2026-12-20/apps-variant-acceptance.json`.
+
+### 24.4 HTML publicado e smoke Power BI
+
+O HTML analítico exportado pelo deployment ativo tem SHA-256 `26388e9de536f3410da763c1d170335615d705f81ba84eeeacda0314c9e8ebf5`. O Chrome headless aprovou um canvas, cinco linhas, ranking decrescente, soma **55.713**, pesquisa e filtro. Não houve requisições ou recursos HTTP/HTTPS, erros de console ou padrões de credencial. A narrativa não apresenta `**` visíveis e contém **cinco elementos `strong`**, confirmando UX-001 publicado. Desktop e mobile não apresentaram overflow. Evidência: `artifacts/acceptance/deploy-2026-12-20/published-html/html-validation.json`.
+
+O smoke publicado usou o fixture `ICATU.pbit`, SHA-256 `2b0a8b2eab779a482e3e0be72a9f43563c2ef4ea11a2187e1725998e1fcdfb1f`. A importação `79230.23` respondeu HTTP 200 e gerou a baseline `2039607ee829cc4b`, com 8 páginas, 190 visuais, 27 tabelas, 154 colunas, 27 medidas, 31 relacionamentos e zero papéis RLS. A prévia explicitamente sintética gerou dois canvas e 40 linhas. O seletor de variantes não apareceu nesse fluxo, como previsto, pois pertence à pergunta em texto. Não houve aquisição de dados reais nem migração de permissões. Evidência: `artifacts/acceptance/deploy-2026-12-20/powerbi-smoke.json`.
+
+### 24.5 Conclusão e fronteira
+
+**Aprovado:** publicação do incremento, correção DEPLOY-005, consulta real das 15:38, seis versões sem nova geração, narrativa HTML corrigida e smoke estrutural/sintético Power BI. UX-001, UX-002 e DEPLOY-005 passam a `published`.
+
+**Limites:** o aceite continua restrito a uma identidade e ao recorte Bakehouse. Segunda identidade, permissões diferentes, acesso negado controlado e reconciliação independente continuam pendentes. O Power BI não foi homologado quanto a números reais, RLS, performance ou migração empresarial. Não houve commit nem push.
+
+## 25. Aceite local — apresentações, outliers e defesa de indicador
+
+**Data:** 20 de dezembro de 2026
+
+**Escopo:** incremento somente local no fluxo de pergunta em texto. Foram acrescentadas cinco narrativas sobre o `DashboardSpec` já retornado: Números & indicadores, Storytelling técnico, Mista, Diretoria/executiva e Defesa de indicador, com os tons Exaltar avanço e Sinalizar risco. Os seis modelos visuais e a publicação anterior permanecem preservados. Não houve deploy, nova dependência, chamada de LLM ou alteração de recursos/permissões.
+
+### 25.1 Regras funcionais e regressões
+
+`shared/dashboard-presentation.ts` contém a transformação pura, limitada a sete lâminas, oito linhas de evidência visual e quatro KPIs principais. A troca de narrativa não chama `POST /api/dashboards/generate`; o download não chama `/api/dashboards/export-runtime`. `src/lib/presentation-html.ts` gera HTML autocontido com navegação por botões/teclado, impressão e CSP `default-src 'none'`/`connect-src 'none'`. O estúdio aparece somente no fluxo de pergunta em texto, não na prévia Power BI.
+
+Onze regressões cobrem os cinco modos, imutabilidade, KPIs, SQL, limites, outliers, realizado × meta, segurança do HTML e nome do download. Outliers usam **1,5 × IQR**, exigem quatro valores e excluem boxplot, waterfall e gauge. Menos de quatro valores ou IQR zero não produz achado artificial. O ponto extremo é apresentado para investigação, sem classificação automática de favorabilidade.
+
+A defesa positiva não transforma um indicador em prova isolada de causalidade ou meta atingida. A defesa de risco apresenta cenário e plano sem afirmar impacto certo e solicita causa, exposição, probabilidade e impacto. Comparações de meta usam somente campos explícitos e preservam a ressalva de semântica.
+
+### 25.2 Chrome, modos e exportação
+
+`npm run test:presentations:chrome` percorreu a demonstração no Google Chrome headless, com servidor local preexistente. Resultado: **passed**, evidência em `artifacts/presentation-validation-s0Pxoz/evidence.json`.
+
+| Narrativa | Lâminas | Título observado |
+|---|---:|---|
+| Indicadores | 5 | Resultado consolidado do negócio |
+| Técnica | 7 | Resultado consolidado do negócio |
+| Mista | 6 | Resultado consolidado do negócio |
+| Executiva | 5 | Resultado consolidado do negócio |
+| Indicador | 5 | Receita líquida: evidência de avanço |
+
+Foram registradas **zero novas gerações** depois da abertura do estúdio. A seleção de Receita líquida e a defesa de risco passaram sem alegação causal. O download `apresentacao-resultado-consolidado-do-negocio-executiva.html` contém cinco lâminas e o controle **Imprimir / salvar PDF**; nenhuma chamada ao runtime de dashboard foi feita.
+
+O HTML baixado abriu offline, navegou da lâmina 1 para a 2 e fez **zero requisições externas**. Desktop apresentou cinco colunas de narrativa; mobile de 375 px apresentou uma coluna, alvos de pelo menos 44 px e ausência de overflow. As quatro capturas do diretório de evidência foram revisadas: prévia paginada e navegação no desktop, modos/outlier no mobile e capa/controles offline nos dois viewports. Uma captura anterior feita durante rolagem suave não mostrava a prévia; o harness foi corrigido para rolagem instantânea e repetido, sem alterar regras do produto para contornar o teste.
+
+### 25.3 Regressão final e fronteira
+
+A cadeia final aprovou **131/131 testes**, lint, TypeScript/build e `npm audit` com **0 vulnerabilidades conhecidas**. O build mantém somente o aviso conhecido de chunk ECharts acima de 500 kB. `history:validate` e `git diff --check` também passaram antes do registro UX-003; a validação documental final é repetida após a atualização do histórico.
+
+**Aprovado localmente:** cinco narrativas, dois tons de defesa, detecção/exemplo de outlier, comparação explícita com meta, navegação, download, impressão, isolamento de rede e responsividade.
+
+**Limites:** a massa é sintética e não comprova números reais, causalidade, reconciliação independente ou comportamento com segunda identidade/permissões diferentes. A entrega é **HTML imprimível em PDF pelo navegador, não PPTX**. Este incremento não foi publicado; o deployment `01f1fca3fd961d048448c173fab4636f` continua sendo a referência publicada anterior. Não houve commit ou push.
+
+## 26. Publicação e aceite conectado das apresentações
+
+**Data:** 20 de dezembro de 2026
+
+**Escopo:** deploy autorizado no app `text-to-dashboard` existente, preservação da configuração e aceite das cinco narrativas sobre uma nova resposta Genie. Nenhum recurso ou permissão foi criado; não houve commit ou push.
+
+### 26.1 Deployment e configuração preservada
+
+Antes do deploy, o deployment `01f1fca3fd961d048448c173fab4636f` foi salvo como referência de rollback em `artifacts/acceptance/deploy-presentations-2026-12-20/before-apps-get.json`. O app estava `RUNNING`/`ACTIVE`, com o mesmo Genie Space e escopo `genie`.
+
+O deployment enviou nove arquivos, não removeu arquivos e atualizou somente o app existente. O tráfego foi comutado para **`01f1fcd050ae1e6ebf4df5a6866fbb33`**, em modo `SNAPSHOT`, com `app_status=RUNNING`, `compute_status=ACTIVE` e deployment `SUCCEEDED`. As cinco variáveis, o recurso `genie-space` e o escopo de usuário foram preservados. Evidências: `deploy-output.log` e `after-apps-get.json` no mesmo diretório.
+
+A sessão publicada respondeu HTTP 200 autenticada, em modo Databricks/Apps, com as quatro perguntas Bakehouse e a marca pública preservadas.
+
+### 26.2 Consulta real, cinco narrativas e defesa de indicador
+
+Às **20:55**, a pergunta sobre os cinco produtos com maior receita executou `POST /api/dashboards/generate` com requestId `79230.33`, HTTP 200 e cinco linhas. O KPI foi **55.713**, com Golden Gate Ginger 11.595, Outback Oatmeal 11.199, Austin Almond Biscotti 11.148, Tokyo Tidbits 10.986 e Pearly Pies 10.785. A conferência foi interna entre resposta, tabela, KPI e apresentação, sem reconciliação independente.
+
+| Narrativa | Lâminas | Resultado |
+|---|---:|---|
+| Indicadores | 5 | Selecionada, título Análise personalizada |
+| Técnica | 7 | Selecionada, pergunta/método/SQL/limites |
+| Mista | 6 | Selecionada, negócio com rastreabilidade |
+| Executiva | 5 | Selecionada e exportada |
+| Indicador | 5 | Avanço para Soma de total revenue |
+
+A captura de rede manteve **uma única geração** depois de percorrer todos os modos, o indicador e os dois tons. O estúdio detectou **um outlier** por 1,5 × IQR: `total_revenue` em Golden Gate Ginger, 11.595, acima da cerca, sem alegação causal.
+
+A defesa de risco para `total_revenue · Consulta 1` apresentou “Como sinalizar o risco sem transformar cenário em certeza”, exigiu causa, exposição, probabilidade e impacto e informou que não havia dupla explícita Realizado × Meta. Não declarou meta batida/perdida nem consequência certa.
+
+O estúdio apresentou cinco colunas no desktop e uma coluna em 375 px, alvo mínimo de 44 px e ausência de overflow. A superfície publicada não estava pintada para captura de pixels; esse aceite usou DOM, snapshot, rede e métricas de viewport, sem fingir captura. O artefato consolidado é `apps-presentation-acceptance.json`.
+
+### 26.3 Download e HTML real offline
+
+O download `apresentacao-analise-personalizada-executiva.html`, com 18.885 bytes, contém cinco lâminas e **Imprimir / salvar PDF**. Não houve chamada a `/api/dashboards/export-runtime`.
+
+O arquivo foi aberto no Google Chrome headless com HTTP/HTTPS bloqueados. Apresentou cinco lâminas, valores reais do recorte, uma lâmina visível, navegação da primeira para a segunda, zero requisições externas e zero exceções. Desktop mediu 1.440/1.440 px e mobile 375/375 px, sem overflow. As duas capturas `apresentacao-publicada-offline-desktop.png` e `apresentacao-publicada-offline-mobile-375.png` foram revisadas. Evidência: `offline-validation.json` e `validate-offline.mjs`.
+
+### 26.4 Conclusão e fronteira
+
+**Aprovado e publicado:** cinco narrativas, dois tons, outlier real no recorte, defesa condicional, ausência de nova geração, download sem runtime, HTML real offline e responsividade. UX-003 passa a `published`.
+
+**Limites:** uma identidade e o recorte Bakehouse; não houve segunda identidade, permissões diferentes ou reconciliação independente. A entrega permanece **HTML imprimível em PDF, não PPTX**. O deployment publicado é `01f1fcd050ae1e6ebf4df5a6866fbb33`.

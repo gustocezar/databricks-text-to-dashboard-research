@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import {
@@ -151,19 +151,56 @@ async function availablePort() {
   throw new Error('Não foi possível reservar uma porta para o aceite automático.')
 }
 
-test('setup:html executa sem Databricks CLI e sem instalar dependências automaticamente', () => {
-  const result = spawnSync(process.execPath, [setupScript, '--html'], {
-    input: 'n\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
+async function runSetupWithAnswers(t, args, answers) {
+  const child = spawn(process.execPath, [setupScript, ...args], {
+    env: withoutCli,
+    stdio: ['pipe', 'pipe', 'pipe'],
   })
+  t.after(() => { if (child.exitCode === null) child.kill('SIGKILL') })
+  let stdout = ''
+  let stderr = ''
+  let nextAnswer = 0
+  let timer
+  child.stdout.setEncoding('utf8')
+  child.stderr.setEncoding('utf8')
+  const completed = new Promise((resolve, reject) => {
+    child.once('error', reject)
+    child.once('close', (status, signal) => resolve({ status, signal }))
+    child.stderr.on('data', (chunk) => { stderr += chunk })
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk
+      const answer = answers[nextAnswer]
+      if (!answer || !stdout.includes(answer.prompt)) return
+      child.stdin.write(answer.input)
+      nextAnswer += 1
+      if (nextAnswer === answers.length) child.stdin.end()
+    })
+    timer = setTimeout(() => {
+      child.kill('SIGKILL')
+      reject(new Error(`Timeout do assistente: ${stdout}\n${stderr}`))
+    }, 10_000)
+  })
+  try {
+    const result = await completed
+    assert.equal(nextAnswer, answers.length, `Perguntas não respondidas: ${stdout}\n${stderr}`)
+    return { ...result, stdout, stderr }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const chooseHtml = { prompt: 'Escolha 1, 2 ou 3 [', input: '3\n' }
+const skipDependencies = { prompt: 'Instalar/validar dependências com npm ci agora? [S/n]:', input: 'n\n' }
+
+test('setup:html executa sem Databricks CLI e sem instalar dependências automaticamente', async (t) => {
+  const result = await runSetupWithAnswers(t, ['--html'], [skipDependencies])
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /Modo HTML\/demonstração selecionado/)
   assert.doesNotMatch(result.stdout, /CLI detectado/)
 })
 
-test('setup geral oferece fallback Sem CLI quando o executável não existe', () => {
-  const result = spawnSync(process.execPath, [setupScript], {
-    input: '3\nn\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
-  })
+test('setup geral oferece fallback Sem CLI quando o executável não existe', async (t) => {
+  const result = await runSetupWithAnswers(t, [], [chooseHtml, skipDependencies])
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /Databricks CLI não encontrado/)
   assert.match(result.stdout, /Caminho Sem CLI/)
@@ -171,10 +208,8 @@ test('setup geral oferece fallback Sem CLI quando o executável não existe', ()
   assert.match(result.stdout, /Modo HTML\/demonstração selecionado/)
 })
 
-test('setup:no-cli direto nunca exige o executável Databricks', () => {
-  const result = spawnSync(process.execPath, [setupScript, '--no-cli'], {
-    input: '3\nn\n', env: withoutCli, encoding: 'utf8', timeout: 10_000,
-  })
+test('setup:no-cli direto nunca exige o executável Databricks', async (t) => {
+  const result = await runSetupWithAnswers(t, ['--no-cli'], [chooseHtml, skipDependencies])
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /Caminho Sem CLI/)
   assert.match(result.stdout, /Azure CLI, Databricks CLI e Teams CLI não são necessários/)
